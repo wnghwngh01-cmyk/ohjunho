@@ -20,10 +20,10 @@ assert.deepEqual(filterRows(rows,{mood:'🙂 좋음'}).map(x=>x.id),['1'],'기�
 assert.deepEqual(filterRows(rows,{query:'강변',date:'2026-10-02',mood:'🙂 좋음'}).map(x=>x.id),['1'],'여러 검색 조건을 동시에 적용해야 한다.');
 assert.equal(filterRows(rows,{query:'없는 말'}).length,0,'일치하지 않는 검색은 빈 결과여야 한다.');
 
-const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('js/app.js','utf8');
+const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('js/app.js','utf8'),diaryUi=fs.readFileSync('js/diary-ui.js','utf8');
 for(const id of ['diarySearch','diarySearchDate','diarySearchMood','diarySearchReset','diarySearchSummary'])assert.match(html,new RegExp(`id="${id}"`));
 assert.match(app,/Diary\.filterRows\(all,filters\)/);
-assert.match(app,/조건에 맞는 일기가 없습니다/);
+assert.match(diaryUi,/조건에 맞는 일기가 없습니다/);
 assert.match(app,/diarySearchReset'\)\.addEventListener\('click',resetDiarySearch\)/);
 
 console.log('diary search contract: PASS');

@@ -75,9 +75,8 @@ html:not([data-theme="dark"]) .today-grid .card-head{align-items:center}
 html:not([data-theme="dark"]) .today-grid .link-btn{color:#315f49}
 html:not([data-theme="dark"]) .today-grid .quick-record textarea.input{min-height:96px}
 html:not([data-theme="dark"]) :is(#settingsBio,#finalGoalReason,#monthlyGoalAction,#ideaBody){min-height:104px}
-html:not([data-theme="dark"]) #diaryBody{min-height:176px}
 html:not([data-theme="dark"]) #recordBody{min-height:144px}
-html:not([data-theme="dark"]) :is(#quickRecordText,#settingsBio,#finalGoalReason,#monthlyGoalAction,#ideaBody,#diaryBody,#recordBody){field-sizing:content;max-height:60dvh;overflow-y:auto;line-height:24px}
+html:not([data-theme="dark"]) :is(#quickRecordText,#settingsBio,#finalGoalReason,#monthlyGoalAction,#ideaBody,#recordBody){field-sizing:content;max-height:60dvh;overflow-y:auto;line-height:24px}
 html:not([data-theme="dark"]) .photo-picker{padding:16px;font-size:14px;background:var(--soft-2);color:#46604f}
 html:not([data-theme="dark"]) :is(.composer-actions,.record-actions){margin-top:20px;gap:8px;flex-wrap:wrap}
 html:not([data-theme="dark"]) .searchbox{min-width:0;border-color:#cdd7cf}
@@ -265,16 +264,6 @@ html:not([data-theme="dark"]) .habit-setting-row small{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){html:not([data-theme="dark"]){scroll-behavior:auto}html:not([data-theme="dark"]) *{animation:none!important;transition:none!important}}
 
-html:not([data-theme="dark"]) .diary-browser{min-width:0}
-html:not([data-theme="dark"]) .diary-filters{display:grid;grid-template-columns:minmax(180px,1fr) minmax(145px,.62fr) minmax(130px,.52fr) auto;gap:10px;align-items:end;padding:14px;margin-bottom:7px;border:1px solid #dce4de;border-radius:16px;background:#f8faf8}
-html:not([data-theme="dark"]) .diary-filter{display:grid;gap:6px;min-width:0}
-html:not([data-theme="dark"]) .diary-filter>span{font-size:11px;font-weight:750;color:#596760}
-html:not([data-theme="dark"]) :is(.diary-filter input,.diary-filter select){width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid #cdd7cf;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;outline:none}
-html:not([data-theme="dark"]) :is(.diary-filter input,.diary-filter select):focus{border-color:#587565;box-shadow:0 0 0 3px rgba(76,112,91,.12)}
-html:not([data-theme="dark"]) .diary-filter-reset{min-height:46px;padding-inline:15px}
-html:not([data-theme="dark"]) .diary-search-summary{min-height:22px;margin:0 2px 9px;color:#69766f;font-size:11px;font-weight:650;text-align:right}
-@media(max-width:1050px){html:not([data-theme="dark"]) .diary-filters{grid-template-columns:minmax(0,1fr) minmax(130px,.7fr)}html:not([data-theme="dark"]) .diary-filter-keyword{grid-column:1/-1}}
-@media(max-width:420px){html:not([data-theme="dark"]) .diary-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:12px}html:not([data-theme="dark"]) .diary-filter-keyword{grid-column:1/-1}html:not([data-theme="dark"]) .diary-filter-reset{width:100%}}
 
 html:not([data-theme="dark"]) .finance-filters{display:grid;grid-template-columns:minmax(180px,1fr) minmax(145px,.72fr) minmax(130px,.58fr) minmax(130px,.58fr) auto;gap:10px;align-items:end;padding:14px;margin-bottom:7px;border:1px solid #dce4de;border-radius:16px;background:#f8faf8}
 html:not([data-theme="dark"]) .finance-filter{display:grid;gap:6px;min-width:0}
@@ -445,9 +434,9 @@ html:not([data-theme="dark"]) .writing-disclosure{border:1px solid var(--line);b
 html:not([data-theme="dark"]) .writing-disclosure>summary{padding:12px 16px;min-height:48px;cursor:pointer;font-weight:600;font-size:14px}
 html:not([data-theme="dark"]) .writing-disclosure :is(.simple-form,.composer){position:static;border:0;margin:0;box-shadow:none}
 @media(max-width:760px){
- html:not([data-theme="dark"]) :is(#page-diary,#page-books,#page-records) .page-head{position:relative}
- html:not([data-theme="dark"]) :is(#page-diary,#page-books,#page-records) .page-head .head-actions{display:flex;position:absolute;right:0;top:0}
- html:not([data-theme="dark"]) :is(#page-diary,#page-books,#page-records) .page-head .head-actions .btn{min-height:44px;padding:9px 13px}
+ html:not([data-theme="dark"]) :is(#page-books,#page-records) .page-head{position:relative}
+ html:not([data-theme="dark"]) :is(#page-books,#page-records) .page-head .head-actions{display:flex;position:absolute;right:0;top:0}
+ html:not([data-theme="dark"]) :is(#page-books,#page-records) .page-head .head-actions .btn{min-height:44px;padding:9px 13px}
 }
 html:not([data-theme="dark"]) .greeting{min-height:0;padding:20px;border-radius:16px}
 html:not([data-theme="dark"]) .greeting h2{font-size:28px;line-height:36px;margin:10px 0}
