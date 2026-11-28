@@ -50,7 +50,7 @@
     return '이메일 또는 비밀번호를 확인해 주세요.';
   }
 
-  async function withError(fn,context='작업'){try{syncUI('동기화 중…');const v=await fn();syncUI('연결됨');return v}catch(e){console.error(context,e);const offline=!navigator.onLine||/network|fetch|offline|failed to fetch/i.test(String(e?.message||''));if(offline){state.networkOnline=false;syncUI('오프라인',false);toast('인터넷 연결이 없습니다. 연결되면 다시 불러옵니다.',null,{key:'offline',duration:0})}else{void window.LabTelemetry?.report(context,e);syncUI('오류',false);const retryable=/불러오기|확인|조회|내보내기/.test(context);toast(`${context}에 실패했습니다.`,retryable?{label:'다시 시도',run:async()=>{try{await withError(fn,context)}catch{}}}:null,{key:`error:${context}`})}throw e}}
+  async function withError(fn,context='작업'){try{syncUI('동기화 중…');const v=await fn();syncUI('연결됨');return v}catch(e){console.error(context,e);const offline=!navigator.onLine||/network|fetch|offline|failed to fetch/i.test(String(e?.message||''));if(offline){state.networkOnline=false;syncUI('오프라인',false);toast('인터넷 연결이 없습니다. 연결되면 다시 불러옵니다.',null,{key:'offline',duration:0})}else if(e?.cause?.code==='42501'&&/[가-힣]/.test(e?.cause?.message||'')){syncUI('연결됨');toast(e.cause.message,null,{key:`guard:${context}`})}else{void window.LabTelemetry?.report(context,e);syncUI('오류',false);const retryable=/불러오기|확인|조회|내보내기/.test(context);toast(`${context}에 실패했습니다.`,retryable?{label:'다시 시도',run:async()=>{try{await withError(fn,context)}catch{}}}:null,{key:`error:${context}`})}throw e}}
 
   function hasCommunityTerms(){return !!state.profile?.terms_accepted_at}
   function ensureCommunityTerms(){if(hasCommunityTerms())return true;$('#communityTermsCheck').checked=false;$('#communityTermsAccept').disabled=true;openModal('communityTermsModal');return false}
