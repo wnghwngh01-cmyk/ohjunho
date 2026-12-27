@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/styles.css?v=20261107-notifications-v1">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261128-diary-v1">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261227-records-v1">
   <link rel="stylesheet" href="./assets/today-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/calendar-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/avatar-frame.css?v=20261024-avatar-frame-v13">
@@ -32,6 +32,8 @@
 <link rel="stylesheet" href="./assets/workout-stitch.generated.css?v=20261121-workout-v1">
 <link rel="stylesheet" href="./assets/diary-stitch.css?v=20261128-diary-v1">
 <link rel="stylesheet" href="./assets/diary-stitch.generated.css?v=20261128-diary-v1">
+<link rel="stylesheet" href="./assets/record-stitch.css?v=20261227-records-v1">
+<link rel="stylesheet" href="./assets/record-stitch.generated.css?v=20261227-records-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
@@ -251,23 +253,23 @@
 	      </section>
 
       <section id="page-records" class="page" data-page="records">
-        <div class="page-head"><div><p class="eyebrow">PRIVATE NOTES</p><h1>기록</h1><p>스쳐 가는 생각과 기억을 형식 없이 편하게 남겨보세요.</p></div><div class="head-actions"><button id="recordNewBtn" class="btn primary">새 기록</button></div></div>
-        <div class="record-layout">
-          <aside class="composer" id="recordComposer">
-            <div class="row"><h3 id="recordComposerTitle">새 기록</h3><span class="spacer"></span><button id="recordCancelEdit" class="link-btn hidden">편집 취소</button></div>
-            <div class="form-grid">
-              <label class="field"><span>날짜</span><input id="recordDate" type="date"></label>
-              <div class="writing-template-tools"><button id="recordTemplateToggle" class="link-btn writing-template-toggle" type="button" aria-expanded="false" aria-controls="recordTemplateOptions">양식 선택</button><div id="recordTemplateOptions" class="writing-template-options" hidden><p id="recordTemplateHint"></p><button class="btn ghost small" type="button" data-writing-template="free">자유롭게 쓰기</button><button class="btn ghost small" type="button" data-writing-template="day">하루 돌아보기</button><button class="btn ghost small" type="button" data-writing-template="gratitude">감사 기록</button><button class="btn ghost small" type="button" data-writing-template="thought">생각 정리</button></div></div><label class="field"><span>내용</span><textarea id="recordBody" maxlength="12000" placeholder="지금 떠오르는 내용을 자유롭게 적어보세요."></textarea></label>
-              <label class="field"><span>태그 · 쉼표로 구분</span><input id="recordTags" maxlength="250" placeholder="예: 학교, 운동, 취업"></label>
-              <label class="photo-picker">사진 추가 · 최대 6장<input id="recordImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-              <div id="recordPhotoPreview" class="photo-preview"></div>
-            </div>
-            <div class="composer-actions"><span id="draftState" class="autosave">임시저장 준비</span><button id="recordSave" class="btn primary">저장</button></div>
-          </aside>
-          <div>
-            <div class="record-tools"><label class="searchbox"><span class="sr-only">기록 검색</span><input id="recordSearch" placeholder="내용, 태그 검색"></label><select id="recordFilter" class="input"><option value="전체">전체</option><option value="즐겨찾기">즐겨찾기</option></select><select id="recordSort" class="input" aria-label="기록 정렬"><option value="newest">최신순</option><option value="oldest">오래된순</option></select></div>
-            <div id="recordList" class="record-list"></div>
+        <!-- Stitch "기록 (목록)", "기록 (쓰기)", "기록 (수정)", "기록 (상태 모음)" (2026-12-27). No page header; the bell lives only on Today. -->
+        <div class="stitch-record-canvas w-full max-w-[480px] mx-auto space-y-3">
+          <div id="recordTopRow" class="flex items-center justify-between min-h-[44px] gap-2"><span id="recordSummary" class="text-sm font-bold text-[#1A1C1A] tabular-nums" aria-live="polite">전체 0개</span><button type="button" id="recordNewBtn" class="min-h-[44px] px-4 bg-[#1E3A2F] active:bg-[#162C23] text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 shadow-subtle transition-colors shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="whitespace-nowrap">새 기록</span></button></div>
+          <div id="recordComposer" class="hidden bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-4 space-y-4">
+            <div class="flex items-center justify-between min-h-[44px] gap-2"><h2 id="recordComposerTitle" class="text-base font-bold text-[#1A1C1A]">새 기록</h2><div class="flex items-center shrink-0"><button id="recordTemplateToggle" type="button" aria-expanded="false" aria-controls="recordTemplateOptions" class="min-h-[44px] px-2.5 rounded-xl text-xs font-semibold text-[#1E3A2F] hover:bg-[#F4F3F0] transition-colors whitespace-nowrap">양식 선택</button><button type="button" id="recordClose" aria-label="닫기" class="w-11 h-11 flex items-center justify-center text-[#8E928F] hover:text-[#1A1C1A] hover:bg-[#FAF9F6] rounded-xl transition-colors"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
+            <div id="recordTemplateOptions" class="p-3 bg-[#FAF9F6] border border-[#F0EFEA] rounded-xl space-y-2" hidden><p id="recordTemplateHint" class="text-[11px] text-[#8E928F]"></p><div class="flex flex-wrap gap-1.5"><button type="button" data-writing-template="free" class="min-h-[44px] px-2.5 py-1 text-xs font-medium bg-white border border-[#E9E8E5] rounded-lg text-[#424844] hover:border-[#1E3A2F] hover:text-[#1E3A2F] transition-colors">자유롭게 쓰기</button><button type="button" data-writing-template="day" class="min-h-[44px] px-2.5 py-1 text-xs font-medium bg-white border border-[#E9E8E5] rounded-lg text-[#424844] hover:border-[#1E3A2F] hover:text-[#1E3A2F] transition-colors">하루 돌아보기</button><button type="button" data-writing-template="gratitude" class="min-h-[44px] px-2.5 py-1 text-xs font-medium bg-white border border-[#E9E8E5] rounded-lg text-[#424844] hover:border-[#1E3A2F] hover:text-[#1E3A2F] transition-colors">감사 기록</button><button type="button" data-writing-template="thought" class="min-h-[44px] px-2.5 py-1 text-xs font-medium bg-white border border-[#E9E8E5] rounded-lg text-[#424844] hover:border-[#1E3A2F] hover:text-[#1E3A2F] transition-colors">생각 정리</button></div></div>
+            <textarea id="recordBody" maxlength="12000" rows="7" aria-label="기록 내용" placeholder="지금 떠오르는 내용을 자유롭게 적어보세요." class="block w-full min-h-[140px] p-3.5 text-[15px] leading-relaxed text-[#1A1C1A] placeholder-[#8E928F] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl focus:bg-white focus:ring-1 focus:ring-[#1E3A2F] transition-colors resize-y"></textarea>
+            <div><label for="recordTags" class="block text-xs font-semibold text-[#424844] mb-1.5">태그 (쉼표로 구분)</label><input id="recordTags" type="text" maxlength="250" placeholder="예: 학교, 운동, 취업" class="w-full min-h-[44px] px-3.5 text-sm text-[#1A1C1A] placeholder-[#8E928F] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl focus:bg-white focus:ring-1 focus:ring-[#1E3A2F] transition-colors"></div>
+            <div class="grid grid-cols-2 gap-2.5"><div class="relative min-w-0"><div class="min-h-[44px] px-3 flex items-center justify-between gap-1.5 bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-sm font-medium text-[#1A1C1A] pointer-events-none"><span id="recordDateText" class="tabular-nums whitespace-nowrap"></span><svg class="w-4 h-4 text-[#8E928F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><input id="recordDate" type="date" aria-label="기록 날짜 선택" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"></div><label id="recordPhotoAdd" class="min-h-[44px] px-3 flex items-center justify-center gap-1.5 bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-sm font-medium text-[#424844] cursor-pointer whitespace-nowrap"><svg class="w-4 h-4 text-[#8E928F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span id="recordPhotoAddText">사진 추가</span><input id="recordImages" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only"></label></div>
+            <div id="recordPhotoPreview" class="hidden grid grid-cols-3 gap-2 pt-1.5"></div>
+            <div class="flex items-center justify-between pt-2 border-t border-[#F0EFEA] gap-2"><span id="draftState" class="text-xs text-[#8E928F] truncate min-w-0">임시저장 준비</span><div class="flex items-center gap-2 shrink-0"><button type="button" id="recordCancelEdit" class="hidden min-h-[44px] px-3 text-xs font-medium text-[#8E928F] hover:text-[#1A1C1A] transition-colors whitespace-nowrap">취소</button><button type="button" id="recordSave" class="min-h-[44px] px-5 bg-[#1E3A2F] active:bg-[#162C23] text-white text-sm font-bold rounded-xl shadow-subtle transition-colors whitespace-nowrap">저장</button></div></div>
           </div>
+          <div id="recordSearchCard" class="hidden bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-3 space-y-2.5" role="search" aria-label="기록 검색">
+            <div class="relative w-full"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E928F] pointer-events-none"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input id="recordSearch" type="search" placeholder="내용, 태그 검색" aria-label="내용, 태그 검색" autocomplete="off" class="w-full min-h-[44px] pl-10 pr-3.5 text-sm bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-[#1A1C1A] placeholder-[#8E928F] focus:bg-white focus:ring-1 focus:ring-[#1E3A2F] transition-colors"></div>
+            <div class="flex items-center justify-between gap-2"><select id="recordFilter" class="hidden" aria-hidden="true" tabindex="-1"><option value="전체">전체</option><option value="즐겨찾기">즐겨찾기</option></select><div id="recordFilterTabs" role="group" aria-label="기록 보기" class="inline-flex items-center p-1 bg-[#F4F3F0] rounded-xl shrink-0"><button type="button" data-record-filter="전체" aria-pressed="true" class="relative min-h-[36px] px-3 text-xs rounded-lg whitespace-nowrap bg-white text-[#1A1C1A] font-bold shadow-subtle">전체</button><button type="button" data-record-filter="즐겨찾기" aria-pressed="false" class="relative min-h-[36px] px-3 text-xs rounded-lg whitespace-nowrap text-[#8E928F] font-medium">즐겨찾기</button></div><div class="relative shrink-0"><select id="recordSort" aria-label="기록 정렬" class="min-h-[44px] pl-3 pr-8 text-xs font-medium text-[#424844] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl appearance-none focus:ring-1 focus:ring-[#1E3A2F] cursor-pointer"><option value="newest">최신순</option><option value="oldest">오래된순</option></select><span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E928F] pointer-events-none"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></div></div>
+          </div>
+          <div id="recordList" class="space-y-3"></div>
         </div>
       </section>
 
@@ -1135,13 +1137,14 @@
 <script src="./js/recurring-ui.js?v=20261120-finance-v1"></script>
 <script src="./js/workout-ui.js?v=20261121-workout-v1"></script>
 <script src="./js/diary-ui.js?v=20261128-diary-v1"></script>
+<script src="./js/record-ui.js?v=20261227-records-v1"></script>
 <script src="./js/widget-bridge.js?v=20261030-widgets-v1"></script>
 <script src="./js/notification-ui.js?v=20261119-native-v1"></script>
 <script src="./js/shelter-ui.js?v=20261104-forge-v2"></script>
 <script src="./js/forge-ui.js?v=20261104-forge-v5"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
 <script src="./js/more-profile.js?v=20261108-more-v3"></script>
-<script src="./js/app.js?v=20261128-guest-v1"></script>
+<script src="./js/app.js?v=20261227-records-v1"></script>
   <script src="./js/project-files-ui.js?v=20260918-community-inserts-v1"></script>
 </body>
 </html>
