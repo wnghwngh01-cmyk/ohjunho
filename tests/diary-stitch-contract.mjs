@@ -47,6 +47,8 @@ assert.match(shell,/#diaryTemplateToggle\[aria-expanded="true"\] svg\{transform:
 
 // Behaviour hooks in app.js.
 for(const token of ['DiaryUI.card(r,{published:pubs.has(r.id)','DiaryUI.empty(all.length&&active?\'search\':\'none\')',"$('#diarySearchCard').classList.toggle('hidden',composing||!all.length)",'function syncDiaryComposer()','function openDiaryComposer()','function closeDiaryComposer()','async function openNewDiary()','async function closeDiary()',"$('#diaryNewBtn').addEventListener('click',openNewDiary)","$('#diaryClose').addEventListener('click',closeDiary)",'DiaryUI.pickMood(',"e.target.closest('[data-diary-search-reset]')",'await resetDiary(true);closeDiaryComposer();await loadDiary()','async function openDiaryFromNotification(){await route(\'diary\');await openNewDiary()}',"[data-diary-menu][open]","$('#diaryPhotoAdd').classList.toggle('hidden',existing.length+state.newDiaryFiles.length>=6)"])assert.ok(app.includes(token),token);
+// Deleting a saved photo reopens the same diary; photos picked but not uploaded yet must stay.
+assert.ok(app.includes("if(state.diaryEdit?.id!==id)clearDiaryFiles();state.diaryEdit=r;"),'picked photos survive deleting a saved one');
 assert.match(app,/diarySearchReset'\)\.addEventListener\('click',resetDiarySearch\)/);
 
 // Templates with sample data.
