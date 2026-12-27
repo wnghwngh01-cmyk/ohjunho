@@ -1,0 +1,21 @@
+/* Shell for the Stitch 독서록 screens ("독서록 (목록)", "독서록 (쓰기)", "독서록 (수정)", "독서록 (상태 모음)", 2026-12-27).
+   Mirrors the Stitch page (bg #FAF9F6, text #1A1C1A, Pretendard stack, px-4 pt-4 pb-[96px]). No page header: the bell
+   lives only on Today. Components: book-stitch.generated.css. */
+#page-books{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#page-books *{box-sizing:border-box}
+#page-books svg{display:block;flex-shrink:0}
+body:has(#page-books.active),.app-main:has(#page-books.active){background:#FAF9F6}
+#page-books details>summary{list-style:none!important}
+#page-books details>summary::-webkit-details-marker,#page-books details>summary::marker,#page-books details>summary::before,#page-books details>summary::after{content:none!important;display:none!important}
+#page-books summary:focus,#page-books input:focus,#page-books select:focus,#page-books textarea:focus{outline:none}
+#page-books summary:focus-visible,#page-books button:focus-visible,#page-books label:focus-within{outline:2px solid #1E3A2F;outline-offset:2px}
+#page-books button:disabled{opacity:.4;cursor:not-allowed}
+#page-books [data-book-menu][open] summary{color:#1A1C1A;background:#F4F3F0}
+#page-books #bookSearch::-webkit-search-cancel-button{-webkit-appearance:none}
+/* Note: keep the writer's line breaks; four lines until 더보기 (activateCollapsibleText in app.js). */
+#page-books .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-books .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#page-books #bookTitle[aria-invalid="true"]{border-color:#B45650}
+/* The last card's menu must clear the bottom navigation: leave room while it is open; app.js scrolls it into view. */
+#page-books:has([data-book-menu][open]){padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+#page-books [data-book-menu]>div{scroll-margin-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
