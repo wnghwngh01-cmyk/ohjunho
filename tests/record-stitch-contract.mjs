@@ -49,4 +49,6 @@ assert.equal(th.split('data-remove-existing-photo=').length-1,2);assert.match(th
 assert.match(th,/data-move-media="m1" data-direction="up" aria-label="사진 1 앞으로" disabled/);assert.match(th,/data-move-media="m1" data-direction="down" aria-label="사진 1 뒤로">/);assert.match(th,/data-move-media="m2" data-direction="down" aria-label="사진 2 뒤로" disabled/);
 assert.doesNotMatch(R.thumbs([media[0]],[],urlOf),/data-move-media/,'a single photo has nothing to reorder');
 
+// Cancelling an edit brings the unfinished new draft back; the save button follows new/edit after saving (2026-12-27).
+for(const token of ['if(state.recordEdit){await resetRecordComposer(true);await restoreDraft()}','setBusy(btn,false);syncRecordComposer()'])assert.ok(app.includes(token),token);
 console.log('record stitch contract: PASS');

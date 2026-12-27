@@ -80,4 +80,6 @@ assert.equal(chips[1].attrs['aria-pressed'],'true');assert.equal(chips[0].attrs[
 D.pickMood(select,'😌 평온');assert.equal(select.value,'','tap again = 선택 안 함');D.syncMood(select,host);assert.ok(chips.every(c=>c.attrs['aria-pressed']==='false'));
 assert.equal(inputs,2,'each pick fires input so autosave runs');
 
+// Cancelling an edit brings the unfinished new draft back; the save button follows new/edit after saving (2026-12-27).
+for(const token of ['if(state.diaryEdit){await resetDiary(true);await restoreDiaryDraft()}','setBusy(btn,false);syncDiaryComposer()',"$('#diaryCancel').addEventListener('click',closeDiary)"])assert.ok(app.includes(token),token);
 console.log('diary stitch contract: PASS');
