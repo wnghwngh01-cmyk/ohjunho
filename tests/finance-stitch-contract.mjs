@@ -36,7 +36,7 @@ assert.match(app,/function setFinanceType\(type\)/);assert.match(app,/function r
 assert.match(app,/function startFinanceEdit\(id\)/);assert.match(app,/async function saveFinanceEdit\(button\)/);
 assert.doesNotMatch(app,/prompt\('금액'/,'no prompt() pop-ups for editing');
 assert.match(app,/if\(!confirm\('이 가계부 기록을 삭제할까요\?'\)\)return;/,'deleting asks first');
-assert.match(app,/Views\.financeTxList\(rows\.slice\(0,Math\.max\(80,rows\.findIndex\(x=>x\.id===state\.financeTarget\)\+1\)\),state\.financeEdit,financeCategoriesFor\)/);
+assert.match(app,/Views\.financeTxList\(shown,state\.financeEdit,financeCategoriesFor\)\+more/);assert.match(app,/shown=rows\.slice\(0,state\.financeLimit\)/);assert.match(app,/listKey!==state\.financeListKey/,'another month or filter starts over');assert.match(app,/내역 더 보기 \(\$\{shown\.length\}\/\$\{rows\.length\}\)/,'a long month says how many rows are left');
 
 // Templates: grouped by date, inline editor in place, legacy balance rows, no style attributes.
 const ctx={globalThis:{}};vm.runInNewContext(fs.readFileSync(new URL('../js/stitch-views.js',import.meta.url),'utf8'),ctx);
@@ -60,6 +60,6 @@ assert.match(analysis,/총지출/);assert.match(analysis,/380,000원/);assert.do
 // Build and cache wiring.
 assert.match(shell,/#page-personal details\[open\]>summary \.chevron-arrow\{transform:rotate\(180deg\)\}/);
 assert.match(generated,/#page-personal \*,[^{]*\{[^}]*(border-style:solid|border:0 solid)/,'border defaults restored inside #page-personal');
-for(const asset of ['finance-stitch.css?v=20261120-finance-v1','finance-stitch.generated.css?v=20261120-finance-v1']){assert.ok(html.includes(asset),asset);assert.ok(sw.includes(asset),`sw ${asset}`)}
+for(const asset of ['finance-stitch.css?v=20261120-finance-v1','finance-stitch.generated.css?v=20261228-finance-more-v1']){assert.ok(html.includes(asset),asset);assert.ok(sw.includes(asset),`sw ${asset}`)}
 
 console.log('finance Stitch contract: PASS (no header/bell, collapsible list, Stitch markup, inline edit, grouping, analysis)');
