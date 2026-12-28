@@ -1,0 +1,17 @@
+/* Shell for the Stitch 목표 screens ("목표 (보기)", "목표 (수정)", "목표 (상태 모음)", 2026-12-28).
+   Components: goal-stitch.generated.css. No page header: the bell lives only on Today. */
+#page-goals{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#page-goals *{box-sizing:border-box}
+#page-goals svg{display:block;flex-shrink:0}
+body:has(#page-goals.active),.app-main:has(#page-goals.active){background:#FAF9F6}
+#page-goals details>summary{list-style:none!important}
+#page-goals details>summary::-webkit-details-marker,#page-goals details>summary::marker,#page-goals details>summary::before,#page-goals details>summary::after{content:none!important;display:none!important}
+#page-goals summary:focus,#page-goals input:focus,#page-goals textarea:focus{outline:none}
+#page-goals summary:focus-visible,#page-goals button:focus-visible{outline:2px solid #1E3A2F;outline-offset:2px}
+#page-goals button:disabled{opacity:.4;cursor:not-allowed}
+#page-goals input[aria-invalid="true"]{border-color:#B45650}
+/* Long reasons grow the box instead of scrolling inside a small one. */
+#page-goals textarea{field-sizing:content;max-height:60dvh;overflow-y:auto}
+#page-goals .text-expand{text-decoration:none}
+#page-goals .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-goals .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}

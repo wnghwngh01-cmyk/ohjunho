@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/styles.css?v=20261107-notifications-v1">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261227-books-v1">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261228-goals-v1">
   <link rel="stylesheet" href="./assets/today-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/calendar-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/avatar-frame.css?v=20261024-avatar-frame-v13">
@@ -38,6 +38,8 @@
 <link rel="stylesheet" href="./assets/book-stitch.generated.css?v=20261227-books-v1">
 <link rel="stylesheet" href="./assets/notification-stitch.css?v=20261228-notifications-v1">
 <link rel="stylesheet" href="./assets/notification-stitch.generated.css?v=20261228-notifications-v1">
+<link rel="stylesheet" href="./assets/goal-stitch.css?v=20261228-goals-v1">
+<link rel="stylesheet" href="./assets/goal-stitch.generated.css?v=20261228-goals-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
@@ -642,7 +644,7 @@
         <section id="module-works" class="module-pane hidden">
           <details class="module-add"><summary>＋ 새 작업물</summary><div class="stack"><div class="two-col"><label class="field"><span>제목</span><input id="workTitle" maxlength="120"></label><label class="field"><span>분류</span><select id="workCategory"><option>과제</option><option>발표자료</option><option>보고서</option><option>글</option><option>기타</option></select></label></div><label class="field"><span>설명</span><input id="workDescription" maxlength="500"></label><label class="field"><span>관련 링크 · 선택</span><input id="workLink" type="url" placeholder="https://"></label><label class="photo-picker">문서 파일 추가 · 최대 20MB<input id="workFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.hwp,.hwpx"></label><button id="workAdd" class="btn primary">작업물 저장</button></div></details>
           <div id="workList" class="lab-grid"></div>
-        </section>
+        </section>
       </section>
 
       <section id="page-diary" class="page" data-page="diary">
@@ -702,17 +704,25 @@
       </section>
 
       <section id="page-goals" class="page" data-page="goals">
-        <div class="page-head"><div><p class="eyebrow">MY GOALS</p><h1>목표 설정</h1><p>오래 바라볼 목표와 이번 달에 실천할 일을 구체적으로 정해보세요.</p></div></div>
-        <section class="card narrow-card"><div class="stack">
-          <h3>최종 목표</h3>
-          <label class="field"><span>이루고 싶은 목표</span><input id="finalGoalInput" maxlength="200" placeholder="예: 내가 원하는 분야의 전문가가 되기"></label>
-          <label class="field"><span>이 목표를 이루고 싶은 이유</span><textarea id="finalGoalReason" maxlength="1000"></textarea></label>
-          <label class="field"><span>목표 날짜 · 선택</span><input id="finalGoalDeadline" type="date"></label>
-          <div class="divider"></div><h3>이번 달 목표</h3>
-          <label class="field"><span>이번 달에 이루고 싶은 것</span><input id="monthlyGoalInput" maxlength="200" placeholder="예: 책 2권 읽기"></label>
-          <label class="field"><span>구체적인 행동</span><textarea id="monthlyGoalAction" maxlength="1000" placeholder="예: 평일마다 20분씩 읽기"></textarea></label>
-          <button id="goalSave" class="btn primary">목표 저장</button>
-        </div></section>
+        <!-- Stitch "목표 (보기)", "목표 (수정)", "목표 (상태 모음)" (2026-12-28). No page header; the bell lives only on Today. -->
+        <div class="w-full max-w-[480px] mx-auto space-y-3">
+          <div id="finalGoalView"></div>
+          <section id="finalGoalForm" class="hidden bg-white border border-[#F0EFEA] rounded-2xl p-4 shadow-[0_1px_2px_rgba(26,28,26,0.03)] space-y-4" aria-labelledby="finalGoalFormTitle">
+            <div class="flex items-center justify-between"><h2 id="finalGoalFormTitle" class="text-base font-bold text-[#1A1C1A]">최종 목표</h2><button type="button" data-goal-cancel="final" aria-label="닫기" class="w-11 h-11 -mr-2 -my-2 flex items-center justify-center text-[#8E928F]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+            <div><label for="finalGoalInput" class="block text-xs font-medium text-[#727973] mb-1.5">이루고 싶은 목표</label><input id="finalGoalInput" type="text" maxlength="200" placeholder="예: 내가 원하는 분야의 전문가가 되기" autocomplete="off" aria-describedby="finalGoalInputError" class="w-full min-w-0 h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E9E8E5] text-[15px] text-[#1A1C1A] placeholder:text-[#8E928F] focus:border-[#1E3A2F]"><p id="finalGoalInputError" class="hidden mt-1.5 text-xs text-[#B45650]" role="alert">목표를 입력해 주세요.</p></div>
+            <div><label for="finalGoalDeadline" class="block text-xs font-medium text-[#727973] mb-1.5">목표 날짜 (선택)</label><input id="finalGoalDeadline" type="date" class="w-full min-w-0 h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E9E8E5] text-[15px] text-[#1A1C1A] placeholder:text-[#8E928F] focus:border-[#1E3A2F]"></div>
+            <div><label for="finalGoalReason" class="block text-xs font-medium text-[#727973] mb-1.5">이루고 싶은 이유 (선택)</label><textarea id="finalGoalReason" maxlength="1000" class="block w-full min-h-[180px] p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E9E8E5] text-[15px] leading-relaxed text-[#1A1C1A] placeholder:text-[#8E928F] resize-y focus:border-[#1E3A2F]"></textarea></div>
+            <div class="pt-1 flex items-center justify-between gap-2"><button type="button" data-goal-delete="final" class="hidden min-h-[44px] px-1 -ml-1 text-[13px] font-medium text-[#B45650] whitespace-nowrap">목표 지우기</button><div class="flex items-center gap-2 ml-auto"><button type="button" data-goal-cancel="final" class="min-h-[44px] px-4 rounded-xl bg-white border border-[#E9E8E5] text-sm font-medium text-[#424844] whitespace-nowrap">취소</button><button type="button" data-goal-save="final" class="min-h-[44px] px-5 rounded-xl bg-[#1E3A2F] text-sm font-medium text-white whitespace-nowrap">저장</button></div></div>
+          </section>
+          <div id="monthlyGoalView"></div>
+          <section id="monthlyGoalForm" class="hidden bg-white border border-[#F0EFEA] rounded-2xl p-4 shadow-[0_1px_2px_rgba(26,28,26,0.03)] space-y-4" aria-labelledby="monthlyGoalFormTitle">
+            <div class="flex items-center justify-between"><h2 id="monthlyGoalFormTitle" class="text-base font-bold text-[#1A1C1A]">이번 달 목표</h2><button type="button" data-goal-cancel="monthly" aria-label="닫기" class="w-11 h-11 -mr-2 -my-2 flex items-center justify-center text-[#8E928F]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+            <div><label for="monthlyGoalInput" class="block text-xs font-medium text-[#727973] mb-1.5">이번 달에 이루고 싶은 것</label><input id="monthlyGoalInput" type="text" maxlength="200" placeholder="예: 책 2권 읽기" autocomplete="off" aria-describedby="monthlyGoalInputError" class="w-full min-w-0 h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E9E8E5] text-[15px] text-[#1A1C1A] placeholder:text-[#8E928F] focus:border-[#1E3A2F]"><p id="monthlyGoalInputError" class="hidden mt-1.5 text-xs text-[#B45650]" role="alert">목표를 입력해 주세요.</p></div>
+            <div><label for="monthlyGoalAction" class="block text-xs font-medium text-[#727973] mb-1.5">구체적인 행동 (선택)</label><textarea id="monthlyGoalAction" maxlength="1000" placeholder="예: 평일마다 20분씩 읽기" class="block w-full min-h-[140px] p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E9E8E5] text-[15px] leading-relaxed text-[#1A1C1A] placeholder:text-[#8E928F] resize-y focus:border-[#1E3A2F]"></textarea></div>
+            <div class="pt-1 flex items-center justify-between gap-2"><button type="button" data-goal-delete="monthly" class="hidden min-h-[44px] px-1 -ml-1 text-[13px] font-medium text-[#B45650] whitespace-nowrap">목표 지우기</button><div class="flex items-center gap-2 ml-auto"><button type="button" data-goal-cancel="monthly" class="min-h-[44px] px-4 rounded-xl bg-white border border-[#E9E8E5] text-sm font-medium text-[#424844] whitespace-nowrap">취소</button><button type="button" data-goal-save="monthly" class="min-h-[44px] px-5 rounded-xl bg-[#1E3A2F] text-sm font-medium text-white whitespace-nowrap">저장</button></div></div>
+          </section>
+          <div id="pastGoalView"></div>
+        </div>
       </section>
 
       <section id="page-contact" class="page" data-page="contact">
@@ -1149,7 +1159,7 @@
   <script src="./js/avatar-frame.js?v=20261106-customization-v1"></script>
   <script src="./js/today-layout.js?v=20261106-customization-v1"></script>
   <script src="./js/cosmetics-support-ui.js?v=20261106-customization-v1"></script>
-  <script src="./js/db.js?v=20261120-batch6-v1"></script>
+  <script src="./js/db.js?v=20261228-goals-v1"></script>
   <script src="./js/storage.js?v=20261004-profile-photos-v1"></script>
   <script src="./js/telemetry.js?v=20260920-error-logs-v1"></script>
   <script src="./js/calendar-utils.js?v=20261120-stitch-v1"></script>
@@ -1164,13 +1174,14 @@
 <script src="./js/record-ui.js?v=20261227-records-v1"></script>
 <script src="./js/book-ui.js?v=20261227-books-v1"></script>
 <script src="./js/notification-list-ui.js?v=20261228-notifications-v1"></script>
+<script src="./js/goal-ui.js?v=20261228-goals-v1"></script>
 <script src="./js/widget-bridge.js?v=20261030-widgets-v1"></script>
 <script src="./js/notification-ui.js?v=20261119-native-v1"></script>
 <script src="./js/shelter-ui.js?v=20261104-forge-v2"></script>
 <script src="./js/forge-ui.js?v=20261104-forge-v5"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
 <script src="./js/more-profile.js?v=20261108-more-v3"></script>
-<script src="./js/app.js?v=20261228-notifications-v1"></script>
+<script src="./js/app.js?v=20261228-goals-v1"></script>
   <script src="./js/project-files-ui.js?v=20260918-community-inserts-v1"></script>
 </body>
 </html>

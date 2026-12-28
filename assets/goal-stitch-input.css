@@ -1,0 +1,21 @@
+@tailwind base;
+@layer base {
+  /* Preflight is off, so restore its defaults inside this page only (zero specificity via :where()). */
+  :where(#page-goals) *, :where(#page-goals) ::before, :where(#page-goals) ::after { border-width: 0; border-style: solid; border-color: #E5E7EB; }
+  :where(#page-goals) button {
+    border-width: 0;
+    background-color: transparent;
+    background-image: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+    padding: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  :where(#page-goals) input, :where(#page-goals) select, :where(#page-goals) textarea { margin: 0; font-family: inherit; }
+  :where(#page-goals) p, :where(#page-goals) label, :where(#page-goals) h2, :where(#page-goals) hr { margin: 0; }
+}
+@tailwind utilities;
