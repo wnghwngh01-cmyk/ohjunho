@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/styles.css?v=20261107-notifications-v1">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261228-goals-v1">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261228-search-v1">
   <link rel="stylesheet" href="./assets/today-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/calendar-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/avatar-frame.css?v=20261024-avatar-frame-v13">
@@ -40,6 +40,8 @@
 <link rel="stylesheet" href="./assets/notification-stitch.generated.css?v=20261228-notifications-v1">
 <link rel="stylesheet" href="./assets/goal-stitch.css?v=20261228-goals-v1">
 <link rel="stylesheet" href="./assets/goal-stitch.generated.css?v=20261228-goals-v1">
+<link rel="stylesheet" href="./assets/search-stitch.css?v=20261228-search-v1">
+<link rel="stylesheet" href="./assets/search-stitch.generated.css?v=20261228-search-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
@@ -691,8 +693,12 @@
       </section>
 
       <section id="page-search" class="page" data-page="search">
-        <div class="page-head"><div><p class="eyebrow">SEARCH</p><h1>통합 검색</h1><p>일정과 기록, 일기, 독서록, 아이디어를 한 번에 찾아보세요.</p></div></div>
-        <label class="searchbox global-search"><span class="sr-only">전체 검색</span><input id="globalSearch" placeholder="찾고 싶은 내용을 입력하세요"></label><div id="globalSearchResults" class="record-list"></div>
+        <!-- Stitch "검색 (결과)", "검색 (상태 모음)" (2026-12-28). No page header; the bell lives only on Today. -->
+        <div class="w-full max-w-[480px] mx-auto space-y-3">
+          <div class="relative flex items-center" role="search" aria-label="내 기록 검색"><svg class="w-5 h-5 text-[#8E928F] absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="globalSearch" type="search" maxlength="100" enterkeyhint="search" autocomplete="off" placeholder="찾고 싶은 내용을 입력하세요" aria-label="찾고 싶은 내용을 입력하세요" class="w-full min-w-0 h-12 pl-11 pr-12 rounded-xl bg-white border border-[#E9E8E5] text-[15px] text-[#1A1C1A] placeholder:text-[#8E928F] focus:border-[#1E3A2F]"><button type="button" id="globalSearchClear" aria-label="검색어 지우기" class="hidden absolute right-0.5 w-11 h-11 flex items-center justify-center text-[#8E928F]"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+          <p id="globalSearchStatus" class="sr-only" aria-live="polite"></p>
+          <div id="globalSearchResults" class="space-y-3"></div>
+        </div>
       </section>
 
       <section id="page-notifications" class="page" data-page="notifications">
@@ -1159,8 +1165,8 @@
   <script src="./js/avatar-frame.js?v=20261106-customization-v1"></script>
   <script src="./js/today-layout.js?v=20261106-customization-v1"></script>
   <script src="./js/cosmetics-support-ui.js?v=20261106-customization-v1"></script>
-  <script src="./js/db.js?v=20261228-goals-v1"></script>
-  <script src="./js/storage.js?v=20261004-profile-photos-v1"></script>
+  <script src="./js/db.js?v=20261228-search-v1"></script>
+  <script src="./js/storage.js?v=20261228-search-v1"></script>
   <script src="./js/telemetry.js?v=20260920-error-logs-v1"></script>
   <script src="./js/calendar-utils.js?v=20261120-stitch-v1"></script>
 <script src="./js/stitch-views.js?v=20261121-square-v2"></script>
@@ -1175,13 +1181,14 @@
 <script src="./js/book-ui.js?v=20261227-books-v1"></script>
 <script src="./js/notification-list-ui.js?v=20261228-notifications-v1"></script>
 <script src="./js/goal-ui.js?v=20261228-goals-v1"></script>
+<script src="./js/search-ui.js?v=20261228-search-v1"></script>
 <script src="./js/widget-bridge.js?v=20261030-widgets-v1"></script>
 <script src="./js/notification-ui.js?v=20261119-native-v1"></script>
 <script src="./js/shelter-ui.js?v=20261104-forge-v2"></script>
 <script src="./js/forge-ui.js?v=20261104-forge-v5"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
 <script src="./js/more-profile.js?v=20261108-more-v3"></script>
-<script src="./js/app.js?v=20261228-goals-v1"></script>
+<script src="./js/app.js?v=20261228-search-v1"></script>
   <script src="./js/project-files-ui.js?v=20260918-community-inserts-v1"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ assert.match(app,/function setFinanceType\(type\)/);assert.match(app,/function r
 assert.match(app,/function startFinanceEdit\(id\)/);assert.match(app,/async function saveFinanceEdit\(button\)/);
 assert.doesNotMatch(app,/prompt\('금액'/,'no prompt() pop-ups for editing');
 assert.match(app,/if\(!confirm\('이 가계부 기록을 삭제할까요\?'\)\)return;/,'deleting asks first');
-assert.match(app,/Views\.financeTxList\(rows\.slice\(0,80\),state\.financeEdit,financeCategoriesFor\)/);
+assert.match(app,/Views\.financeTxList\(rows\.slice\(0,Math\.max\(80,rows\.findIndex\(x=>x\.id===state\.financeTarget\)\+1\)\),state\.financeEdit,financeCategoriesFor\)/);
 
 // Templates: grouped by date, inline editor in place, legacy balance rows, no style attributes.
 const ctx={globalThis:{}};vm.runInNewContext(fs.readFileSync(new URL('../js/stitch-views.js',import.meta.url),'utf8'),ctx);

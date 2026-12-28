@@ -94,7 +94,13 @@
     return {goals:goals.data||[],events:events.data||[],habits:habits.data||[],checks:checks.data||[],projects:projects.data||[]};
   }
 
-  async function listRecords(){const {data,error}=await client.from('records').select('*,record_media(*)').eq('user_id',uid()).order('entry_date',{ascending:false}).order('created_at',{ascending:false}).limit(300);fail(error,'기록 불러오기');return data||[]}
+  // The server caps one response (1000 rows by default), so long lists are read page by page. `build` needs a unique last sort key.
+  const PAGE_ROWS=500;
+  async function allRows(build,label){
+    const rows=[];
+    for(;;){const {data,error}=await build().range(rows.length,rows.length+PAGE_ROWS-1);fail(error,label);rows.push(...(data||[]));if((data||[]).length<PAGE_ROWS)return rows}
+  }
+  async function listRecords(){return allRows(()=>client.from('records').select('*,record_media(*)').eq('user_id',uid()).order('entry_date',{ascending:false}).order('created_at',{ascending:false}).order('id'),'기록 불러오기')}
   async function createRecord(payload){const row={user_id:uid(),category:payload.category||'생각',mood:String(payload.mood||'').slice(0,30),entry_date:payload.entry_date||today(),title:String(payload.title||'').slice(0,120),body:String(payload.body||'').slice(0,12000),tags:parseTags(payload.tags)};const {data,error}=await client.from('records').insert(row).select().single();fail(error,'기록 저장');return data}
   async function setRecordFavorite(id,on){const {data,error}=await client.from('records').update({favorite:!!on}).eq('id',id).eq('user_id',uid()).select('id,favorite').maybeSingle();fail(error,'즐겨찾기 저장');return data}
   async function updateRecord(id,payload){const row={category:payload.category||'생각',mood:String(payload.mood||'').slice(0,30),entry_date:payload.entry_date||today(),title:String(payload.title||'').slice(0,120),body:String(payload.body||'').slice(0,12000),tags:parseTags(payload.tags)};const {data,error}=await client.from('records').update(row).eq('id',id).eq('user_id',uid()).select().single();fail(error,'기록 수정');return data}
@@ -103,7 +109,7 @@
   async function removeRecordMedia(id){const {data,error}=await client.from('record_media').delete().eq('id',id).eq('user_id',uid()).select().maybeSingle();fail(error,'사진 삭제');return data}
   async function reorderRecordMedia(recordId,orderedIds){const rows=(orderedIds||[]).map((id,index)=>({id,sort_order:index}));for(const row of rows){const {error}=await client.from('record_media').update({sort_order:row.sort_order}).eq('id',row.id).eq('record_id',recordId).eq('user_id',uid());fail(error,'사진 순서 저장')}return rows}
 
-  async function listEventsForMonth(start,end){const {data,error}=await client.from('events').select('*').eq('user_id',uid()).lte('start_date',end).gte('end_date',start).order('start_date').order('created_at').order('id');fail(error,'일정 불러오기');return data||[]}
+  async function listEventsForMonth(start,end){return allRows(()=>client.from('events').select('*').eq('user_id',uid()).lte('start_date',end).gte('end_date',start).order('start_date').order('created_at').order('id'),'일정 불러오기')}
   const eventColor=value=>['forest','sage','blue','amber','rose','violet'].includes(value)?value:'forest';
   async function addEvent(name,startDate,endDate,important=false,colorKey='forest'){const clean=String(name||'').trim().slice(0,300);if(!clean)throw new Error('일정 내용을 입력해 주세요.');const end=endDate||startDate;if(!startDate||!end||end<startDate)throw new Error('일정 날짜 범위를 확인해 주세요.');const {data,error}=await client.from('events').insert({user_id:uid(),name:clean,start_date:startDate,end_date:end,important:!!important,color_key:eventColor(colorKey)}).select().single();fail(error,'일정 추가');return data}
   async function updateEvent(id,name,startDate,endDate,important=false,colorKey='forest'){const clean=String(name||'').trim().slice(0,300);const end=endDate||startDate;if(!clean)throw new Error('일정 내용을 입력해 주세요.');if(!startDate||!end||end<startDate)throw new Error('일정 날짜 범위를 확인해 주세요.');const {data,error}=await client.from('events').update({name:clean,start_date:startDate,end_date:end,important:!!important,color_key:eventColor(colorKey)}).eq('id',id).eq('user_id',uid()).select().single();fail(error,'일정 수정');return data}
@@ -143,7 +149,7 @@
   async function addProjectFile(payload){const {data,error}=await client.from('project_files').insert({project_id:payload.project_id,user_id:uid(),storage_path:payload.storage_path,original_name:String(payload.original_name||'').slice(0,255),mime_type:payload.mime_type||null,size_bytes:payload.size_bytes||null}).select().single();fail(error,'프로젝트 과정 파일 저장');return data}
   async function deleteProjectFile(id){const {data,error}=await client.from('project_files').delete().eq('id',id).eq('user_id',uid()).select().maybeSingle();fail(error,'프로젝트 과정 파일 삭제');return data}
 
-  async function listIdeas(){const {data,error}=await client.from('ideas').select('*,idea_media(*)').eq('user_id',uid()).order('updated_at',{ascending:false});fail(error,'아이디어 불러오기');return data||[]}
+  async function listIdeas(){return allRows(()=>client.from('ideas').select('*,idea_media(*)').eq('user_id',uid()).order('updated_at',{ascending:false}).order('id'),'아이디어 불러오기')}
   async function addIdea(payload){const title=String(payload.title||'').trim().slice(0,120);if(!title)throw new Error('아이디어 제목을 입력해 주세요.');const body=String(payload.body||'').slice(0,5000),next=String(payload.next_step||'').slice(0,1000);const {data,error}=await client.from('ideas').insert({user_id:uid(),title,body,next_step:next,status:(body||next)?'developing':'idea'}).select().single();fail(error,'아이디어 저장');return data}
   async function addIdeaMedia(row){const {data,error}=await client.from('idea_media').insert({...row,user_id:uid()}).select().single();fail(error,'아이디어 사진 정보 저장');return data}
   async function removeIdeaMedia(id){const {error}=await client.from('idea_media').delete().eq('id',id).eq('user_id',uid());fail(error,'아이디어 사진 정보 삭제')}
@@ -167,7 +173,7 @@
   async function setRecurringStatus(id,action,revision){const {data,error}=await client.rpc('set_recurring_finance_status',{p_id:id,p_action:action,p_revision:revision});fail(error,'정기 거래 상태 변경');return data}
   async function getMonthBudget(month){const {data,error}=await client.rpc('get_month_budget',{p_month:month+'-01'});fail(error,'월 예산 불러오기');if(!data||!data.items)throw new Error('예산 응답을 확인할 수 없습니다.');return data}
   async function saveMonthBudget(month,items,revision){const {data,error}=await client.rpc('save_month_budget',{p_month:month+'-01',p_items:items,p_revision:revision});fail(error,'월 예산 저장');if(!data||data.status!=='saved')throw new Error('예산 저장 결과를 확인할 수 없습니다.');return data}
-  async function listFinance(){const {data,error}=await client.from('finance_transactions').select('*').eq('user_id',uid()).order('tx_date',{ascending:false}).order('created_at',{ascending:false});fail(error,'가계부 불러오기');return data||[]}
+  async function listFinance(){return allRows(()=>client.from('finance_transactions').select('*').eq('user_id',uid()).order('tx_date',{ascending:false}).order('created_at',{ascending:false}).order('id'),'가계부 불러오기')}
   async function addFinance(payload){const category=String(payload.category||'기타').trim().slice(0,80)||'기타',title=(String(payload.title||'').trim()||category).slice(0,120),amount=Number(payload.amount);if(!['expense','income'].includes(payload.tx_type))throw new Error('가계부 종류가 올바르지 않습니다.');if(!Number.isFinite(amount)||amount<0)throw new Error('금액을 확인해 주세요.');const {data,error}=await client.from('finance_transactions').insert({user_id:uid(),tx_type:payload.tx_type,amount,title,category,tx_date:payload.tx_date||today()}).select().single();fail(error,'가계부 저장');return data}
   async function deleteFinance(id){const {error}=await client.from('finance_transactions').delete().eq('id',id).eq('user_id',uid());fail(error,'가계부 삭제')}
   async function updateFinance(id,payload){const title=String(payload.title||'').trim().slice(0,120),amount=Number(payload.amount);if(!title||!Number.isFinite(amount)||amount<0)throw new Error('가계부 내용을 확인해 주세요.');const {data,error}=await client.from('finance_transactions').update({tx_type:payload.tx_type,amount,title,category:String(payload.category||'기타').slice(0,80),tx_date:payload.tx_date||today()}).eq('id',id).eq('user_id',uid()).select().single();fail(error,'가계부 수정');return data}

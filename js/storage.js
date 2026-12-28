@@ -70,6 +70,12 @@
   async function removeRecordMedia(media){if(!media)return;await db().removeRecordMedia(media.id);const {error}=await client().storage.from(cfg.PRIVATE_BUCKET).remove([media.storage_path]);if(error)throw new Error(`사진 정보는 삭제됐지만 파일 정리에 실패했습니다: ${error.message}`)}
   async function removePrivatePaths(paths){const clean=[...new Set((paths||[]).filter(Boolean))];if(!clean.length)return;const {error}=await client().storage.from(cfg.PRIVATE_BUCKET).remove(clean);if(error)throw new Error(`파일 정리: ${error.message}`)}
   async function signedPrivate(path,seconds=3600){if(!path)return '';const {data,error}=await client().storage.from(cfg.PRIVATE_BUCKET).createSignedUrl(path,seconds);if(error)throw new Error(`파일 열기: ${error.message}`);return data?.signedUrl||''}
+  // Map of path → URL for many files at once; a file that cannot be signed is simply missing from the map.
+  async function signedPrivateMany(paths,seconds=3600){
+    const clean=[...new Set((paths||[]).filter(Boolean))],urls=new Map(),jobs=[];
+    for(let i=0;i<clean.length;i+=200)jobs.push(client().storage.from(cfg.PRIVATE_BUCKET).createSignedUrls(clean.slice(i,i+200),seconds).then(({data,error})=>{if(error)throw error;for(const x of data||[])if(x.signedUrl&&!x.error)urls.set(x.path,x.signedUrl)}).catch(error=>console.warn('사진 주소 만들기 실패',error)));
+    await Promise.all(jobs);return urls;
+  }
   async function signedRecordMedia(mediaList){return Promise.all((mediaList||[]).sort((a,b)=>a.sort_order-b.sort_order).map(async m=>({...m,url:await signedPrivate(m.storage_path,3600)})))}
   async function downloadPrivate(path,name='download'){const {data,error}=await client().storage.from(cfg.PRIVATE_BUCKET).download(path);if(error)throw new Error(`다운로드: ${error.message}`);const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
   async function copyPrivateToPublic(privatePath,originalName,kind='publication'){
@@ -105,5 +111,5 @@
     }
   })}
 
-  window.LabStorage={safeName,optimizeImage,uploadPrivate,uploadRecordImages,uploadIdeaImages,removeRecordMedia,removePrivatePaths,signedPrivate,signedRecordMedia,downloadPrivate,copyPrivateToPublic,uploadProfileImage,publicUrl,removePublic,uploadWorkFile,uploadProjectFiles};
+  window.LabStorage={safeName,optimizeImage,uploadPrivate,uploadRecordImages,uploadIdeaImages,removeRecordMedia,removePrivatePaths,signedPrivate,signedPrivateMany,signedRecordMedia,downloadPrivate,copyPrivateToPublic,uploadProfileImage,publicUrl,removePublic,uploadWorkFile,uploadProjectFiles};
 })();

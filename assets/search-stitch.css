@@ -1,0 +1,13 @@
+/* Shell for the Stitch 검색 screens ("검색 (결과)", "검색 (상태 모음)", 2026-12-28).
+   Components: search-stitch.generated.css. No page header: the bell lives only on Today. */
+#page-search{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#page-search *{box-sizing:border-box}
+#page-search svg{display:block;flex-shrink:0}
+body:has(#page-search.active),.app-main:has(#page-search.active){background:#FAF9F6}
+#page-search input[type="search"]{-webkit-appearance:none;appearance:none}
+#page-search input[type="search"]::-webkit-search-cancel-button{display:none}
+#page-search input:focus{outline:none}
+#page-search button:focus-visible{outline:2px solid #1E3A2F;outline-offset:2px}
+#page-search [data-search-open]:focus-visible{outline-offset:-2px;border-radius:16px}
+/* The item a result opened, on its own page. */
+.search-target{outline:2px solid #1E3A2F!important;outline-offset:2px}
