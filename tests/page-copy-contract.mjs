@@ -24,6 +24,8 @@ if(html.includes('다가오는 일정과 할 일, 광장의 새로운 소식을 
 if(html.includes('오래 바라볼 목표와 이번 달에 실천할 일을 구체적으로 정해보세요.'))throw new Error('목표 must not show the old page description');
 // 검색 too (Stitch screen, 2026-12-28).
 if(html.includes('일정과 기록, 일기, 독서록, 아이디어를 한 번에 찾아보세요.'))throw new Error('검색 must not show the old page description');
+// 오늘 화면 설정 too (Stitch screen, 2026-12-28).
+if(html.includes('홈(오늘) 화면에 표시할 블록의 순서와 노출 여부를 자유롭게 설정합니다.'))throw new Error('오늘 화면 설정 must not show the old page description');
 const descriptions=['문득 떠오른 생각을 사진과 함께 저장하고 다시 발전시켜보세요.'];
 for(const copy of descriptions){
   if(!html.includes(copy))throw new Error(`Missing page description: ${copy}`);

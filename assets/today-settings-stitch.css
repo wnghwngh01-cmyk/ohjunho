@@ -1,0 +1,7 @@
+/* Shell for the Stitch 오늘 화면 설정 screens ("오늘 화면 설정 (목록)", "오늘 화면 설정 (상태 모음)", 2026-12-28).
+   Components: today-settings-stitch.generated.css. No page header: the bell lives only on Today. */
+#page-today-settings{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#page-today-settings *{box-sizing:border-box}
+#page-today-settings svg{display:block;flex-shrink:0}
+body:has(#page-today-settings.active),.app-main:has(#page-today-settings.active){background:#FAF9F6}
+#page-today-settings button:focus-visible{outline:2px solid #1E3A2F;outline-offset:-2px}

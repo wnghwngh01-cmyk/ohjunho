@@ -5,7 +5,7 @@
  */
 (function(){
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-  const DB=window.LabDB,Storage=window.LabStorage,Drafts=window.LabDrafts,Cal=window.HaruCalendar,Views=window.HaruStitchViews,Diary=window.HaruDiarySearch,Finance=window.HaruFinance,Frame=window.HaruAvatarFrame,TodayLayout=window.HaruTodayLayout,Cosmetics=window.HaruCosmeticsSupport,MoreProfile=window.HaruMoreProfile,WidgetBridge=window.HaruWidgetBridge,Notify=window.HaruNotificationUI,Shelter=window.HaruShelterUI,Forge=window.HaruForgeUI,DiaryUI=window.HaruDiaryUI,RecordUI=window.HaruRecordUI,BookUI=window.HaruBookUI,NoticeUI=window.HaruNotificationListUI,GoalUI=window.HaruGoalUI,SearchUI=window.HaruSearchUI,cfg=window.LAB_CONFIG;
+  const DB=window.LabDB,Storage=window.LabStorage,Drafts=window.LabDrafts,Cal=window.HaruCalendar,Views=window.HaruStitchViews,Diary=window.HaruDiarySearch,Finance=window.HaruFinance,Frame=window.HaruAvatarFrame,TodayLayout=window.HaruTodayLayout,Cosmetics=window.HaruCosmeticsSupport,MoreProfile=window.HaruMoreProfile,WidgetBridge=window.HaruWidgetBridge,Notify=window.HaruNotificationUI,Shelter=window.HaruShelterUI,Forge=window.HaruForgeUI,DiaryUI=window.HaruDiaryUI,RecordUI=window.HaruRecordUI,BookUI=window.HaruBookUI,NoticeUI=window.HaruNotificationListUI,GoalUI=window.HaruGoalUI,SearchUI=window.HaruSearchUI,TodaySettingsUI=window.HaruTodaySettingsUI,cfg=window.LAB_CONFIG;
   document.documentElement.dataset.stage=String(cfg.RELEASE_STAGE||'');
   const nativeApp=!!window.Capacitor?.isNativePlatform?.();
   document.documentElement.classList.toggle('native-app',nativeApp);
@@ -19,7 +19,7 @@
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const state={profile:null,profilePhotoFile:null,profilePhotoRemove:false,profilePhotoPreviewUrl:'',frameDraftTier:'none',frameDraftColor:'sage',frameDraftCrownColor:'',titleDraft:null,availableTitles:[],supportStatus:{total_amount:0,certificate:null},titleBookCategory:'all',page:'today',labTab:'ideas',squareTab:'discover',squareCategory:'all',settingsTab:'profile',records:[],recordUrls:new Map(),recordEdit:null,newRecordFiles:[],diaryEdit:null,newDiaryFiles:[],diaryDraftTimer:null,bookEdit:null,calendarView:new Date(),selectedDay:new Date(),calendarEvents:[],habits:[],habitChecks:[],goals:[],goalEdit:{final:null,monthly:null},search:{status:'loading',items:[],kind:'all',limit:30,scroll:0,seq:0},financeTarget:null,financeLimit:80,financeListKey:'',todos:[],projects:[],ideas:[],ideaUrls:new Map(),newIdeaFiles:[],works:[],finance:[],financeView:new Date(),ownPublications:[],publishTarget:null,projectEdit:null,currentPub:null,comments:[],commentThreads:new Map(),replyTo:null,reportTarget:null,draftTimer:null,networkOnline:navigator.onLine,eventEdit:null,habitEdit:null,lightboxUrls:[],lightboxIndex:0,lightboxScale:1,signupOtpSent:false,signupEmailVerified:false,signupEmail:''};
   state.calendarView.setDate(1);
-  state.todayLayout=TodayLayout.defaults();
+  state.todayLayout=TodayLayout.defaults();state.todaySettings={status:'loading',seq:0,saving:null,next:null,saved:null,timer:0};
 
   function toast(message,action,opt={}){const host=$('#toastStack');if(!host)return null;const key=opt.key||message,existing=[...host.children].find(x=>x.dataset.key===key);if(existing)return existing;const el=document.createElement('div');el.className='toast';el.dataset.key=key;const text=document.createElement('span');text.textContent=message;el.appendChild(text);if(action){const b=document.createElement('button');b.className='toast-action';b.type='button';b.textContent=action.label||'다시 시도';b.addEventListener('click',async()=>{el.remove();await action.run()});el.appendChild(b)}host.appendChild(el);while(host.children.length>3)host.firstElementChild.remove();if(opt.duration!==0)setTimeout(()=>el.remove(),opt.duration||(action?6000:2800));return el}
   function setBusy(el,on,label){if(!el)return;if(on){el.dataset.original=el.textContent;el.disabled=true;el.classList.add('loading');if(label)el.textContent=label}else{el.disabled=false;el.classList.remove('loading');if(el.dataset.original){el.textContent=el.dataset.original;delete el.dataset.original}}}
@@ -236,11 +236,38 @@
   function todoKey(){return `lab:today-todos:${DB.user()?.id||'guest'}:${DB.today()}`}
   async function migrateLocalTodos(){const key=todoKey();let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}if(!Array.isArray(rows)||!rows.length)return;while(rows.length){const item=rows[0],saved=await DB.addTodo(item.title,DB.today());if(item.done)await DB.toggleTodo(saved.id,true);rows.shift();rows.length?localStorage.setItem(key,JSON.stringify(rows)):localStorage.removeItem(key)}toast('이 기기의 오늘 할 일을 계정에 옮겼습니다.')}
   function renderTodos(){const rows=state.todos,done=rows.filter(x=>x.completed).length;$('#todayTodoCount').textContent=`${done}/${rows.length} 완료`;$('#todayTodos').innerHTML=rows.length?rows.map(Views.todayTodoRow).join(''):Views.todayEmpty('오늘 할 일을 적어보세요.')}
-  const TODAY_BLOCKS={quote:['❝','오늘의 한마디'],events:['□','일정'],todos:['✓','할 일'],habits:['○','습관 체크'],protein:['◆','단백질'],budget:['₩','가계부'],records:['✎','하루 기록']};
   function applyTodayLayout(){state.todayLayout=TodayLayout.normalize(state.profile?.today_layout||state.todayLayout);const stack=$('#page-today .stitch-today-stack'),empty=$('#todayLayoutEmpty');for(const item of state.todayLayout){const section=stack.querySelector(`[data-today-section="${item.id}"]`);if(!section)continue;section.hidden=!item.enabled;stack.insertBefore(section,empty)}empty.hidden=state.todayLayout.some(x=>x.enabled)}
-  function renderTodaySettings(){const host=$('#todaySettingsList');if(!host)return;host.innerHTML=state.todayLayout.map((item,index)=>{const [icon,label]=TODAY_BLOCKS[item.id];return `<div class="today-settings-row"><span class="today-settings-icon" aria-hidden="true">${icon}</span><strong>${label}</strong><div class="today-settings-order"><button type="button" class="btn ghost small" data-layout-move="${index}" data-delta="-1" ${index===0?'disabled':''} aria-label="${label} 위로">↑</button><button type="button" class="btn ghost small" data-layout-move="${index}" data-delta="1" ${index===state.todayLayout.length-1?'disabled':''} aria-label="${label} 아래로">↓</button></div><label class="today-settings-toggle"><input type="checkbox" data-layout-enabled="${item.id}" ${item.enabled?'checked':''}><span aria-hidden="true"></span><b>${item.enabled?'표시':'숨김'}</b></label></div>`}).join('')}
-  async function loadTodaySettings(){state.profile=await withError(()=>DB.ensureProfile(),'오늘 화면 설정 불러오기');state.todayLayout=TodayLayout.normalize(state.profile.today_layout);renderTodaySettings()}
-  async function saveTodaySettings(){const btn=$('#todaySettingsSave');setBusy(btn,true,'저장 중…');try{state.profile=await withError(()=>DB.updateProfile({today_layout:state.todayLayout}),'오늘 화면 설정 저장');state.todayLayout=TodayLayout.normalize(state.profile.today_layout);applyTodayLayout();renderTodaySettings();toast('오늘 화면 설정을 저장했습니다.')}finally{setBusy(btn,false)}}
+  function renderTodaySettings(moved=''){$('#todaySettingsList').innerHTML=TodaySettingsUI.view({status:state.todaySettings.status,layout:state.todayLayout,defaults:TodayLayout.defaults(),moved})}
+  async function loadTodaySettings(){
+    const view=state.todaySettings,seq=++view.seq;view.status='loading';renderTodaySettings();
+    try{await view.saving;const profile=await withError(()=>DB.ensureProfile(),'오늘 화면 설정 불러오기');if(seq!==view.seq)return;state.profile=profile;state.todayLayout=TodayLayout.normalize(profile.today_layout);view.status='ready'}catch{if(seq!==view.seq)return;view.status='error'}
+    renderTodaySettings();
+  }
+  // Shows the change at once and saves it. Changes made during a save are sent together in the next one; a failed save goes back to the last saved layout.
+  function changeTodayLayout(layout,moved='',say=''){
+    const view=state.todaySettings;if(!view.saving)view.saved=state.todayLayout;
+    state.todayLayout=layout;state.profile={...state.profile,today_layout:layout};renderTodaySettings(moved);$('#todaySettingsStatus').textContent=say;
+    clearTimeout(view.timer);if(moved)view.timer=setTimeout(()=>$('[data-layout-row="'+moved+'"]')?.classList.remove('bg-[#E8F1EC]'),900);
+    view.next=layout;if(!view.saving)view.saving=saveTodayLayout().finally(()=>{view.saving=null});
+  }
+  async function saveTodayLayout(){
+    const view=state.todaySettings;
+    while(view.next){
+      const layout=view.next;view.next=null;
+      try{await withError(()=>DB.updateProfile({today_layout:layout}),'오늘 화면 설정 저장');view.saved=layout}
+      catch{view.next=null;state.todayLayout=view.saved;state.profile={...state.profile,today_layout:view.saved};if(view.status==='ready')renderTodaySettings();if(state.page==='today')applyTodayLayout();toast('바꾼 설정을 저장하지 못해 되돌렸습니다.')}
+    }
+  }
+  function handleTodaySettingsClick(e){
+    const toggle=e.target.closest('[data-layout-toggle]'),move=e.target.closest('[data-layout-move]');
+    if(toggle){const id=toggle.dataset.layoutToggle;changeTodayLayout(state.todayLayout.map(x=>x.id===id?{...x,enabled:!x.enabled}:x));$('[data-layout-toggle="'+id+'"]')?.focus({preventScroll:true});return}
+    if(move){
+      const from=Number(move.dataset.layoutMove),delta=Number(move.dataset.delta),id=state.todayLayout[from].id;changeTodayLayout(TodayLayout.move(state.todayLayout,from,delta),id,TodaySettingsUI.label(id)+', '+(from+delta+1)+'번째로 옮김');
+      const row=$('[data-layout-row="'+id+'"]');(row.querySelector('[data-delta="'+delta+'"]:not(:disabled)')||row.querySelector('[data-layout-move]:not(:disabled)')).focus({preventScroll:true});return;
+    }
+    if(e.target.closest('[data-layout-retry]')){void loadTodaySettings();return}
+    if(e.target.closest('#todaySettingsReset')&&confirm('표시할 항목과 순서를 기본값으로 되돌릴까요?'))changeTodayLayout(TodayLayout.defaults(),'','기본값으로 되돌렸습니다.');
+  }
   async function loadTodayProtein(){const rows=await DB.listProtein(DB.today()),total=rows.reduce((sum,row)=>sum+Number(row.grams||0),0);$('#todayProteinTotal').textContent=`오늘 ${Number(total.toFixed(1))} g`}
   async function loadTodayBudget(){
     // Stitch budget gauge: remaining / total and a bar of the remaining share (over budget shows the overage in coral).
@@ -680,9 +707,6 @@
     const notificationDelete=e.target.closest('[data-notification-delete]');if(notificationDelete){e.stopPropagation();await deleteNotification(notificationDelete.closest('[data-notification-key]'));return}
     const notificationMain=e.target.closest('[data-notification-open]');if(notificationMain){await activateNotification(notificationMain.closest('[data-notification-key]'));return}
     const copyToggle=e.target.closest('[data-toggle-copy]');if(copyToggle){const wrap=copyToggle.closest('[data-collapsible]'),text=wrap?.querySelector('.collapsible-text'),expanding=!wrap?.classList.contains('expanded');if(!wrap||!text)return;if(wrap.dataset.notificationKey)void readNotification((state.notifications||[]).find(x=>x.key===wrap.dataset.notificationKey),wrap);wrap.classList.toggle('expanded',expanding);text.classList.toggle('clamped',!expanding);copyToggle.textContent=expanding?'접기':'더보기';copyToggle.setAttribute('aria-expanded',String(expanding));if(!expanding){const card=wrap.closest('article');if(card&&card.getBoundingClientRect().top<72)card.scrollIntoView({block:'start'})}return}
-    const layoutEnabled=e.target.closest('[data-layout-enabled]');if(layoutEnabled){state.todayLayout=state.todayLayout.map(x=>x.id===layoutEnabled.dataset.layoutEnabled?{...x,enabled:layoutEnabled.checked}:x);renderTodaySettings();return}
-    const layoutMove=e.target.closest('[data-layout-move]');if(layoutMove){state.todayLayout=TodayLayout.move(state.todayLayout,Number(layoutMove.dataset.layoutMove),Number(layoutMove.dataset.delta));renderTodaySettings();return}
-    if(e.target.closest('#todaySettingsReset')){state.todayLayout=TodayLayout.defaults();renderTodaySettings();return}
     const openTitleBook=e.target.closest('[data-open-title-book]');if(openTitleBook){state.titleBookCategory='all';renderTitleBook();openModal('titleBookModal');return}
     const todayCountdown=e.target.closest('[data-today-countdown-day]');if(todayCountdown){const target=new Date(`${todayCountdown.dataset.todayCountdownDay}T00:00:00`);state.calendarView=new Date(target.getFullYear(),target.getMonth(),1);state.selectedDay=target;await route('calendar');return}
     const go=e.target.closest('[data-go]');if(go){e.preventDefault();const modal=go.closest('.modal-backdrop');if(modal)dismissModal(modal.id);if(go.dataset.labTab)state.labTab=go.dataset.labTab;route(go.dataset.go).catch(()=>{});return}
@@ -743,7 +767,7 @@
 
   function bind(){
     $('#cosmeticsFrameHost').appendChild($('#profileFramePanel'));$('#profileFramePanel').hidden=false;
-    $('#todaySettingsSave').addEventListener('click',saveTodaySettings);
+    $('#page-today-settings').addEventListener('click',handleTodaySettingsClick);
     $('#openFrameBook').addEventListener('click',()=>{renderFrameBook();openModal('frameBookModal')});
     window.addEventListener('haru:notification-action',event=>void handleNotificationAction(event.detail));window.addEventListener('haru:notification-settings-saved',event=>{const result=event.detail?.result;if(result?.native&&result.permission!=='granted')toast('기기 알림 권한이 꺼져 있습니다. Android 설정에서 허용해 주세요.');else toast('알림 설정을 저장했습니다.');void refreshNotificationBadge()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DB.user())void refreshNotificationBadge()});
     $('#openTitleBook').addEventListener('click',()=>{state.titleBookCategory='all';renderTitleBook();openModal('titleBookModal')});
