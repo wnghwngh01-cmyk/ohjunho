@@ -36,6 +36,8 @@
 <link rel="stylesheet" href="./assets/record-stitch.generated.css?v=20261227-records-v1">
 <link rel="stylesheet" href="./assets/book-stitch.css?v=20261227-books-v1">
 <link rel="stylesheet" href="./assets/book-stitch.generated.css?v=20261227-books-v1">
+<link rel="stylesheet" href="./assets/notification-stitch.css?v=20261228-notifications-v1">
+<link rel="stylesheet" href="./assets/notification-stitch.generated.css?v=20261228-notifications-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
@@ -692,7 +694,11 @@
       </section>
 
       <section id="page-notifications" class="page" data-page="notifications">
-        <div class="page-head"><div><p class="eyebrow">NOTIFICATIONS</p><h1>알림함</h1><p>다가오는 일정과 할 일, 광장의 새로운 소식을 모아 확인해보세요.</p></div><button id="notificationReadAll" class="btn secondary small">모두 읽음</button></div><div id="notificationList" class="record-list"></div>
+        <!-- Stitch "알림함 (목록)", "알림함 (상태 모음)" (2026-12-28). No page header; the bell lives only on Today. -->
+        <div class="w-full max-w-[480px] mx-auto space-y-3">
+          <div class="flex items-center justify-between min-h-[44px] gap-2"><span id="notificationSummary" class="text-[14px] font-bold text-[#1A1C1A]" aria-live="polite">새 알림 없음</span><button type="button" id="notificationReadAll" class="hidden bg-white border border-[#E9E8E5] text-[#1E3A2F] min-h-[44px] px-4 rounded-xl text-[13px] font-medium whitespace-nowrap">모두 읽음</button></div>
+          <div id="notificationList" class="space-y-3"></div>
+        </div>
       </section>
 
       <section id="page-goals" class="page" data-page="goals">
@@ -1114,7 +1120,7 @@
   </div>
 
   <div id="quickModal" class="modal-backdrop" aria-hidden="true"><div class="modal"><div class="modal-head"><div><small class="muted">QUICK ADD</small><h2>무엇을 남길까요?</h2></div><span class="spacer"></span><button class="icon-btn" data-close-modal="quickModal" aria-label="닫기">×</button></div><div class="quick-grid"><button class="quick-choice" data-quick="record"><b>✎ 기록</b><span>오늘의 생각과 사진</span></button><button class="quick-choice" data-quick="event"><b>□ 일정</b><span>날짜가 있는 일정</span></button><button class="quick-choice" data-quick="idea"><b>◇ 아이디어</b><span>떠오른 생각 보관</span></button><button class="quick-choice" data-quick="finance"><b>₩ 가계부</b><span>수입·지출 기록</span></button></div></div></div>
-  <div id="notificationPublicationModal" class="modal-backdrop" aria-hidden="true"><div class="modal notification-publication-modal"><div class="modal-head"><div><small class="muted">SQUARE COMMENT</small><h2>광장 게시글</h2></div><span class="spacer"></span><button class="icon-btn" data-close-modal="notificationPublicationModal" aria-label="닫기">×</button></div><div id="notificationPublicationDetail"></div></div></div>
+  <div id="notificationPublicationModal" class="modal-backdrop" aria-hidden="true"><div class="w-full max-w-[480px] bg-white rounded-t-2xl overflow-y-auto shadow-lg" role="dialog" aria-modal="true" aria-labelledby="notificationPublicationTitle" data-notification-sheet><div class="sticky top-0 z-20 bg-white px-5 py-3 border-b border-[#F0EFEA] flex items-center justify-between"><h2 id="notificationPublicationTitle" class="text-[16px] font-bold text-[#1A1C1A]">광장 게시글</h2><button type="button" data-close-modal="notificationPublicationModal" aria-label="닫기" class="w-11 h-11 -mr-2 flex items-center justify-center text-[#8E928F]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="notificationPublicationDetail"></div></div></div>
 
   <div id="publishModal" class="modal-backdrop" aria-hidden="true"><div class="modal"><div class="modal-head"><div><small class="muted">SHARE TO SQUARE</small><h2>광장에 공유</h2></div><span class="spacer"></span><button class="icon-btn" data-close-modal="publishModal" aria-label="닫기">×</button></div><p>원본은 개인 공간에 그대로 남고, 광장에는 현재 내용의 전체 공개 사본만 만들어집니다.</p><div class="stack"><select id="publishAudience" class="hidden" aria-label="공개 범위"><option value="public">전체 공개</option></select><label class="row"><input id="publishMedia" type="checkbox" checked><span class="publish-media-copy">사진이 있으면 최대 6장까지 함께 공개</span></label><button id="publishConfirm" class="btn primary">공유하기</button></div></div></div>
 
@@ -1157,13 +1163,14 @@
 <script src="./js/diary-ui.js?v=20261128-diary-v1"></script>
 <script src="./js/record-ui.js?v=20261227-records-v1"></script>
 <script src="./js/book-ui.js?v=20261227-books-v1"></script>
+<script src="./js/notification-list-ui.js?v=20261228-notifications-v1"></script>
 <script src="./js/widget-bridge.js?v=20261030-widgets-v1"></script>
 <script src="./js/notification-ui.js?v=20261119-native-v1"></script>
 <script src="./js/shelter-ui.js?v=20261104-forge-v2"></script>
 <script src="./js/forge-ui.js?v=20261104-forge-v5"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
 <script src="./js/more-profile.js?v=20261108-more-v3"></script>
-<script src="./js/app.js?v=20261227-draft-fix-v1"></script>
+<script src="./js/app.js?v=20261228-notifications-v1"></script>
   <script src="./js/project-files-ui.js?v=20260918-community-inserts-v1"></script>
 </body>
 </html>

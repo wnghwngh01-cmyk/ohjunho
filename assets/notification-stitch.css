@@ -1,0 +1,20 @@
+/* Shell for the Stitch 알림함 screens ("알림함 (목록)", "알림함 (댓글이 달린 글)", "알림함 (상태 모음)", 2026-12-28).
+   Components: notification-stitch.generated.css. No page header: the bell lives only on Today. */
+#page-notifications{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A}
+:is(#page-notifications,#notificationPublicationModal){font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#page-notifications,#notificationPublicationModal) *{box-sizing:border-box}
+:is(#page-notifications,#notificationPublicationModal) svg{display:block;flex-shrink:0}
+body:has(#page-notifications.active),.app-main:has(#page-notifications.active){background:#FAF9F6}
+:is(#page-notifications,#notificationPublicationModal) button:focus-visible{outline:2px solid #1E3A2F;outline-offset:2px}
+/* The title button covers its row, so its focus ring belongs to the row. */
+#page-notifications [data-notification-open]:focus-visible{outline:none}
+#page-notifications [data-notification-key]:has([data-notification-open]:focus-visible){outline:2px solid #1E3A2F;outline-offset:-2px;border-radius:16px}
+:is(#page-notifications,#notificationPublicationModal) .text-expand{margin-top:-12px;text-decoration:none}
+:is(#page-notifications,#notificationPublicationModal) .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+:is(#page-notifications,#notificationPublicationModal) .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+#page-notifications .collapsible-text.clamped{-webkit-line-clamp:2}
+#notificationPublicationModal .collapsible-text.clamped{-webkit-line-clamp:4}
+/* Post window: a sheet from the bottom edge at every width. */
+#notificationPublicationModal{align-items:flex-end;padding:0;background:rgba(0,0,0,.4);backdrop-filter:none}
+#notificationPublicationModal [data-notification-sheet]{max-height:85dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+#notificationPublicationModal .comment-avatar{width:32px;height:32px;flex:0 0 32px;font-size:11px}

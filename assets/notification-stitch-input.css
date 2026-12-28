@@ -1,0 +1,20 @@
+@tailwind base;
+@layer base {
+  /* Preflight is off, so restore its defaults inside this page only (zero specificity via :where()). */
+  :where(#page-notifications,#notificationPublicationModal) *, :where(#page-notifications,#notificationPublicationModal) ::before, :where(#page-notifications,#notificationPublicationModal) ::after { border-width: 0; border-style: solid; border-color: #E5E7EB; }
+  :where(#page-notifications,#notificationPublicationModal) button {
+    border-width: 0;
+    background-color: transparent;
+    background-image: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+    padding: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  :where(#page-notifications,#notificationPublicationModal) p, :where(#page-notifications,#notificationPublicationModal) h2, :where(#page-notifications,#notificationPublicationModal) h3, :where(#page-notifications,#notificationPublicationModal) h4 { font-size: inherit; margin: 0; }
+}
+@tailwind utilities;

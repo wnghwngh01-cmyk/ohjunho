@@ -18,6 +18,8 @@ if(html.includes('스쳐 가는 생각과 기억을 형식 없이 편하게 남�
 if(html.includes('기록과 일기, 독서록, 자유로운 생각을 선택해 다른 사용자와 나눠보세요.'))throw new Error('광장 must not show the old page description');
 // 독서록 too (Stitch screen, 2026-12-27).
 if(html.includes('읽고 싶은 책부터 완독한 책까지 감상과 함께 차곡차곡 정리해보세요.'))throw new Error('독서록 must not show the old page description');
+// 알림함 too (Stitch screen, 2026-12-28).
+if(html.includes('다가오는 일정과 할 일, 광장의 새로운 소식을 모아 확인해보세요.'))throw new Error('알림함 must not show the old page description');
 const descriptions=['문득 떠오른 생각을 사진과 함께 저장하고 다시 발전시켜보세요.'];
 for(const copy of descriptions){
   if(!html.includes(copy))throw new Error(`Missing page description: ${copy}`);
