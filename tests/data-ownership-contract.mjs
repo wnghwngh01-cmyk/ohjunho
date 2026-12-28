@@ -19,6 +19,6 @@ for(const token of ["getUser()","body?.confirm !== true","'lab-private'", "'lab-
   if(!deletion.includes(token))throw new Error(`Delete function is missing: ${token}`);
 }
 if(deletion.indexOf("for (const bucket")>deletion.indexOf('admin.auth.admin.deleteUser'))throw new Error('Account is deleted before storage cleanup');
-if(!html.includes('기록, 일기, 일정, 목표, 가계부, 업로드 파일과 광장 활동'))throw new Error('Account deletion copy does not describe the current app data');
+if(!html.includes('기록, 일기, 일정, 목표, 가계부, 파일과 광장 글'))throw new Error('Account deletion copy does not describe the current app data');
 
 console.log('data-ownership-contract: PASS');

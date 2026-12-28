@@ -1,7 +1,7 @@
 'use strict';
 (function(global){
   const categories=Object.freeze([
-    {id:'shelter',label:'🎮 하루 쉼터 (1 to 25)'},{id:'forge',label:'⚔️ 대장간의 전설'},{id:'daily',label:'🏆 성실한 일상'}
+    {id:'shelter',label:'하루 쉼터'},{id:'forge',label:'대장간'},{id:'daily',label:'성실한 일상'}
   ]);
   const titleCategory=code=>String(code||'').startsWith('forge_')?'forge':['weekly_1st','weekly_2nd','weekly_3rd','weekly_top10','master','diamond','gold','silver','bronze','regular'].includes(code)?'shelter':'daily';
   const certificateNumber=value=>`No. ${String(Math.max(0,Number(value)||0)).padStart(5,'0')}`;

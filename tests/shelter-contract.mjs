@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const read=path=>fs.readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 const html=read('index.html'),publicHtml=read('public.html'),ui=read('js/shelter-ui.js'),css=read('assets/shelter.css'),db=read('js/db.js'),app=read('js/app.js'),sql26=read('supabase/step26_shelter_1to25.sql'),sql27=read('supabase/step27_shelter_weekly_settlement.sql'),sw=read('sw.js');
-for(const id of ['page-shelter','shelterLobby','shelterBest','shelterRank','shelterLeaderboard','shelterStart','shelterGame','shelterNext','shelterTimer','shelterGrid','shelterResult','shelterResultTime','settings-cosmetics','titleOptions','cosmeticsSave','sideTitleBadge'])assert.match(html,new RegExp(`id="${id}"`),id);
+for(const id of ['page-shelter','shelterLobby','shelterBest','shelterRank','shelterLeaderboard','shelterStart','shelterGame','shelterNext','shelterTimer','shelterGrid','shelterResult','shelterResultTime','settingsCosmetics','titleOptions','cosmeticsSave','sideTitleBadge'])assert.match(html,new RegExp(`id="${id}"`),id);
 assert.doesNotMatch(html,/id="shelterActiveTitle"/);
 assert.match(html,/하루 쉼터[\s\S]*?data-go="shelter"[\s\S]*?1 to 25/);
 assert.match(html,/<p class="eyebrow">하루 쉼터 · HARU SHELTER<\/p><h1>1 to 25<\/h1>/);
@@ -20,7 +20,7 @@ assert.match(sql27,/create table if not exists public\.shelter_weekly_settlement
 assert.match(sql27,/active_title is null or unlocked_titles \? active_title/);assert.match(sql27,/new_titles','\[\]'::jsonb/);assert.match(sql27,/expected_grade/);
 assert.match(sql27,/where p\.id=any\(coalesce\(p_ids,array\[\]::uuid\[\]\)\)/);assert.doesNotMatch(sql27,/p\.public_profile=true or p\.id=auth\.uid/);
 assert.match(sql27,/cron\.schedule\('settle-shelter-weekly-titles','0 15 \* \* 1'/);
-assert.match(sw,/daily-life-shell-v146/);assert.match(sw,/shelter-ui\.js\?v=20261104-forge-v2/);assert.match(html,/shelter-ui\.js\?v=20261104-forge-v2/);assert.match(publicHtml,/shelter-ui\.js\?v=20261104-forge-v2/);
+assert.match(sw,/daily-life-shell-v147/);assert.match(sw,/shelter-ui\.js\?v=20261104-forge-v2/);assert.match(html,/shelter-ui\.js\?v=20261104-forge-v2/);assert.match(publicHtml,/shelter-ui\.js\?v=20261104-forge-v2/);
 
 const context={window:{}};vm.runInNewContext(ui,context);const shelter=context.window.HaruShelterUI;
 assert.equal(shelter.formatMs(8420),'08.42초');assert.equal(shelter.gradeFor(9999),'master');assert.equal(shelter.gradeFor(10000),'diamond');assert.equal(shelter.gradeFor(12999),'diamond');assert.equal(shelter.gradeFor(13000),'gold');assert.equal(shelter.gradeFor(22000),'bronze');

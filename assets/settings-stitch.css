@@ -1,0 +1,18 @@
+/* Shell for the Stitch 설정 screens ("설정 (목록)", "설정 (프로필 수정)", "설정 (꾸미기)", "설정 (상태 모음)", 2026-12-28).
+   Components: settings-stitch.generated.css. No page header: the bell lives only on Today. Avatar frames keep avatar-frame.css. */
+#page-settings{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A}
+:is(#page-settings,#titleBookModal,#deleteModal){font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#page-settings,#titleBookModal,#deleteModal) *{box-sizing:border-box}
+:is(#page-settings,#titleBookModal,#deleteModal) svg{display:block;flex-shrink:0}
+body:has(#page-settings.active),.app-main:has(#page-settings.active){background:#FAF9F6}
+:is(#page-settings,#titleBookModal,#deleteModal) :is(button,a):focus-visible{outline:2px solid #1E3A2F;outline-offset:-2px}
+#page-settings .avatar{width:36px;height:36px;font-size:13px;background:#E8F1EC;color:#1E3A2F}
+#page-settings #settingsCardAvatar{width:64px;height:64px;font-size:22px}
+#page-settings :is(#settingsAvatar,#cosmeticsAvatar){width:88px;height:88px;font-size:28px}
+#page-settings [data-frame-choice] .avatar{width:48px;height:48px;font-size:15px;margin:6px 0}
+/* Off while device notifications are off; the saved choice comes back with them. */
+#page-settings #notificationReminders:disabled input:checked+span{background:#D6D3CC}
+#page-settings #notificationReminders:disabled input:checked+span::after{transform:none}
+/* Title book and deletion window: sheets from the bottom edge at every width. */
+:is(#titleBookModal,#deleteModal){align-items:flex-end;padding:0;background:rgba(0,0,0,.4);backdrop-filter:none}
+:is(#titleBookModal,#deleteModal) [data-settings-sheet]{max-height:85dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
