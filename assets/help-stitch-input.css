@@ -1,0 +1,21 @@
+@tailwind base;
+@layer base {
+  /* Preflight is off, so restore its defaults inside this page only (zero specificity via :where()). */
+  :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) *, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) ::before, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) ::after { border-width: 0; border-style: solid; border-color: #E5E7EB; }
+  :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) button {
+    border-width: 0;
+    background-color: transparent;
+    background-image: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+    padding: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) input, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) select, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) textarea { margin: 0; font-family: inherit; }
+  :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) p, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) label, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) h2, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) h3, :where(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) hr { margin: 0; }
+}
+@tailwind utilities;

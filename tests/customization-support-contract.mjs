@@ -5,9 +5,9 @@ const read=path=>fs.readFileSync(path,'utf8'),html=read('index.html'),app=read('
 for(const id of ['page-today-settings','todaySettingsList','todaySettingsStatus'])assert.match(html,new RegExp(`id="${id}"`));
 assert.match(html,/data-go="today-settings"[\s\S]*data-go="goals"/);assert.doesNotMatch(html,/id="profileTodayLayoutEditor"/);
 for(const id of ['openTitleBook','titleBookModal','pledgeCertificateModal','pledgeCertificateSave'])assert.match(html,new RegExp(`id="${id}"`));
-for(const amount of ['1000','5000','10000','30000'])assert.match(html,new RegExp(`data-support-amount="${amount}"`));
+assert.doesNotMatch(html,/data-support-amount/,'no amount can be chosen before payment is connected');
 assert.match(app,/DB\.updateProfile\(\{today_layout:layout\}\)/);assert.match(app,/renderOwnedTitles/);assert.match(app,/Cosmetics\.downloadCertificate/);assert.match(db,/get_my_support_status/);
-assert.match(sql,/support_entitlements/);assert.match(sql,/pledge_certificates/);assert.match(sql,/validate_profile_cosmetics/);assert.match(sql,/amount<5000/);assert.match(css,/@media\(max-width:520px\)/);
+assert.match(sql,/support_entitlements/);assert.match(sql,/pledge_certificates/);assert.match(sql,/validate_profile_cosmetics/);assert.match(sql,/amount<5000/);
 const context={globalThis:{},window:undefined,document:{createElement:()=>({})}};vm.runInNewContext(read('js/cosmetics-support-ui.js'),context);const ui=context.globalThis.HaruCosmeticsSupport;
 assert.equal(ui.certificateNumber(42),'No. 00042');assert.equal(ui.titleCategory('forge_mythic'),'forge');assert.equal(ui.titleCategory('weekly_1st'),'shelter');
 console.log('customization support contract: PASS');

@@ -27,7 +27,6 @@ assert.ok(css.includes('[data-frame-tier="simple"]::before')&&css.includes('bord
 assert.ok(css.includes('[data-frame-tier="simple"] .avatar-face::after')&&css.includes('border:.5px solid rgba(34,48,40,.52)'));
 assert.ok(!css.includes('var(--frame-main) 62%,#1c2c25'));
 assert.ok(!css.includes('.avatar:is([data-frame-tier="spectrum"],[data-frame-tier="blossom"])::after'));
-for(const amount of ['1000','5000','10000','30000'])assert.match(html,new RegExp(`data-support-amount="${amount}"`));
 for(const id of ['frameTierOptions','frameColorOptions','frameOrnamentGroup','frameOrnamentOptions'])assert.ok(html.includes(`id="${id}"`),id);
 for(const id of ['settingsCosmetics','cosmeticsAvatar','titleOptions','cosmeticsSave'])assert.ok(html.includes(`id="${id}"`),id);
 for(const id of ['openTitleBook','titleBookModal','pledgeCertificateModal'])assert.ok(html.includes(`id="${id}"`),id);

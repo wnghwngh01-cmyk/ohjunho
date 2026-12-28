@@ -1,0 +1,13 @@
+/* Shell for the Stitch 문의 · 버그 제보 · 후원 screens ("도움 (문의)", "도움 (버그 제보)", "후원", "도움·후원 (상태 모음)", 2026-12-28).
+   Components: help-stitch.generated.css. No page header: the bell lives only on Today. Avatar frames keep avatar-frame.css. */
+:is(#page-contact,#page-bug,#page-support){width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A}
+:is(#page-contact,#page-bug,#page-support)>:not(.hidden)~*{margin-top:12px}
+:is(#page-contact,#page-bug,#page-support,#pledgeCertificateModal){font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) *{box-sizing:border-box}
+:is(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) svg{display:block;flex-shrink:0}
+body:has(:is(#page-contact,#page-bug,#page-support).active),.app-main:has(:is(#page-contact,#page-bug,#page-support).active){background:#FAF9F6}
+:is(#page-contact,#page-bug,#page-support,#pledgeCertificateModal) button:focus-visible{outline:2px solid #1E3A2F;outline-offset:-2px}
+#supportRewards .avatar{width:40px;height:40px;font-size:14px;background:#E8F1EC;color:#1E3A2F}
+/* Pledge window: a sheet from the bottom edge at every width, like the other Stitch windows. */
+#pledgeCertificateModal{align-items:flex-end;padding:0;background:rgba(0,0,0,.4);backdrop-filter:none}
+#pledgeCertificateModal [data-help-sheet]{max-height:90dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
