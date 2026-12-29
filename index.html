@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./assets/budget.css?v=20261120-finance-v1">
 <link rel="stylesheet" href="./assets/writing-templates.css?v=20261014-h1">
 <link rel="stylesheet" href="./assets/recurring.css?v=20261120-finance-v1">
-<link rel="stylesheet" href="./assets/shelter.css?v=20261030-shelter-v2">
+<link rel="stylesheet" href="./assets/shelter.css?v=20261229-shelter-v1">
 <link rel="stylesheet" href="./assets/forge.css?v=20261229-forge-v1">
 <link rel="stylesheet" href="./assets/cosmetics-support.css?v=20261228-help-v1">
   <link rel="stylesheet" href="./assets/more-stitch.generated.css?v=20261120-more-v9">
@@ -52,6 +52,8 @@
 <link rel="stylesheet" href="./assets/forge-stitch.generated.css?v=20261229-forge-v2">
 <link rel="stylesheet" href="./assets/idea-stitch.css?v=20261229-ideas-v1">
 <link rel="stylesheet" href="./assets/idea-stitch.generated.css?v=20261229-ideas-v1">
+<link rel="stylesheet" href="./assets/shelter-stitch.css?v=20261229-shelter-v1">
+<link rel="stylesheet" href="./assets/shelter-stitch.generated.css?v=20261229-shelter-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
@@ -1044,15 +1046,14 @@
 </section>
 
       <section id="page-shelter" class="page" data-page="shelter">
-        <div class="page-head"><div><p class="eyebrow">하루 쉼터 · HARU SHELTER</p><h1>1 to 25</h1><p>1부터 25까지 가장 빠른 손끝으로 순서대로 터치해 보세요.</p></div></div>
-        <div class="shelter-shell">
-          <section id="shelterLobby">
-            <div class="shelter-hero"><div class="shelter-hero-head"><h2>내 주간 기록</h2><span class="shelter-reset">매주 월요일 24:00 초기화</span></div><div class="shelter-personal"><div class="shelter-best"><span>이번 주 최고 기록</span><strong id="shelterBest">--.--초</strong></div><div class="shelter-rank-copy"><span>내 등수</span><strong id="shelterRank">이번 주 미참여</strong></div></div><button id="shelterStart" class="btn primary shelter-primary" type="button">1 to 25 도전하기</button></div>
-            <section class="shelter-ranking"><div class="shelter-ranking-head"><h2>주간 Top 10</h2><span>월요일 24:00 정산 보상 미리보기</span></div><div id="shelterLeaderboard" class="shelter-rank-list"><div class="shelter-empty">순위를 불러오는 중…</div></div></section>
-          </section>
-          <section id="shelterGame" class="hidden"><div class="shelter-game-card"><div id="shelterCountdown" class="shelter-countdown hidden"></div><div class="shelter-game-head"><div class="shelter-game-stat"><span>다음 숫자</span><strong id="shelterNext">1</strong></div><div class="shelter-game-stat"><span>기록</span><strong id="shelterTimer">00.00초</strong></div></div><div id="shelterGrid" class="shelter-grid" aria-label="1부터 25까지 숫자판"></div><div class="shelter-game-actions"><button id="shelterGameBack" class="btn ghost small" type="button">도전 취소</button></div></div></section>
-          <section id="shelterResult" class="hidden"><div class="shelter-result-card"><small>도전 완료</small><h2 id="shelterResultTime">00.00초</h2><p id="shelterResultGrade" class="shelter-result-grade"></p><p id="shelterResultRank" class="shelter-result-rank"></p><div id="shelterNewTitles" class="shelter-new-titles"></div><div class="shelter-result-actions"><button id="shelterRetry" class="btn primary" type="button">다시 도전하기</button><button id="shelterBack" class="btn secondary" type="button">로비로 돌아가기</button></div></div></section>
+        <!-- Stitch "1 to 25 (첫 화면)", "(게임)", "(결과)", "(상태 모음)" (2026-12-29). No page header; the bell lives only on Today. js/shelter-ui.js fills it. -->
+        <div id="shelterLobby" class="space-y-3"><div id="shelterMine"></div><div id="shelterRanking"></div><div id="shelterTitles"></div></div>
+        <div id="shelterGame" class="hidden bg-white border border-[#F0EFEA] rounded-2xl p-4">
+          <div class="mb-4 flex items-end justify-between"><div><p class="text-[12px] text-[#8E928F]">다음 숫자</p><p id="shelterNext" class="mt-1 text-[32px] leading-none font-bold text-[#1E3A2F] tabular-nums">1</p></div><div class="text-right"><p class="text-[12px] text-[#8E928F]">시간</p><p id="shelterTimer" class="mt-1 text-[24px] leading-none font-bold text-[#1A1C1A] tabular-nums">00.00초</p></div></div>
+          <div class="relative"><div id="shelterGrid" class="grid grid-cols-5 gap-[6px]" role="group" aria-label="1부터 25까지 숫자판"></div><div id="shelterCountdown" class="hidden absolute inset-0 grid place-items-center text-[64px] leading-none font-bold text-[#1E3A2F] tabular-nums" role="status"></div></div>
+          <button type="button" class="mx-auto mt-3 flex items-center justify-center min-h-[44px] px-5 text-[14px] font-medium text-[#424844]" data-shelter-action="quit">그만하기</button>
         </div>
+        <div id="shelterResult" class="hidden"></div>
       </section>
 
       <section id="page-forge" class="page" data-page="forge">
@@ -1216,7 +1217,7 @@
   <script src="./js/help-ui.js?v=20261228-help-v1"></script>
 <script src="./js/widget-bridge.js?v=20261030-widgets-v1"></script>
 <script src="./js/notification-ui.js?v=20261228-settings-v1"></script>
-<script src="./js/shelter-ui.js?v=20261104-forge-v2"></script>
+<script src="./js/shelter-ui.js?v=20261229-shelter-v1"></script>
 <script src="./js/forge-stages.js?v=20261229-forge-v1"></script>
 <script src="./js/forge-ui.js?v=20261229-forge-v1"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
