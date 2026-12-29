@@ -26,12 +26,10 @@ if(html.includes('오래 바라볼 목표와 이번 달에 실천할 일을 구�
 if(html.includes('일정과 기록, 일기, 독서록, 아이디어를 한 번에 찾아보세요.'))throw new Error('검색 must not show the old page description');
 // 오늘 화면 설정 too (Stitch screen, 2026-12-28).
 if(html.includes('홈(오늘) 화면에 표시할 블록의 순서와 노출 여부를 자유롭게 설정합니다.'))throw new Error('오늘 화면 설정 must not show the old page description');
+// 아이디어 too (Stitch screen, 2026-12-29).
+if(html.includes('문득 떠오른 생각을 사진과 함께 저장하고 다시 발전시켜보세요.'))throw new Error('아이디어 must not show the old page description');
 // 설정 too (Stitch screen, 2026-12-28).
 if(html.includes('프로필과 공개 범위, 데이터와 계정 설정을 내 방식에 맞게 관리해보세요.'))throw new Error('설정 must not show the old page description');
-const descriptions=['문득 떠오른 생각을 사진과 함께 저장하고 다시 발전시켜보세요.'];
-for(const copy of descriptions){
-  if(!html.includes(copy))throw new Error(`Missing page description: ${copy}`);
-}
 if(app.includes('선택해서 들어가는 커뮤니티')||html.includes('내 하루 공간이 먼저입니다.')||html.includes('class="square-intro"')||html.includes('서로의 하루와 생각을 가볍게 나누는 곳'))throw new Error('Old placeholder page copy is still present');
 if(html.includes('일정과 중요한 날, 습관의 흐름을 달력에서 한눈에 살펴보세요.'))throw new Error('Legacy calendar page description should not remain above the Stitch calendar card');
 

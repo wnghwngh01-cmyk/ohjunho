@@ -21,10 +21,10 @@ for(const token of ['uploadIdeaImages','singleFlight(`idea:${ideaId}`','removePr
 for(const token of ['previewIdeaFiles','prepareIdeaUrls','data-remove-new-idea-photo','Storage.uploadIdeaImages','async function deleteIdea','idea.idea_media']){
   if(!app.includes(token))throw new Error(`Idea photo app flow is missing: ${token}`);
 }
-for(const token of ['collapsibleCopy(i.body','activateSquareMore(host)','data-toggle-copy','activateCollapsibleText']){
+for(const token of ['activateSquareMore(host)','data-toggle-copy','activateCollapsibleText']){
   if(!app.includes(token))throw new Error(`Four-line expansion flow is missing: ${token}`);
 }
-if(!css.includes('-webkit-line-clamp:4')||!css.includes('.text-expand')||!css.includes('.lab-search{margin-bottom:24px}'))throw new Error('Collapse or idea spacing styles are incomplete');
+if(!css.includes('-webkit-line-clamp:4')||!css.includes('.text-expand'))throw new Error('Collapse or idea spacing styles are incomplete');
 for(const token of ['create table if not exists public.idea_media','enable row level security','user_id=auth.uid()','references public.ideas(id,user_id) on delete cascade']){
   if(!migration.includes(token))throw new Error(`Idea media ownership migration is missing: ${token}`);
 }

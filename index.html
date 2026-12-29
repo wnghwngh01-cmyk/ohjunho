@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/styles.css?v=20261107-notifications-v1">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261228-search-v1">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261229-ideas-v1">
   <link rel="stylesheet" href="./assets/today-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/calendar-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/avatar-frame.css?v=20261024-avatar-frame-v13">
@@ -50,6 +50,8 @@
 <link rel="stylesheet" href="./assets/help-stitch.generated.css?v=20261228-help-v1">
 <link rel="stylesheet" href="./assets/forge-stitch.css?v=20261229-forge-v1">
 <link rel="stylesheet" href="./assets/forge-stitch.generated.css?v=20261229-forge-v2">
+<link rel="stylesheet" href="./assets/idea-stitch.css?v=20261229-ideas-v1">
+<link rel="stylesheet" href="./assets/idea-stitch.generated.css?v=20261229-ideas-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
@@ -639,17 +641,29 @@
 </details>
 </div>
 </section>
-      <section id="page-lab" class="page wide" data-page="lab">
-        <div class="page-head"><div><p class="eyebrow">IDEA NOTE</p><h1>아이디어</h1><p>문득 떠오른 생각을 사진과 함께 저장하고 다시 발전시켜보세요.</p></div></div>
-        <label class="searchbox lab-search"><span class="sr-only">아이디어 검색</span><input id="labSearch" placeholder="아이디어 검색"></label><div class="module-tabs hidden" id="labTabs"><button class="module-tab" data-module="all">전체</button><button class="module-tab" data-module="projects">프로젝트</button><button class="module-tab active" data-module="ideas">아이디어</button><button class="module-tab" data-module="works">작업물</button></div>
+      <section id="page-lab" class="page" data-page="lab">
+        <!-- Stitch "아이디어 (목록)", "아이디어 (쓰기)", "아이디어 (수정)", "아이디어 (상태 모음)" (2026-12-29). No page header; the bell lives only on Today. -->
+        <div class="module-tabs hidden" id="labTabs"><button class="module-tab" data-module="all">전체</button><button class="module-tab" data-module="projects">프로젝트</button><button class="module-tab active" data-module="ideas">아이디어</button><button class="module-tab" data-module="works">작업물</button></div>
         <section id="module-all" class="module-pane hidden"><div id="labSearchResults" class="lab-grid"></div></section>
         <section id="module-projects" class="module-pane hidden">
           <details class="module-add"><summary>＋ 새 프로젝트</summary><div class="stack"><div class="two-col"><label class="field"><span>프로젝트 이름</span><input id="projectTitle" maxlength="120"></label><label class="field"><span>상태</span><select id="projectStatus"><option value="active">진행 중</option><option value="paused">일시정지</option><option value="completed">완료</option></select></label></div><label class="field"><span>한 줄 설명</span><input id="projectSummary" maxlength="400"></label><button id="projectAdd" class="btn primary">프로젝트 만들기</button></div></details>
           <div id="projectList" class="lab-grid"></div>
         </section>
         <section id="module-ideas" class="module-pane active">
-          <details class="module-add idea-composer" open><summary>새 아이디어</summary><div class="stack"><label class="field"><span>제목</span><input id="ideaTitle" maxlength="120" placeholder="아이디어 제목"></label><label class="field"><span>간단한 메모</span><textarea id="ideaBody" maxlength="5000" placeholder="생각난 내용을 자유롭게 적어보세요."></textarea></label><label class="photo-picker">사진 추가 · 최대 6장<input id="ideaImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div id="ideaPhotoPreview" class="photo-preview" aria-live="polite"></div><input id="ideaNext" class="hidden" maxlength="300"><button id="ideaAdd" class="btn primary">아이디어 저장</button><button id="ideaCancel" class="btn secondary hidden" type="button">수정 취소</button></div></details>
-          <div id="ideaList" class="lab-grid"></div>
+          <div class="stitch-idea-canvas w-full max-w-[480px] mx-auto space-y-3">
+            <div id="ideaTopRow" class="flex items-center justify-between min-h-[44px] gap-2"><span id="ideaSummary" class="text-sm font-medium text-[#424844] tabular-nums" aria-live="polite"></span><button type="button" id="ideaNewBtn" class="min-h-[44px] px-4 bg-[#1E3A2F] active:bg-[#143B2C] text-white text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg><span class="whitespace-nowrap">새 아이디어</span></button></div>
+            <div id="ideaComposer" class="hidden bg-white border border-[#EFEEEB] rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between min-h-[44px] gap-2"><h2 id="ideaComposerTitle" class="text-base leading-6 font-bold text-[#1A1C1A]">새 아이디어</h2><button type="button" id="ideaClose" aria-label="닫기" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-[#424844] hover:bg-[#F4F3F0] transition-colors"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+              <div><input id="ideaTitle" type="text" maxlength="120" aria-label="제목" aria-describedby="ideaTitleError" autocomplete="off" placeholder="어떤 생각이 떠올랐나요?" class="block min-h-[44px] px-3.5 w-full bg-[#F4F3F0] border border-[#E9E8E5] rounded-xl text-[15px] leading-6 text-[#1A1C1A] placeholder-[#727974] focus:border-[#416655] transition-colors"><p id="ideaTitleError" class="hidden pt-1.5 text-xs leading-4 text-[#B45650]" role="alert">제목을 한 줄 적어 주세요.</p></div>
+              <textarea id="ideaBody" maxlength="5000" aria-label="메모" placeholder="더 적고 싶은 내용이 있으면 적어보세요." class="block min-h-[96px] p-3.5 resize-none w-full bg-[#F4F3F0] border border-[#E9E8E5] rounded-xl text-[15px] leading-6 text-[#1A1C1A] placeholder-[#727974] focus:border-[#416655] transition-colors"></textarea>
+              <input id="ideaImages" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" tabindex="-1">
+              <div id="ideaPhotoPreview" class="hidden grid grid-cols-3 gap-2"></div>
+              <p id="ideaPhotoLimit" class="hidden text-xs leading-4 text-[#727974]">사진은 6장까지 넣을 수 있어요.</p>
+              <div class="flex items-center justify-between gap-2 pt-1"><div class="min-w-0"><button type="button" id="ideaPhotoAdd" data-idea-photo-add class="min-h-[44px] px-3.5 rounded-xl border border-[#E9E8E5] bg-white text-sm font-medium text-[#424844] flex items-center gap-2 hover:bg-[#F4F3F0] transition-colors whitespace-nowrap"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>사진 추가</span></button><span id="ideaStatus" class="hidden text-[13px] leading-5 text-[#416655]" role="status"></span></div><div class="flex items-center gap-2 shrink-0"><button type="button" id="ideaCancel" class="hidden min-h-[44px] px-4 rounded-xl border border-[#E9E8E5] bg-white text-sm font-medium text-[#1A1C1A] hover:bg-[#F4F3F0] transition-colors whitespace-nowrap">취소</button><button type="button" id="ideaAdd" class="min-h-[44px] px-5 rounded-xl bg-[#1E3A2F] active:bg-[#143B2C] text-white text-sm font-medium transition-colors whitespace-nowrap">저장</button></div></div>
+            </div>
+            <div id="ideaSearchBox" class="hidden relative" role="search" aria-label="아이디어 검색"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E928F] pointer-events-none"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><input id="labSearch" type="search" placeholder="제목, 메모 검색" aria-label="제목, 메모 검색" autocomplete="off" class="block w-full min-h-[44px] pl-10 pr-11 bg-white border border-[#E9E8E5] rounded-xl text-[15px] leading-6 text-[#1A1C1A] placeholder-[#727974] focus:border-[#416655] transition-colors"><button type="button" id="ideaSearchClear" class="hidden absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-[#727974]" aria-label="검색어 지우기" data-idea-search-reset><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <div id="ideaList" class="space-y-3"></div>
+          </div>
         </section>
         <section id="module-works" class="module-pane hidden">
           <details class="module-add"><summary>＋ 새 작업물</summary><div class="stack"><div class="two-col"><label class="field"><span>제목</span><input id="workTitle" maxlength="120"></label><label class="field"><span>분류</span><select id="workCategory"><option>과제</option><option>발표자료</option><option>보고서</option><option>글</option><option>기타</option></select></label></div><label class="field"><span>설명</span><input id="workDescription" maxlength="500"></label><label class="field"><span>관련 링크 · 선택</span><input id="workLink" type="url" placeholder="https://"></label><label class="photo-picker">문서 파일 추가 · 최대 20MB<input id="workFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.hwp,.hwpx"></label><button id="workAdd" class="btn primary">작업물 저장</button></div></details>
@@ -1192,6 +1206,7 @@
 <script src="./js/workout-ui.js?v=20261121-workout-v1"></script>
 <script src="./js/diary-ui.js?v=20261128-diary-v1"></script>
 <script src="./js/record-ui.js?v=20261227-records-v1"></script>
+<script src="./js/idea-ui.js?v=20261229-ideas-v1"></script>
 <script src="./js/book-ui.js?v=20261227-books-v1"></script>
 <script src="./js/notification-list-ui.js?v=20261228-notifications-v1"></script>
 <script src="./js/goal-ui.js?v=20261228-goals-v1"></script>
@@ -1206,7 +1221,7 @@
 <script src="./js/forge-ui.js?v=20261229-forge-v1"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
 <script src="./js/more-profile.js?v=20261108-more-v3"></script>
-<script src="./js/app.js?v=20261229-forge-v1"></script>
+<script src="./js/app.js?v=20261229-ideas-v1"></script>
   <script src="./js/project-files-ui.js?v=20260918-community-inserts-v1"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+/* Shell for the Stitch 아이디어 screens ("아이디어 (목록)", "아이디어 (쓰기)", "아이디어 (수정)", "아이디어 (상태 모음)", 2026-12-29).
+   Same canvas as 기록 (bg #FAF9F6, text #1A1C1A, Pretendard stack, px-4 pt-4 pb-[96px]). No page header: the bell
+   lives only on Today. Components: idea-stitch.generated.css. */
+#page-lab{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#page-lab *{box-sizing:border-box}
+#page-lab svg{display:block;flex-shrink:0}
+body:has(#page-lab.active),.app-main:has(#page-lab.active){background:#FAF9F6}
+#page-lab details>summary{list-style:none!important}
+#page-lab details>summary::-webkit-details-marker,#page-lab details>summary::marker,#page-lab details>summary::before,#page-lab details>summary::after{content:none!important;display:none!important}
+#page-lab summary:focus,#page-lab input:focus,#page-lab textarea:focus{outline:none}
+#page-lab summary:focus-visible,#page-lab button:focus-visible{outline:2px solid #1E3A2F;outline-offset:2px}
+#page-lab [data-idea-menu][open] summary{color:#1A1C1A;background:#F4F3F0}
+#page-lab #labSearch::-webkit-search-cancel-button{-webkit-appearance:none}
+#page-lab #ideaTitle[aria-invalid="true"]{border-color:#B45650}
+/* The memo grows with its text so a long one is not read through a small window. */
+#page-lab #ideaBody{field-sizing:content;max-height:60dvh;overflow-y:auto}
+#page-lab #ideaBody[data-editing]{min-height:180px}
+/* Title: two lines, memo: four lines, until 더보기 opens both (activateCollapsibleText and renderIdeas in app.js). */
+#page-lab .idea-title{overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#page-lab [data-idea-card]:has(.idea-copy.expanded) .idea-title{-webkit-line-clamp:none}
+#page-lab .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-lab .collapsible-text.clamped:not(.hidden){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#page-lab .idea-copy:not(:has(>:not(.hidden))){display:none}
+#page-lab #ideaComposer{scroll-margin-top:16px}
+#page-lab .text-expand{padding:0}

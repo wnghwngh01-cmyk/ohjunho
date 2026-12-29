@@ -23,6 +23,7 @@
 | 기능 | UI/로직 | 저장·서버 | 주요 검사 |
 | --- | --- | --- | --- |
 | 오늘·캘린더·기록·일기·독서록·아이디어·광장·설정 | `index.html`, `js/app.js` | `js/db.js`, `js/storage.js` | `tests/navigation-smoke.mjs`, 기능별 contract 테스트 |
+| 아이디어 | `js/idea-ui.js`(카드·빈 화면·사진 칸), `js/app.js`(쓰기·수정 흐름), `assets/idea-stitch.css` | `js/db.js`, `js/storage.js`의 `uploadIdeaImages` | `tests/idea-stitch-contract.mjs`, `tests/idea-edit-contract.mjs` |
 | 월 예산 | `js/budget-ui.js`, `assets/budget.css` | `js/db.js`, 예산 마이그레이션 | `tests/monthly-budget-behavior.mjs`, `tests/budget-ui-behavior.mjs` |
 | 정기 수입·지출 | `js/recurring-ui.js`, `assets/recurring.css` | `js/db.js`, Supabase 스케줄/RPC | `tests/recurring-ui-behavior.mjs`, 관련 DB 테스트 |
 | 작성 양식 | `js/writing-templates.js`, `assets/writing-templates.css` | 본문·임시저장은 기존 기록 흐름 사용 | `tests/writing-templates-behavior.mjs` |
