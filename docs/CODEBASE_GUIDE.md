@@ -28,7 +28,7 @@
 | 작성 양식 | `js/writing-templates.js`, `assets/writing-templates.css` | 본문·임시저장은 기존 기록 흐름 사용 | `tests/writing-templates-behavior.mjs` |
 | 운동·단백질 | `js/workout-ui.js`, `assets/workout.css` | `js/db.js`, 운동 마이그레이션 | `tests/workout-contract.mjs`, `tests/workout-db-behavior.mjs` |
 | 하루 쉼터·칭호 | `js/shelter-ui.js`, `assets/shelter.css` | `js/db.js`, `step26`·`step27` 마이그레이션 | `tests/shelter-contract.mjs`, `tests/shelter-db-behavior.mjs` |
-| 하루 쉼터·검 강화 | `js/forge-ui.js`, `assets/forge.css` | `js/db.js`, `step29`~`20261104223000_step32_forge_appraisal_cleanup.sql` | `tests/forge-contract.mjs`, `tests/forge-ui-behavior.mjs`, `tests/forge-db-behavior.mjs` |
+| 하루 쉼터·검 강화 | `js/forge-ui.js`, `js/forge-stages.js`(0~30강 이름·설명·그림), `assets/forge/*.webp`, `assets/forge-stitch.css`, `assets/forge.css`(광장 카드·칭호) | `js/db.js`, `step29`~`20261104223000_step32_forge_appraisal_cleanup.sql` | `tests/forge-contract.mjs`, `tests/forge-ui-behavior.mjs`, `tests/forge-db-behavior.mjs` |
 | 프로필 테두리 | `js/avatar-frame.js`, `assets/avatar-frame.css`, `assets/profile-frames/` | 프로필 색상 필드 | `tests/avatar-frame-*.mjs` |
 | 운영자 웹 | `admin.html`, `js/admin.js`, `js/admin-data.js` | 운영자 RPC/Edge Function | 운영자 전용 테스트 |
 
@@ -49,7 +49,7 @@
 - 작성 양식은 편집 가능한 일반 텍스트를 삽입하며 기존 본문을 덮어쓰지 않는다.
 - 프로필 테두리 등급은 현재 결제 권한이 아니라 테스트용 선택 상태다. 실제 상품 결제와 연결됐다고 표현하지 않는다.
 - 하루 쉼터 칭호는 게임 직후 지급하지 않는다. 닫힌 주차를 `step27` 정산 함수가 처리하며, 주간 랭커 칭호는 회수·재지급하고 티어 칭호는 영구 유지한다.
-- 검 강화의 재화·행동력·확률 판정·판매·명예의 전당·광장 발행은 `step31`~`step35`의 원자적 RPC로만 처리한다. 풀무 기운은 빈 모루에 새 목검을 꺼낼 때만 사용하고 담금질에는 쓰지 않는다. 강화 판정은 성공/유지/파괴만 있으며 단계 하락을 다시 추가하지 않는다. 감정가에는 타이밍 보너스를 합산하지 않으며 광장 발행은 사용자가 감정서 또는 20강 이상 부고 버튼을 누른 경우에만 `forge` 전용 피드에 공개한다.
+- 검 강화의 재화·행동력·확률 판정·판매·명예의 전당·광장 발행은 `step31`~`step35`의 원자적 RPC로만 처리한다. 풀무 기운은 빈 모루에 새 고철검을 꺼낼 때만 사용하고 강화에는 쓰지 않는다. 화면의 검 이름과 그림은 저장된 `sword_name`(옛 이름)이 아니라 단계 번호로 `js/forge-stages.js`에서 찾으며, 원본 자료는 `docs/forge/stages.json`이다. 강화 판정은 성공/유지/파괴만 있으며 단계 하락을 다시 추가하지 않는다. 감정가에는 타이밍 보너스를 합산하지 않으며 광장 발행은 사용자가 감정서 또는 20강 이상 부고 버튼을 누른 경우에만 `forge` 전용 피드에 공개한다.
 - 오늘 화면 블록 설정은 `#page-today-settings`에서만 편집하며 `quote/events/todos/habits/protein/budget/records` 7개 ID를 계정의 `profiles.today_layout`에 저장한다. 기존 `quick_record/finance_entry/finance_budget` 값은 `step36` 정규화 함수가 새 ID로 변환한다.
 - 캘린더 화면은 `#page-calendar .stitch-calendar-canvas`와 `assets/calendar-stitch.css`가 디자인 기준이다. 캘린더 활성 중 글로벌 상단바를 숨기고, 일정 배지는 날짜 셀 안에서만 독립적으로 렌더링한다. 일정·공휴일·습관 데이터는 기존 `Cal`/`DB` 흐름을 유지하며, 요일 선택기 `#habitWeekdayPicker`는 HTML에 한 번만 둔다.
 - 후원 혜택은 클라이언트 표시만으로 판단하지 않는다. `step36`의 `support_entitlements`와 프로필 검증 트리거가 테두리·무지개 색상 권한을 강제하며, 일반 사용자는 후원 누적액과 서약서 행을 직접 수정할 수 없다. 실제 결제 연결은 별도 승인 전까지 비활성 상태다.

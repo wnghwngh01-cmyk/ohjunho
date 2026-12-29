@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 1,
+  "title": "검 강화",
+  "minLevel": 0,
+  "maxLevel": 30,
+  "chapters": [
+    {
+      "number": 1,
+      "name": "서랍 속",
+      "from_level": 0,
+      "to_level": 5,
+      "background": "#2b2622",
+      "glowColor": "#5ec8ff"
+    },
+    {
+      "number": 2,
+      "name": "숲",
+      "from_level": 6,
+      "to_level": 10,
+      "background": "#16301f",
+      "glowColor": "#9dff8a"
+    },
+    {
+      "number": 3,
+      "name": "바다",
+      "from_level": 11,
+      "to_level": 15,
+      "background": "#0d2f42",
+      "glowColor": "#6fe6ff"
+    },
+    {
+      "number": 4,
+      "name": "시간과 불",
+      "from_level": 16,
+      "to_level": 20,
+      "background": "#5a281d",
+      "glowColor": "#ffae3d"
+    },
+    {
+      "number": 5,
+      "name": "하늘",
+      "from_level": 21,
+      "to_level": 25,
+      "background": "#34479a",
+      "glowColor": "#b7a5ff"
+    },
+    {
+      "number": 6,
+      "name": "신화",
+      "from_level": 26,
+      "to_level": 30,
+      "background": "#4a2878",
+      "glowColor": "#ffe08a"
+    }
+  ],
+  "stages": [
+    {
+      "level": 0,
+      "id": "cracked-iron-sword",
+      "name": "금 간 고철검",
+      "description": "보석은 빠지고 날은 나갔다. 그래도 버릴 수가 없다.",
+      "imageAlt": "이가 빠지고 금이 간 회색 철검. 손잡이 위 보석 자리는 빈 구멍",
+      "chapter": 1,
+      "image": {
+        "png": "images/png-1024/00.png",
+        "webp": "images/webp-512/00.webp"
+      },
+      "effect": {
+        "background": "#2b2622",
+        "glowColor": null,
+        "glowOpacity": 0,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 1,
+      "id": "duck-toy-hammer",
+      "name": "오리 뿅망치",
+      "description": "공격력 1. 대신 맞은 쪽이 먼저 웃는다.",
+      "imageAlt": "오리 얼굴이 달린 빨간 장난감 뿅망치",
+      "chapter": 1,
+      "image": {
+        "png": "images/png-1024/01.png",
+        "webp": "images/webp-512/01.webp"
+      },
+      "effect": {
+        "background": "#2b2622",
+        "glowColor": null,
+        "glowOpacity": 0,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 2,
+      "id": "sword-in-the-diary",
+      "name": "일기장에 꽂힌 검",
+      "description": "뽑을 수 있는 사람은 오늘 일기를 쓴 사람뿐이다.",
+      "imageAlt": "펼친 일기장에 꽂힌 종이검. 크레용 그림이 그려진 종이와 종이학이 흩날림",
+      "chapter": 1,
+      "image": {
+        "png": "images/png-1024/02.png",
+        "webp": "images/webp-512/02.webp"
+      },
+      "effect": {
+        "background": "#2b2622",
+        "glowColor": null,
+        "glowOpacity": 0,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 3,
+      "id": "pocket-multitool",
+      "name": "만능 주머니칼",
+      "description": "칼만 꺼내려 했는데 숟가락까지 따라 나왔다.",
+      "imageAlt": "칼, 숟가락, 가위, 칫솔이 한꺼번에 펼쳐진 빨간 주머니칼",
+      "chapter": 1,
+      "image": {
+        "png": "images/png-1024/03.png",
+        "webp": "images/webp-512/03.webp"
+      },
+      "effect": {
+        "background": "#2b2622",
+        "glowColor": null,
+        "glowOpacity": 0,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 4,
+      "id": "patchwork-bear-knight",
+      "name": "누더기 곰 기사",
+      "description": "잃어버린 줄 알았던 인형이 나를 지키러 돌아왔다.",
+      "imageAlt": "투구를 쓰고 냄비 뚜껑과 바늘 검을 든 누더기 곰인형",
+      "chapter": 1,
+      "image": {
+        "png": "images/png-1024/04.png",
+        "webp": "images/webp-512/04.webp"
+      },
+      "effect": {
+        "background": "#2b2622",
+        "glowColor": null,
+        "glowOpacity": 0,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 5,
+      "id": "ink-dragon-pen",
+      "name": "잉크용 만년필",
+      "description": "마침표를 찍는 순간, 잉크가 눈을 떴다.",
+      "imageAlt": "푸른 잉크 용이 몸을 감은 금촉 만년필",
+      "chapter": 1,
+      "image": {
+        "png": "images/png-1024/05.png",
+        "webp": "images/webp-512/05.webp"
+      },
+      "effect": {
+        "background": "#2b2622",
+        "glowColor": "#5ec8ff",
+        "glowOpacity": 0.38,
+        "shockwave": true,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 6,
+      "id": "napping-fox",
+      "name": "낮잠 자는 여우",
+      "description": "꼬리가 칼날이다. 깨우지만 않으면 안전하다.",
+      "imageAlt": "풀잎 위에서 자는 아기 여우와 불꽃처럼 솟은 큰 꼬리",
+      "chapter": 2,
+      "image": {
+        "png": "images/png-1024/06.png",
+        "webp": "images/webp-512/06.webp"
+      },
+      "effect": {
+        "background": "#16301f",
+        "glowColor": "#9dff8a",
+        "glowOpacity": 0.28,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 7,
+      "id": "grumpy-hedgehog-mace",
+      "name": "삐친 고슴도치",
+      "description": "화나면 철퇴, 풀리면 사과를 나눠 준다.",
+      "imageAlt": "가시에 사과를 꽂고 볼을 부풀린 고슴도치 철퇴",
+      "chapter": 2,
+      "image": {
+        "png": "images/png-1024/07.png",
+        "webp": "images/webp-512/07.webp"
+      },
+      "effect": {
+        "background": "#16301f",
+        "glowColor": "#9dff8a",
+        "glowOpacity": 0.29,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 8,
+      "id": "bumblebee-greatsword",
+      "name": "꿀벌 대검",
+      "description": "침이 너무 커서 날아갈 때마다 뒤로 넘어진다.",
+      "imageAlt": "벌침이 꿀 흐르는 벌집 대검인 화난 꿀벌",
+      "chapter": 2,
+      "image": {
+        "png": "images/png-1024/08.png",
+        "webp": "images/webp-512/08.webp"
+      },
+      "effect": {
+        "background": "#16301f",
+        "glowColor": "#9dff8a",
+        "glowOpacity": 0.31,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 9,
+      "id": "crescent-baby-rabbit",
+      "name": "초승달 아기 토끼",
+      "description": "아직 작아서 매달려만 있다. 달이 다 차면 두고 보자.",
+      "imageAlt": "별이 달린 초승달 지팡이에 매달린 하얀 아기 토끼",
+      "chapter": 2,
+      "image": {
+        "png": "images/png-1024/09.png",
+        "webp": "images/webp-512/09.webp"
+      },
+      "effect": {
+        "background": "#16301f",
+        "glowColor": "#9dff8a",
+        "glowOpacity": 0.32,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 10,
+      "id": "blossom-stag",
+      "name": "벚꽃 뿔 사슴",
+      "description": "뿔을 한 번 휘두르면 그 숲만 봄이 된다.",
+      "imageAlt": "벚꽃이 핀 거대한 뿔 사이에 초록 보석이 뜬 사슴",
+      "chapter": 2,
+      "image": {
+        "png": "images/png-1024/10.png",
+        "webp": "images/webp-512/10.webp"
+      },
+      "effect": {
+        "background": "#16301f",
+        "glowColor": "#9dff8a",
+        "glowOpacity": 0.46,
+        "shockwave": true,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 11,
+      "id": "pearl-claw",
+      "name": "진주 문 집게",
+      "description": "진주를 노린 사람은 많았다. 가져간 사람은 없다.",
+      "imageAlt": "빛나는 진주를 문 거대한 붉은 집게발",
+      "chapter": 3,
+      "image": {
+        "png": "images/png-1024/11.png",
+        "webp": "images/webp-512/11.webp"
+      },
+      "effect": {
+        "background": "#0d2f42",
+        "glowColor": "#6fe6ff",
+        "glowOpacity": 0.36,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 12,
+      "id": "surfing-penguin",
+      "name": "파도 타는 펭귄",
+      "description": "파도가 칼날이고 펭귄이 조종사다. 브레이크는 없다.",
+      "imageAlt": "파도 모양 칼날 위에서 서핑하는 펭귄",
+      "chapter": 3,
+      "image": {
+        "png": "images/png-1024/12.png",
+        "webp": "images/webp-512/12.webp"
+      },
+      "effect": {
+        "background": "#0d2f42",
+        "glowColor": "#6fe6ff",
+        "glowOpacity": 0.37,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 13,
+      "id": "pirate-octopus",
+      "name": "해적 문어 선장",
+      "description": "칼집이 없다. 다리가 여덟이라 전부 들고 다닌다.",
+      "imageAlt": "해적 모자를 쓰고 다리마다 무기를 든 보라색 문어",
+      "chapter": 3,
+      "image": {
+        "png": "images/png-1024/13.png",
+        "webp": "images/webp-512/13.webp"
+      },
+      "effect": {
+        "background": "#0d2f42",
+        "glowColor": "#6fe6ff",
+        "glowOpacity": 0.39,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 14,
+      "id": "twin-koi-ring",
+      "name": "맴도는 쌍둥이 잉어",
+      "description": "서로의 꼬리를 쫓다가 세상에서 가장 둥근 칼이 됐다.",
+      "imageAlt": "물의 구슬을 돌며 고리 칼날이 된 잉어 두 마리",
+      "chapter": 3,
+      "image": {
+        "png": "images/png-1024/14.png",
+        "webp": "images/webp-512/14.webp"
+      },
+      "effect": {
+        "background": "#0d2f42",
+        "glowColor": "#6fe6ff",
+        "glowOpacity": 0.4,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 15,
+      "id": "lighthouse-whale",
+      "name": "등대를 업은 고래",
+      "description": "길 잃은 배가 있으면 등대가 직접 헤엄쳐 간다.",
+      "imageAlt": "등에 등대를 지고 물의 고리에서 솟는 별무늬 고래",
+      "chapter": 3,
+      "image": {
+        "png": "images/png-1024/15.png",
+        "webp": "images/webp-512/15.webp"
+      },
+      "effect": {
+        "background": "#0d2f42",
+        "glowColor": "#6fe6ff",
+        "glowOpacity": 0.54,
+        "shockwave": true,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 16,
+      "id": "angry-cuckoo-clock",
+      "name": "성질 급한 뻐꾸기",
+      "description": "정각을 알린다. 부리로.",
+      "imageAlt": "시계집에서 튀어나와 소리치는 파란 뻐꾸기",
+      "chapter": 4,
+      "image": {
+        "png": "images/png-1024/16.png",
+        "webp": "images/webp-512/16.webp"
+      },
+      "effect": {
+        "background": "#5a281d",
+        "glowColor": "#ffae3d",
+        "glowOpacity": 0.44,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 17,
+      "id": "hourglass-genie",
+      "name": "모래시계의 정령",
+      "description": "시간을 되돌려 달라고 하면 화부터 낸다.",
+      "imageAlt": "깨진 모래시계에서 두 팔이 칼날인 황금 모래 정령이 나온 모습",
+      "chapter": 4,
+      "image": {
+        "png": "images/png-1024/17.png",
+        "webp": "images/webp-512/17.webp"
+      },
+      "effect": {
+        "background": "#5a281d",
+        "glowColor": "#ffae3d",
+        "glowOpacity": 0.45,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 18,
+      "id": "magma-golem",
+      "name": "마그마 골렘",
+      "description": "걸음은 느리다. 땅이 먼저 갈라지니 상관없다.",
+      "imageAlt": "등에서 불을 뿜으며 용암 대검을 든 바위 골렘",
+      "chapter": 4,
+      "image": {
+        "png": "images/png-1024/18.png",
+        "webp": "images/webp-512/18.webp"
+      },
+      "effect": {
+        "background": "#5a281d",
+        "glowColor": "#ffae3d",
+        "glowOpacity": 0.47,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 19,
+      "id": "trackless-locomotive",
+      "name": "선로 없는 기관차",
+      "description": "다음 역은 없다. 앞에 있는 쪽이 비켜야 한다.",
+      "imageAlt": "앞머리가 황금 칼날인 증기기관차",
+      "chapter": 4,
+      "image": {
+        "png": "images/png-1024/19.png",
+        "webp": "images/webp-512/19.webp"
+      },
+      "effect": {
+        "background": "#5a281d",
+        "glowColor": "#ffae3d",
+        "glowOpacity": 0.48,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 20,
+      "id": "fire-dragon-sword",
+      "name": "불을 삼킨 용",
+      "description": "숨을 들이쉬면 칼집, 내쉬면 칼날.",
+      "imageAlt": "금빛 손잡이를 감고 날개를 펼친 뿔 달린 붉은 용이 거대한 불의 칼날을 토하는 검",
+      "chapter": 4,
+      "image": {
+        "png": "images/png-1024/20.png",
+        "webp": "images/webp-512/20.webp"
+      },
+      "effect": {
+        "background": "#5a281d",
+        "glowColor": "#ffae3d",
+        "glowOpacity": 0.62,
+        "shockwave": true,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 21,
+      "id": "house-tornado",
+      "name": "집을 삼킨 회오리",
+      "description": "안에 집이 한 채 있다. 불이 켜져 있으니 살살 휘두를 것.",
+      "imageAlt": "불 켜진 집과 놀란 소가 휘말린 회오리",
+      "chapter": 5,
+      "image": {
+        "png": "images/png-1024/21.png",
+        "webp": "images/webp-512/21.webp"
+      },
+      "effect": {
+        "background": "#34479a",
+        "glowColor": "#b7a5ff",
+        "glowOpacity": 0.52,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 22,
+      "id": "thunder-tiger",
+      "name": "천둥 호랑이",
+      "description": "번개가 보였다면 늦었다. 포효는 그다음에 온다.",
+      "imageAlt": "등에 황금 번개를 세우고 먹구름을 박차며 뛰어나오는 백호. 줄무늬가 푸른 번개",
+      "chapter": 5,
+      "image": {
+        "png": "images/png-1024/22.png",
+        "webp": "images/webp-512/22.webp"
+      },
+      "effect": {
+        "background": "#34479a",
+        "glowColor": "#b7a5ff",
+        "glowOpacity": 0.53,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 23,
+      "id": "cosmic-cat",
+      "name": "우주 고양이",
+      "description": "행성을 실뭉치인 줄 안다. 하나는 벌써 잃어버렸다.",
+      "imageAlt": "은하 무늬 털에 금빛 눈을 가진 고양이가 토성을 앞발로 굴리는 모습. 꼬리 끝에 초승달 모양의 보랏빛 칼날이 달림",
+      "chapter": 5,
+      "image": {
+        "png": "images/png-1024/23.png",
+        "webp": "images/webp-512/23.webp"
+      },
+      "effect": {
+        "background": "#34479a",
+        "glowColor": "#b7a5ff",
+        "glowOpacity": 0.55,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 24,
+      "id": "moon-rabbit-mallet",
+      "name": "떡 찧던 달토끼",
+      "description": "달이 꽉 찼다. 9강에서 매달려 있던 그 토끼도 다 컸다.",
+      "imageAlt": "보름달 앞에서 불붙은 떡메를 휘두르는 토끼",
+      "chapter": 5,
+      "image": {
+        "png": "images/png-1024/24.png",
+        "webp": "images/webp-512/24.webp"
+      },
+      "effect": {
+        "background": "#34479a",
+        "glowColor": "#b7a5ff",
+        "glowOpacity": 0.56,
+        "shockwave": false,
+        "callbackLevel": 9,
+        "callbackText": "9강의 그 토끼"
+      }
+    },
+    {
+      "level": 25,
+      "id": "saturn-flail",
+      "name": "토성 철퇴",
+      "description": "토성을 통째로 매달았다. 한 바퀴 휘두르면 하루가 지난다.",
+      "imageAlt": "사슬 끝에 톱날 고리를 두른 금 간 토성이 매달려 황금 불꼬리를 끄는 철퇴",
+      "chapter": 5,
+      "image": {
+        "png": "images/png-1024/25.png",
+        "webp": "images/webp-512/25.webp"
+      },
+      "effect": {
+        "background": "#34479a",
+        "glowColor": "#b7a5ff",
+        "glowOpacity": 0.7,
+        "shockwave": true,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 26,
+      "id": "nine-tailed-fox",
+      "name": "잠에서 깬 구미호",
+      "description": "6강에서 자던 그 여우다. 누가 깨웠는지 묻고 있다.",
+      "imageAlt": "푸른 불꽃이 타는 꼬리 아홉 개를 펼치고 앉은 흰 여우",
+      "chapter": 6,
+      "image": {
+        "png": "images/png-1024/26.png",
+        "webp": "images/webp-512/26.webp"
+      },
+      "effect": {
+        "background": "#4a2878",
+        "glowColor": "#ffe08a",
+        "glowOpacity": 0.6,
+        "shockwave": false,
+        "callbackLevel": 6,
+        "callbackText": "6강의 그 여우"
+      }
+    },
+    {
+      "level": 27,
+      "id": "undying-phoenix",
+      "name": "꺼지지 않는 불사조",
+      "description": "한쪽 날개는 어제 타 버렸고, 한쪽 날개는 방금 태어났다.",
+      "imageAlt": "검은 재로 부서지는 왼쪽 날개와 황금 불꽃으로 돋아나는 오른쪽 날개를 펼친 불사조",
+      "chapter": 6,
+      "image": {
+        "png": "images/png-1024/27.png",
+        "webp": "images/webp-512/27.webp"
+      },
+      "effect": {
+        "background": "#4a2878",
+        "glowColor": "#ffe08a",
+        "glowOpacity": 0.61,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 28,
+      "id": "mountain-turtle",
+      "name": "산을 업은 거북 영감",
+      "description": "검을 뽑아도 되냐고 물었더니, 백 년 뒤에 끄덕였다.",
+      "imageAlt": "흰 수염을 휘날리며 구름 위를 헤엄치는 늙은 거북. 등에 성과 폭포가 있는 산과 초록 수정검을 얹음",
+      "chapter": 6,
+      "image": {
+        "png": "images/png-1024/28.png",
+        "webp": "images/webp-512/28.webp"
+      },
+      "effect": {
+        "background": "#4a2878",
+        "glowColor": "#ffe08a",
+        "glowOpacity": 0.63,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 29,
+      "id": "sun-lion",
+      "name": "태양을 문 사자",
+      "description": "아침이면 해를 뱉고, 저녁이면 도로 삼킨다.",
+      "imageAlt": "불꽃 갈기에 황금 햇살 고리를 두르고 입안에 태양을 문 흰 사자",
+      "chapter": 6,
+      "image": {
+        "png": "images/png-1024/29.png",
+        "webp": "images/webp-512/29.webp"
+      },
+      "effect": {
+        "background": "#4a2878",
+        "glowColor": "#ffe08a",
+        "glowOpacity": 0.64,
+        "shockwave": false,
+        "callbackLevel": null,
+        "callbackText": null
+      }
+    },
+    {
+      "level": 30,
+      "id": "sword-of-the-day",
+      "name": "하루를 담은 검",
+      "description": "금은 황금이 되고 빈 구멍엔 태양이 떴다. 버리지 않길 잘했다.",
+      "imageAlt": "0강과 같은 모양의 검. 금은 녹은 황금, 보석 구멍은 태양, 칼날은 노을에서 은하로 이어지고 용과 고래가 지킴",
+      "chapter": 6,
+      "image": {
+        "png": "images/png-1024/30.png",
+        "webp": "images/webp-512/30.webp"
+      },
+      "effect": {
+        "background": "#4a2878",
+        "glowColor": "#ffe08a",
+        "glowOpacity": 0.78,
+        "shockwave": true,
+        "callbackLevel": 0,
+        "callbackText": "0강의 그 검"
+      }
+    }
+  ]
+}

@@ -1,68 +1,291 @@
-'use strict';
+// 검 강화하기 ("검 강화 (기본)", "(결과 모음)", "(상점)", "(순위와 기록)", "(창 모음)", "(상태 모음)", confirmed 2026-12-29).
+// The main view is static in index.html so the picture and its background can animate; lists and sheets are templates here.
+// Every rule (odds, prices, rewards, levels) is decided by the server RPCs in js/db.js. This file only shows the result.
 (function(global){
+  'use strict';
+  const Stages=global.HaruForgeStages;
   const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
   const esc=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-  const money=value=>`${Math.max(0,Math.round(Number(value)||0)).toLocaleString('ko-KR')} P`;
-  const NAMES=['수련용 목검','무딘 철검','단련된 강철검','기사의 제식 장검','정예병의 브로드소드','바람을 가르는 세이버','붉은 늑대의 이빨검','푸른 숲의 수호검','흑요석 카타나','백은의 기사도검','거인 학살자의 대검','뇌전의 레이피어','빙결의 크리스탈 소드','진홍의 화염 플람베르주','폭풍을 부르는 자','영혼을 베는 에스톡','황혼의 마검','별빛을 머금은 성검','차원의 집행검','명왕의 참마도','태양신의 군주검','용살자의 드래곤 슬레이어','불멸의 엑스칼리버','천상의 발키리 소드','심연의 종언검','시공을 베는 크로노스','은하수의 성좌검','파멸의 라그나로크','천지개벽의 성검','무한의 아포칼립스','창세의 신화검 · 에테르'];
-  const SALES=[0,2,5,10,20,35,55,80,115,155,200,260,330,420,520,650,800,1000,1250,1550,2000,2500,3100,3800,4600,5600,6800,8200,10000,12500,16000];
-  const SHOP=[['stamina_1','⚡','풀무 기운 +1','하루 5회','120 P'],['whetstone_1','💎','숫돌 1개','성공률 +2%','100 P'],['shield_1','🛡️','보호권 1장','파괴 방어','200 P'],['shield_5','🛡️','보호권 5장','묶음 할인','900 P'],['shield_10','🛡️','보호권 10장','메가 번들','1,700 P'],['sword_10','⚔️','+10강 대검','즉시 장착','300 P'],['sword_15','⚔️','+15강 에스톡','즉시 장착','1,000 P'],['sword_20','☀️','+20강 군주검','즉시 장착','3,000 P'],['shard_stamina','⚡','풀무 기운 +1','파편 교환','파편 5개'],['shard_whetstone','💎','숫돌 1개','파편 교환','파편 10개'],['shard_shield','🛡️','보호권 1장','파편 교환','파편 25개']];
-  const GUIDE=[['🔥','하루 대장간에 오신 것을 환영합니다','풀무 기운은 빈 모루에 새 수련용 목검을 꺼낼 때만 1개 사용합니다. 검이 있는 동안 담금질 횟수에는 제한이 없습니다.'],['🎯','풀무질 타이밍','PERFECT는 해당 담금질 성공률 +2%, GOOD은 +1%, NORMAL은 +0%입니다. 판매 가격은 강화 단계의 기본 가격으로 고정됩니다.'],['🛡️','보조 아이템 장착','보호권과 숫돌은 아이콘 슬롯으로 장착합니다. 장착한 아이템은 결과와 무관하게 담금질 1회마다 1개 소모됩니다.'],['💥','유지 또는 파괴','실패해도 단계는 절대 하락하지 않습니다. 보호권이 있으면 파괴 판정도 현재 단계를 지킵니다.'],['🏆','판매와 명예의 전당','검을 판매하거나 명예의 전당에 등록하면 모루가 비어 새 목검을 꺼내야 합니다. 첫 완료 보너스 100 P와 보호권 1장을 드립니다.']];
-  const outcomeCopy={success:'담금질 성공',stay:'단계 유지',destroy:'검 파괴',protected_destroy:'보호권 방어'};
-  let state=null,initialized=false,busy=false,audioContext=null,guideIndex=0;
+  const count=value=>Math.max(0,Math.round(Number(value)||0)).toLocaleString('ko-KR');
+  const money=value=>`${count(value)} P`;
+  const svg=(size,body)=>`<svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const reducedMotion=()=>!!global.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  // Korean particles follow the last syllable of the sword's name.
+  const finalConsonant=word=>{const code=String(word).charCodeAt(String(word).length-1)-0xAC00;return code>=0&&code<11172?code%28:0};
+  const withObject=word=>`${word}${finalConsonant(word)?'을':'를'}`;
+  const withSubject=word=>`${word}${finalConsonant(word)?'이':'가'}`;
+  const withTopic=word=>`${word}${finalConsonant(word)?'은':'는'}`;
+  const withTo=word=>{const last=finalConsonant(word);return `${word}${last&&last!==8?'으로':'로'}`};
+  const nameOf=level=>Stages.at(level).name;
+  const titled=level=>`${Number(level)||0}강 ${nameOf(level)}`;
+  const quoted=name=>name?` “${esc(name)}”`:'';
+
+  const ICON={
+    flame:'<path d="M12 3c1.5 2.5 4 4.5 4 8a4 4 0 1 1-8 0c0-1.8.8-3.4 2-4.8 0 1.3.7 2.3 1.8 2.8-.3-1.8.2-3.9.2-6z"/>',
+    stone:'<rect x="4" y="9" width="16" height="6" rx="2"/><path d="M7 15v2M17 15v2M8 9l2-3h4l2 3"/>',
+    shield:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/>'
+  };
+  ICON.shieldCheck=`${ICON.shield}<path d="M9.5 11.5l1.8 1.8 3.2-3.3"/>`;ICON.shieldPlus=`${ICON.shield}<path d="M9 12h6M12 9v6"/>`;
+  const SOUND_ON='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+  const SOUND_OFF='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M22 9l-6 6M16 9l6 6"/>';
+
+  // Prices repeat supabase step34 only to be shown and to grey out what cannot be bought; the server checks them again.
+  const SHOP=[
+    {key:'stamina_1',icon:'flame',title:'풀무 기운 1개',copy:'하루 5번까지',points:120},
+    {key:'whetstone_1',icon:'stone',title:'숫돌 1개',copy:'성공률 +2%',points:100},
+    {key:'shield_1',icon:'shield',title:'보호권 1장',copy:'파괴를 한 번 막아요',points:200},
+    {key:'shield_5',icon:'shieldCheck',title:'보호권 5장',copy:'낱개보다 100 P 싸요',points:900},
+    {key:'shield_10',icon:'shieldPlus',title:'보호권 10장',copy:'낱개보다 300 P 싸요',points:1700},
+    {key:'sword_10',level:10,points:300},{key:'sword_15',level:15,points:1000},{key:'sword_20',level:20,points:3000},
+    {key:'shard_stamina',icon:'flame',title:'풀무 기운 1개',shards:5},
+    {key:'shard_whetstone',icon:'stone',title:'숫돌 1개',shards:10},
+    {key:'shard_shield',icon:'shield',title:'보호권 1장',shards:25}
+  ];
+  const GUIDE=[
+    ['버리지 못한 고철검','두드리면 전혀 다른 무기로 자라요. 30강까지 가면 무엇이 기다릴까요?'],
+    ['가운데에서 멈추면 더 잘 돼요','풀무질을 완벽하게 멈추면 성공률이 2% 올라요. 귀찮으면 건너뛰어도 돼요.'],
+    ['실패해도 단계는 안 내려가요','대신 3강부터는 검이 부서질 수 있어요. 보호권을 켜면 한 번 막아 주고, 결과와 상관없이 1장을 써요.'],
+    ['팔거나, 기록으로 남기거나','검을 팔면 포인트를 받고, 명예의 전당에 올리면 영원히 남아요.']
+  ];
+  const OUTCOME={success:['성공','text-[#1E3A2F]'],stay:['유지','text-[#424844]'],protected_destroy:['막음','text-[#7A5F22]'],destroy:['파괴','text-[#B45650]'],downgrade:['하락','text-[#424844]']};
+  const TONE={success:'bg-[#E8F1EC] text-[#1E3A2F]',stay:'bg-[#F4F3F0] text-[#424844]',protected_destroy:'bg-[#FBF6E9] text-[#7A5F22]'};
+
+  let host={},state=null,owner='',view='',sheet='',mainScroll=0,busy=false,skipBellows=false,guideIndex=0,initialized=false,audioContext=null,refreshedAt=0;
+  let notice=null; // {tone,text} under a sword, or {empty:text} on an empty anvil. Never survives leaving the page.
   const equipped={shield:false,whetstone:false};
 
-  function tierFor(level){const n=Number(level)||0;return n>=30?30:n>=27?27:n>=24?24:n>=20?20:n>=15?15:n>=10?10:n>=5?5:0}
-  function auraFor(level){const n=Number(level)||0;return n>=30?'aura-mythic':n>=27?'aura-apocalypse':n>=24?'aura-gold':n>=20?'aura-purple':n>=15?'aura-blue':n>=10?'aura-steel':'aura-none'}
-  function gradeFor(level){const n=Number(level)||0;return n>=30?'신화':n>=27?'전설':n>=24?'다이아몬드':n>=20?'황금':n>=15?'은빛 장인':n>=10?'명검':n>=5?'정예':n>=1?'단련':'수련'}
-  function bellowsGrade(needleRect,gaugeRect){const center=(Number(needleRect.left)+Number(needleRect.right))/2,ratio=(center-Number(gaugeRect.left))/Math.max(1,Number(gaugeRect.width));return ratio>=.44&&ratio<=.56?'perfect':ratio>=.28&&ratio<=.72?'good':'normal'}
-  function dateTime(value){return value?new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value)):''}
-  function frameAvatar(row){const Frame=global.HaruAvatarFrame,Storage=global.LabStorage,tier=Frame?.safeTier?.(row.avatar_frame_tier)||'none',color=Frame?.safeColor?.(row.avatar_frame_color,tier)||'sage',crown=Frame?.safeCrownColor?.(row.avatar_crown_color)||'',url=row.avatar_path?Storage?.publicUrl?.(row.avatar_path):'',letter=esc(String(row.display_name||'대').slice(0,1));return `<div class="avatar forge-rank-avatar" data-frame-tier="${tier}" data-frame-color="${color}" data-frame-crown-color="${crown}"><span class="avatar-face"><span class="avatar-letter">${letter}</span>${url?`<img class="avatar-photo" src="${esc(url)}" alt="">`:''}</span>${Frame?.art?.(tier)||''}</div>`}
+  const hasSword=()=>state?.sword?.has_sword!==false;
+  const level=()=>Number(state?.sword?.sword_level)||0;
+  const toast=message=>host.toast?.(message);
+  const failed=(error,fallback)=>toast(error?.message||fallback);
 
-  function renderSwordSvg(level,mini=false){
-    const n=Math.max(0,Math.min(30,Number(level)||0)),family=['wood','iron','steel','long','broad','saber','fang','leaf','katana','silver','great','rapier','crystal','flame','storm','estoc','dusk','star','dimension','glaive','sun','dragon','excalibur','valkyrie','abyss','clock','galaxy','ragnarok','genesis','apocalypse','aether'][n];
-    const palettes=[['#9a6b3d','#d7ad72'],['#67716f','#d9dfdc'],['#536b69','#e8f1ee'],['#415f74','#c7dce7'],['#59616e','#d9dee5'],['#7f9ab1','#e8f7ff'],['#9a3438','#f2b0a0'],['#2f7652','#9fe0b1'],['#1e1e27','#9179c9'],['#b9c4cd','#ffffff'],['#56535a','#d0c7bd'],['#3c75a4','#bfeaff'],['#7ccdf0','#effcff'],['#b43b27','#ffbc62'],['#405f89','#9bdcff'],['#426b77','#b9f1ef'],['#593474','#c69aec'],['#273c78','#b6d6ff'],['#5b3a91','#e2c4ff'],['#313444','#9e9cab'],['#cb7d16','#fff0a8'],['#7a2b28','#f4a065'],['#d5c085','#fffbe0'],['#d7cdea','#ffffff'],['#252033','#8f79bd'],['#9b7132','#f8d581'],['#213966','#83c9ff'],['#6d1d34','#ff6c4c'],['#d18d1c','#fff4a8'],['#32224d','#dc77ff'],['#f4cc56','#ffffff']][n];
-    const shape={wood:'M98 18 112 18 114 143 96 143Z',iron:'M101 10 110 28 113 143 95 143 98 28Z',steel:'M101 8 110 25 116 143 93 143 98 25Z',long:'M104 5 112 27 114 145 94 145 96 27Z',broad:'M103 4 118 29 115 145 91 145 89 29Z',saber:'M94 7 Q127 38 113 145L94 143Q111 50 94 7Z',fang:'M102 5 118 31 113 145 92 145 97 117 88 108 98 99 90 89 99 80 92 69 100 60 94 48Z',leaf:'M104 5Q132 63 111 145H96Q76 63 104 5Z',katana:'M94 7Q117 20 116 145L101 145Q109 58 94 7Z',silver:'M104 4 118 36 112 145 96 145 90 36Z',great:'M104 2 124 31 118 147 90 147 84 31Z',rapier:'M103 4 109 20 110 146 99 146 100 20Z',crystal:'M104 2 119 25 113 48 120 72 111 94 116 145 93 145 98 95 89 72 97 48 90 25Z',flame:'M104 3Q124 22 110 43Q89 63 108 83Q126 104 112 145H96Q111 111 94 91Q74 68 99 45Q116 26 104 3Z',storm:'M104 2 117 30 109 53 120 72 108 94 116 145 93 145 101 95 90 74 101 52 92 30Z',estoc:'M104 2 112 28 109 147 99 147 96 28Z',dusk:'M104 1 120 31 110 58 119 88 112 147 94 147 99 88 89 58 98 31Z',star:'M104 1 116 28 112 147 96 147 92 28Z',dimension:'M104 1 123 34 112 76 119 147 90 147 97 76 85 34Z',glaive:'M105 2Q139 35 118 85L111 146 96 146 98 78Q113 39 105 2Z',sun:'M104 1 120 31 113 147 94 147 88 31Z',dragon:'M104 0 126 29 117 57 128 86 115 148 91 148 97 90 83 67 96 45 84 28Z',excalibur:'M104 0 119 27 115 148 93 148 89 27Z',valkyrie:'M104 0 117 27 113 148 95 148 91 27Z',abyss:'M104 0 124 30 111 61 121 91 113 148 94 148 98 91 87 61 97 30Z',clock:'M104 0 117 30 112 148 96 148 91 30Z',galaxy:'M104 0Q128 42 114 83L112 148 95 148 94 83Q80 42 104 0Z',ragnarok:'M104 0 128 31 115 64 126 97 114 149 92 149 97 98 82 65 95 31Z',genesis:'M104 0 121 25 115 149 93 149 87 25Z',apocalypse:'M104 0 130 34 116 72 127 108 114 150 91 150 97 108 80 72 95 34Z',aether:'M104 0 122 28 115 150 92 150 86 28Z'}[family];
-    const glow=n>=30?'forge-rainbow':n>=24?'forge-gold':n>=20?'forge-violet':n>=15?'forge-cyan':'forge-metal',runes=Array.from({length:Math.min(6,Math.floor(n/5))},(_,i)=>`<circle cx="104" cy="${40+i*16}" r="${2+(n%3)}" class="sword-rune"/>`).join(''),orbit=n>=17?`<g class="sword-orbit"><ellipse cx="104" cy="80" rx="${34+n}" ry="${10+n/3}"/><circle cx="${50+n}" cy="80" r="4"/></g>`:'',wings=n===23||n>=28?'<path class="sword-wing" d="M91 137Q53 107 34 129Q66 126 82 151M117 137Q155 107 174 129Q142 126 126 151"/>':'',eye=n===16||n===24?'<ellipse class="sword-eye" cx="104" cy="77" rx="9" ry="5"/><circle class="sword-eye-dot" cx="104" cy="77" r="2"/>':'',particles=n>=10?Array.from({length:Math.min(10,n-6)},(_,i)=>`<circle class="sword-particle p${i%4}" cx="${45+(i*31)%122}" cy="${18+(i*29)%130}" r="${1+i%3}"/>`).join(''):'';
-    return `<svg class="forge-sword-svg ${glow} family-${family}${mini?' mini':''}" data-sword-level="${n}" viewBox="0 0 208 220" role="img" aria-label="+${n}강 ${esc(NAMES[n])}"><defs><linearGradient id="blade-${n}" x1="0" x2="1"><stop stop-color="${palettes[0]}"/><stop offset=".45" stop-color="${palettes[1]}"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="${palettes[0]}"/></linearGradient><filter id="glow-${n}"><feGaussianBlur stdDeviation="${n>=20?4:2}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${particles}${orbit}<g class="sword-core" filter="url(#glow-${n})"><path class="sword-blade" fill="url(#blade-${n})" d="${shape}"/>${runes}${eye}${wings}<path class="sword-guard" d="M${n%2?52:61} 147Q104 ${131-n%9} ${n%2?156:147} 147L143 162Q104 151 65 162Z"/><rect class="sword-grip" x="96" y="151" width="16" height="42" rx="5"/><circle class="sword-gem" cx="104" cy="151" r="${5+Math.min(5,Math.floor(n/6))}"/><path class="sword-pommel" d="M94 190H114L119 207 104 218 89 207Z"/></g>${n>=30?'<g class="aether-satellites"><circle cx="104" cy="38" r="7"/><circle cx="154" cy="82" r="7"/><circle cx="104" cy="126" r="7"/><circle cx="54" cy="82" r="7"/></g>':''}</svg>`;
+  function bellowsGrade(needle,gauge){const center=(Number(needle.left)+Number(needle.right))/2,ratio=(center-Number(gauge.left))/Math.max(1,Number(gauge.width));return ratio>=.44&&ratio<=.56?'perfect':ratio>=.28&&ratio<=.72?'good':'normal'}
+  // The same limits as attempt_forge: a bonus never eats into the destroy odds.
+  function shownRates(rates,whetstone){const bonus=whetstone?2:0,destroy=Number(rates?.destroy)||0,round=value=>Number(value.toFixed(2));return{success:round(Math.min(100-destroy,(Number(rates?.success)||0)+bonus)),stay:round(Math.max(0,(Number(rates?.stay)||0)-bonus)),destroy}}
+  function clock(seconds){return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
+  function when(value,now=new Date()){const date=new Date(value);if(!value||Number.isNaN(date.getTime()))return'';return date.toDateString()===now.toDateString()?new Intl.DateTimeFormat('ko-KR',{hour:'numeric',minute:'2-digit'}).format(date):`${date.getFullYear()===now.getFullYear()?'':`${date.getFullYear()}년 `}${date.getMonth()+1}월 ${date.getDate()}일`}
+  const koreanDate=(now=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(now);
+
+  function picture(lv,extra='',alt=''){return `<img src="${Stages.image(lv)}" alt="${esc(alt)}" width="512" height="512" decoding="async" class="w-full h-full object-contain ${extra}">`}
+  function tile(lv,size){return `<span class="forge-tile block ${size} shrink-0 rounded-xl overflow-hidden" data-forge-chapter="${Stages.at(lv).chapter}">${picture(lv)}</span>`}
+  function avatar(row){const Frame=global.HaruAvatarFrame,tier=Frame?.safeTier?.(row.avatar_frame_tier)||'none',color=Frame?.safeColor?.(row.avatar_frame_color,tier)||'sage',crown=Frame?.safeCrownColor?.(row.avatar_crown_color)||'',url=row.avatar_path?global.LabStorage?.publicUrl?.(row.avatar_path):'';return `<div class="avatar shrink-0" data-frame-tier="${tier}" data-frame-color="${color}" data-frame-crown-color="${crown}"><span class="avatar-face"><span class="avatar-letter">${esc(String(row.display_name||'하').slice(0,1))}</span>${url?`<img class="avatar-photo" src="${esc(url)}" alt="">`:''}</span>${Frame?.art?.(tier)||''}</div>`}
+
+  // ---- Lists ----
+  const CARD='bg-white border border-[#F0EFEA] rounded-2xl overflow-hidden divide-y divide-[#F0EFEA]';
+  const OUTLINE='border border-[#E9E8E5] text-[13px] text-[#1A1C1A] min-h-[44px] px-3.5 rounded-xl whitespace-nowrap shrink-0 hover:bg-[#F4F3F0] disabled:opacity-40 disabled:cursor-default';
+  const emptyCard=text=>`<div class="bg-white border border-[#F0EFEA] rounded-2xl py-10 px-4 text-center text-sm text-[#8E928F]">${text}</div>`;
+  const heading=(title,copy='')=>`<div><h2 class="text-[18px] font-bold text-[#1A1C1A]">${title}</h2>${copy?`<p class="text-[13px] text-[#8E928F] mt-0.5">${copy}</p>`:''}</div>`;
+
+  function ranking(rows=[]){return heading('명예의 전당','각자 올린 최고의 검 20자루예요.')+(rows.length?`<div class="${CARD}">${rows.map(row=>`<div class="min-h-[72px] px-4 py-2 flex items-center gap-3"><span class="text-[16px] font-bold w-6 text-center shrink-0 ${Number(row.rank)===1?'text-[#8A6A2F]':'text-[#1A1C1A]'}">${Number(row.rank)}</span>${avatar(row)}<div class="flex-1 min-w-0"><p class="text-[14px] font-bold text-[#1A1C1A] truncate">${esc(row.display_name||'이름 없음')}</p><p class="text-[12px] text-[#8E928F] mt-0.5 [overflow-wrap:anywhere]">${esc(titled(row.sword_level))}${quoted(row.custom_name)}</p></div>${tile(row.sword_level,'w-14 h-14')}</div>`).join('')}</div>`:emptyCard('아직 올라온 검이 없어요.'))}
+  function graveyard(rows=[],me=''){return heading('명검의 묘지','20강부터 부서진 검이 여기 잠들어요.')+(rows.length?`<div class="${CARD}">${rows.map(row=>`<div class="min-h-[64px] px-4 py-2.5 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[14px] font-bold text-[#1A1C1A] [overflow-wrap:anywhere]">${esc(titled(row.sword_level))}${quoted(row.custom_name)}</p><p class="text-[12px] text-[#8E928F] mt-0.5">${esc(row.author_name)}, ${count(row.hammer_count)}번 강화</p></div>${row.user_id!==me?'':row.publication_id?'<span class="text-[13px] text-[#8E928F] shrink-0">부고를 알렸어요</span>':`<button type="button" data-forge-obituary="${Number(row.id)}" class="${OUTLINE} font-medium">부고 알리기</button>`}</div>`).join('')}</div>`:emptyCard('아직 잠든 검이 없어요.'))}
+  function records(rows=[],now=new Date()){return heading('내 강화 기록','최근 20번이에요.')+(rows.length?`<div class="${CARD}">${rows.slice(0,20).map(row=>{const [label,color]=OUTCOME[row.outcome]||OUTCOME.stay,moved=['success','downgrade'].includes(row.outcome);return `<div class="px-4 py-3.5 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] leading-snug"><span class="font-bold ${color}">${label}</span><span class="font-medium text-[#1A1C1A] ml-1.5">${Number(row.level_before)}강${moved?` → ${Number(row.level_after)}강`:''}</span></p><p class="text-[12px] text-[#8E928F] mt-0.5">성공 ${Number(row.success_rate)}%, 유지 ${Number(row.stay_rate)}%, 파괴 ${Number(row.destroy_rate)}%</p></div><time class="text-[12px] text-[#8E928F] shrink-0 whitespace-nowrap">${esc(when(row.created_at,now))}</time></div>`}).join('')}</div>`:emptyCard('아직 강화한 기록이 없어요.'))}
+  function stats(data={}){
+    const box=(label,value)=>`<div class="bg-white border border-[#F0EFEA] rounded-2xl p-4"><p class="text-[12px] text-[#8E928F]">${label}</p><p class="text-[18px] font-bold text-[#1A1C1A] mt-1 tabular-nums">${value}</p></div>`;
+    const top=Object.entries(data?.stage_attempts||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,5),max=Math.max(1,...top.map(row=>Number(row[1])));
+    return heading('전체 통계')+`<div class="grid grid-cols-2 gap-3">${box('전체 강화',`${count(data?.total_enhances)}번`)}${box('부서진 검',`${count(data?.total_destructions)}자루`)}${box('가장 높은 단계',`${Number(data?.highest_level)||0}강`)}${box(nameOf(30),`${count(data?.mythic_created_count)}자루`)}</div>`
+      +(top.length?`<div class="bg-white border border-[#F0EFEA] rounded-2xl p-4"><h3 class="text-[14px] font-bold text-[#1A1C1A] mb-3">많이 도전한 단계</h3><div class="space-y-3">${top.map(([lv,n])=>`<div class="flex items-center gap-3"><span class="text-[13px] font-medium text-[#1A1C1A] w-9 shrink-0">${Number(lv)}강</span><span class="block flex-1 bg-[#F4F3F0] h-2.5 rounded-full overflow-hidden"><span class="block bg-[#1E3A2F] h-full rounded-full" data-forge-bar="${Math.round(Number(n)/max*100)}"></span></span><span class="text-[13px] text-[#424844] tabular-nums w-16 text-right shrink-0">${count(n)}번</span></div>`).join('')}</div></div>`:'');
+  }
+  // Why an item cannot be bought now. An empty reason with blocked=true means "not enough" and only greys the price.
+  function shopLock(item,sword,today=koreanDate()){
+    if(/stamina/.test(item.key)&&Number(sword.stamina)>=5)return{blocked:true,reason:'풀무가 가득 찼어요'};
+    if(item.key==='stamina_1'&&sword.stamina_buys_date===today&&Number(sword.stamina_buys_count)>=5)return{blocked:true,reason:'오늘은 5번 다 샀어요'};
+    if(item.level&&sword.has_sword!==false&&Number(sword.sword_level)>=item.level)return{blocked:true,reason:'지금 검보다 높지 않아요'};
+    return{blocked:item.shards?Number(sword.shards||0)<item.shards:Number(sword.points||0)<item.points,reason:''};
+  }
+  const price=item=>item.shards?`파편 ${item.shards}개`:money(item.points);
+  function shop(sword={}){
+    const row=item=>{const lock=shopLock(item,sword),title=item.level?titled(item.level):item.title,copy=lock.reason||item.copy||'';return `<div class="min-h-[64px] px-4 py-2 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0">${item.level?tile(item.level,'w-14 h-14'):`<span class="w-10 h-10 rounded-xl bg-[#F4F3F0] flex items-center justify-center shrink-0 text-[#424844]">${svg('w-5 h-5',ICON[item.icon])}</span>`}<div class="min-w-0"><p class="text-[14px] font-bold text-[#1A1C1A]">${esc(title)}</p>${copy?`<p class="text-[12px] text-[#8E928F]">${esc(copy)}</p>`:''}</div></div><button type="button" data-forge-buy="${item.key}" aria-label="${esc(title)}, ${price(item)}" ${lock.blocked?'disabled':''} class="${OUTLINE} font-bold">${price(item)}</button></div>`};
+    const group=(title,items,note='')=>`<section class="space-y-1.5"><h3 class="text-[12px] font-bold text-[#8E928F] pl-1">${title}</h3><div class="${CARD}">${items.map(row).join('')}</div>${note?`<p class="text-[12px] text-[#8E928F] pl-1">${note}</p>`:''}</section>`;
+    return `<div class="min-h-[36px] px-1 flex items-center justify-between gap-3"><h2 class="text-[18px] font-bold text-[#1A1C1A]">상점</h2><div class="flex items-center gap-3 whitespace-nowrap"><span class="text-[14px] font-bold text-[#1A1C1A]">${money(sword.points)}</span><span class="text-[14px] text-[#424844]">파편 ${count(sword.shards)}개</span></div></div>`
+      +group('포인트로 사기',SHOP.filter(item=>item.points&&!item.level))+group('완성된 검 사기',SHOP.filter(item=>item.level),sword.has_sword===false?'':'지금 검은 사라져요.')+group('파편으로 바꾸기',SHOP.filter(item=>item.shards));
+  }
+  const VIEWS={ranking:()=>ranking(state.leaderboard),shop:()=>shop(state.sword),graveyard:()=>graveyard(state.graveyard,owner),records:()=>records(state.history),stats:()=>stats(state.stats)};
+
+  // ---- Sheets ----
+  const FILLED='h-12 px-5 rounded-xl bg-[#1E3A2F] text-white text-[14px] font-medium whitespace-nowrap disabled:opacity-50',PLAIN='h-12 px-4 rounded-xl text-[14px] font-medium text-[#424844]';
+  const sheetTitle=text=>`<h2 id="forgeSheetTitle" class="text-[18px] leading-[26px] font-semibold text-[#1A1C1A]">${text}</h2>`;
+  const sheetCopy=text=>`<p class="text-[15px] leading-6 text-[#424844]">${text}</p>`;
+  const sheetActions=(label,attribute)=>`<div class="flex justify-end items-center gap-2 pt-2"><button type="button" data-forge-close class="${PLAIN}">취소</button><button type="submit" ${attribute} class="${FILLED}">${label}</button></div>`;
+  const SHEETS={
+    bellows:()=>`${sheetTitle('가운데에서 멈추세요')}<div class="space-y-2.5"><div data-forge-gauge class="relative w-full h-10 rounded-full bg-[#F4F3F0] overflow-hidden"><span class="absolute inset-y-0 left-[28%] w-[44%] bg-[#D9E6DE]"></span><span class="absolute inset-y-0 left-[44%] w-[12%] bg-[#1E3A2F]"></span><span data-forge-needle class="forge-needle absolute inset-y-0 left-0 w-1 bg-[#B45650]"></span></div><div class="flex items-center justify-center gap-4 text-[12px] font-medium text-[#424844]"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#1E3A2F]"></span>완벽 +2%</span><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#D9E6DE]"></span>좋음 +1%</span><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#F4F3F0] border border-[#E9E8E5]"></span>보통 +0%</span></div></div><div class="space-y-2 pt-1"><button type="submit" data-forge-stop class="w-full h-14 rounded-xl bg-[#1E3A2F] text-white text-[16px] font-bold">멈추기</button><button type="button" data-forge-close class="w-full h-12 text-[14px] font-medium text-[#424844]">취소</button></div>`,
+    sell:()=>`<div class="space-y-2">${sheetTitle(`${esc(withObject(nameOf(level())))} 팔까요?`)}${sheetCopy(`${money(state.sword.appraisal)}를 받고 모루가 비어요. 새 검은 풀무 1개로 꺼낼 수 있어요.`)}</div>${sheetActions(`${money(state.sword.appraisal)}에 팔기`,'data-forge-confirm')}`,
+    hall:()=>{
+      // The hall keeps only each person's best sword, so a lower one would vanish without a trace.
+      const mine=(state.leaderboard||[]).find(row=>row.user_id===owner),lower=mine&&Number(mine.appraisal)>=Number(state.sword.appraisal);
+      return `<div class="space-y-2">${sheetTitle('명예의 전당에 올릴까요?')}${sheetCopy(lower?`전에 올린 ${esc(titled(mine.sword_level))}보다 높지 않아서 순위에는 남지 않고, 지금 검만 사라져요.`:'검은 영원히 기록되고 모루가 비어요. 포인트는 받지 않아요.')}</div><div class="space-y-1.5"><label for="forgeHallName" class="block text-[12px] font-medium text-[#424844]">검의 별명</label><input id="forgeHallName" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="12자까지" value="${esc(state.sword.custom_name||'')}" class="w-full h-12 px-4 bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-[15px] text-[#1A1C1A] placeholder-[#8E928F] focus:outline-none focus:border-[#1E3A2F]"><p id="forgeHallError" role="alert" class="hidden text-[12px] text-[#B45650]">별명을 적어 주세요.</p></div>${sheetActions('올리기','data-forge-confirm')}`;
+    },
+    buy:item=>`${sheetTitle(`${esc(withTo(titled(item.level)))} 바꿀까요?`)}<div class="flex items-center gap-4">${tile(item.level,'w-[72px] h-[72px]')}${sheetCopy(`${money(item.points)}를 쓰고, ${hasSword()?`지금 검 ${esc(withTopic(nameOf(level())))} 사라져요.`:'빈 모루에 바로 올려요.'}`)}</div>${sheetActions(`${money(item.points)}로 바꾸기`,'data-forge-confirm')}`,
+    share:()=>`<div class="space-y-2">${sheetTitle('광장에 자랑할까요?')}${sheetCopy(`내 이름과 ${esc(withSubject(titled(level())))} 모두에게 보여요.${host.publicProfile?.()?'':' 공개 프로필도 함께 켜져요.'}`)}</div>${sheetActions('자랑하기','data-forge-confirm')}`,
+    obituary:grave=>`<div class="space-y-2">${sheetTitle('광장에 부고를 알릴까요?')}${sheetCopy(`내 이름과 ${esc(withSubject(titled(grave.sword_level)))} 모두에게 보여요.${host.publicProfile?.()?'':' 공개 프로필도 함께 켜져요.'}`)}</div>${sheetActions('알리기','data-forge-confirm')}`,
+    guide:()=>{const [title,copy]=GUIDE[guideIndex],last=guideIndex===GUIDE.length-1,gift=!state.sword.tutorial_completed_at;return `<div class="space-y-2"><p class="text-right text-[12px] font-medium text-[#8E928F]">${guideIndex+1} / ${GUIDE.length}</p>${sheetTitle(title)}<div class="min-h-[72px]">${sheetCopy(copy+(last&&gift?' 시작 선물로 100 P와 보호권 1장을 드려요.':''))}</div></div><div class="flex items-center justify-center gap-2" aria-hidden="true">${GUIDE.map((_,index)=>`<span class="w-2 h-2 rounded-full ${index===guideIndex?'bg-[#1E3A2F]':'bg-[#E9E8E5]'}"></span>`).join('')}</div><button type="submit" data-forge-next class="w-full h-12 rounded-xl bg-[#1E3A2F] text-white text-[14px] font-medium disabled:opacity-50">${!last?'다음':gift?'선물 받고 시작하기':'닫기'}</button>`}
+  };
+  let sheetItem=null;
+  function drawSheet(){$('#forgeSheetForm').innerHTML=SHEETS[sheet](sheetItem)}
+  function openSheet(name,item=null){sheet=name;sheetItem=item;drawSheet();host.openModal('forgeSheet');($('#forgeSheet [data-forge-stop]')||$('#forgeSheetForm')).focus({preventScroll:true})}
+  // Closing goes through the history, which is asynchronous: a second tap must not go back once more and leave the page.
+  function closeSheet(){if(!sheet)return;sheet='';host.closeModal('forgeSheet')}
+
+  // ---- Square cards ----
+  function publicationCard(publication){
+    const meta=publication?.meta||{},lv=Math.max(0,Math.min(30,Number(meta.sword_level)||0)),obituary=['destroy','obituary'].includes(meta.forge_event),name=esc(nameOf(lv)),custom=meta.custom_name?`“${esc(meta.custom_name)}”`:'';
+    const art=`<div class="forge-certificate-sword forge-tile" data-forge-chapter="${Stages.at(lv).chapter}"><img src="${Stages.image(lv)}" alt="${esc(Stages.at(lv).alt)}" width="512" height="512" loading="lazy" decoding="async"></div>`,facts=(first,second)=>`<dl><div><dt>${first}</dt><dd>${money(meta.appraisal)}</dd></div><div><dt>${second}</dt><dd>${count(meta.hammer_count)}회</dd></div></dl>`;
+    if(obituary)return `<section class="forge-certificate obituary"><div class="forge-flower">🌼</div><small>하루 대장간 · 명검 부고장</small><h3>故 +${lv}강 명검 영면하다</h3>${art}<strong>${custom||name}</strong><p>${custom?`${name}<br>`:''}${esc(publication.body||'수많은 불꽃 속에서 잠들다.')}</p>${facts('생전 감정가','누적 강화')}<i class="forge-petals" aria-hidden="true">✿　✿　✿</i></section>`;
+    return `<section class="forge-certificate showcase"><small>HARU MASTERWORK CERTIFICATE</small><h3>명검 감정서</h3>${art}<strong>+${lv}강 ${custom||name}</strong>${custom?`<p>${name}</p>`:''}${facts('감정가','누적 강화')}</section>`;
   }
 
-  function publicationCard(publication){const meta=publication?.meta||{},level=Number(meta.sword_level)||0,obituary=['destroy','obituary'].includes(meta.forge_event),custom=meta.custom_name?`“${esc(meta.custom_name)}”`:esc(meta.sword_name||NAMES[level]);if(obituary)return `<section class="forge-certificate obituary"><div class="forge-flower">🌼</div><small>하루 대장간 · 명검 부고장</small><h3>故 +${level}강 명검 영면하다</h3><div class="forge-certificate-sword">${renderSwordSvg(level,true)}</div><strong>${custom}</strong><p>${esc(publication.body||'수많은 불꽃 속에서 잠들다.')}</p><dl><div><dt>생전 감정가</dt><dd>${money(meta.appraisal)}</dd></div><div><dt>향년</dt><dd>총 ${Number(meta.hammer_count)||0}회 담금질</dd></div></dl><i class="forge-petals" aria-hidden="true">✿　✿　✿</i></section>`;return `<section class="forge-certificate showcase"><small>HARU MASTERWORK CERTIFICATE</small><h3>명검 감정서</h3><div class="forge-certificate-sword">${renderSwordSvg(level,true)}</div><strong>+${level}강 ${custom}</strong><p>${esc(meta.sword_name||NAMES[level])}</p><dl><div><dt>감정가</dt><dd>${money(meta.appraisal)}</dd></div><div><dt>누적 담금질</dt><dd>${Number(meta.hammer_count)||0}회</dd></div></dl></section>`}
+  // ---- Sound ----
   function primeAudio(){try{audioContext=audioContext||new(global.AudioContext||global.webkitAudioContext)();audioContext.resume?.()}catch{}}
-  function sound(kind){if(!state?.sword?.sound_enabled)return;try{primeAudio();const now=audioContext.currentTime,master=audioContext.createGain();master.gain.setValueAtTime(.1,now);master.gain.exponentialRampToValueAtTime(.0001,now+.55);master.connect(audioContext.destination);const notes=kind==='success'?[440,660,880]:kind==='destroy'?[170,105,62]:kind==='shield'?[520,340]:[210,165];notes.forEach((frequency,index)=>{const oscillator=audioContext.createOscillator();oscillator.type=kind==='success'?'sine':'triangle';oscillator.frequency.value=frequency;oscillator.connect(master);oscillator.start(now+index*.07);oscillator.stop(now+index*.07+.2)})}catch{}}
-  function vibrate(kind){try{navigator.vibrate?.(kind==='destroy'?[80,45,150,45,180]:kind==='shield'?[45,30,45]:kind==='success'?[30,20,70]:[55])}catch{}}
-  function setBusy(value){busy=value;const button=$('#forgeEnhance'),s=state?.sword,hasSword=s?.has_sword!==false;if(button){button.disabled=value||(!hasSword&&Number(s?.stamina)<1)||(hasSword&&Number(s?.sword_level)>=30);button.innerHTML=value?'처리 중…':!hasSword?'🪵 수련용 목검 새로 꺼내기 <small>(⚡ 풀무 1 소모)</small>':Number(s?.sword_level)>=30?'신화검 완성':'🔨 담금질하기'}}
-  function setMessage(text,tone=''){const node=$('#forgeResultMessage');node.textContent=text;node.className=`forge-result-message ${tone}`.trim()}
-  function syncSlot(name){const button=name==='shield'?$('#forgeUseShield'):$('#forgeUseWhetstone'),available=Number(state?.sword?.[name==='shield'?'shields':'whetstones'])>0;if(!available)equipped[name]=false;button.disabled=!available;button.classList.toggle('equipped',equipped[name]);button.setAttribute('aria-pressed',String(equipped[name]))}
-  function staminaText(){if(!state?.sword)return;const s=state.sword,copy=$('#forgeStaminaCopy');if(Number(s.stamina)>=5){copy.textContent='5/5 · 가득 참';return}const next=new Date(s.stamina_next_at).getTime(),seconds=Math.max(0,Math.ceil((next-Date.now())/1000));copy.textContent=`${s.stamina}/5 · ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} 후 +1`}
-  function renderLeaderboard(rows=[]){const host=$('#forgeLeaderboard');host.innerHTML=rows.length?rows.map(row=>`<article class="forge-rank-row rank-${row.rank}"><b class="forge-rank-number">${row.rank}</b>${frameAvatar(row)}<div class="forge-rank-copy"><div><strong>${esc(row.display_name||'대장장이')}</strong>${global.HaruShelterUI?.titleBadge?.(row.active_title)||''}</div><span>⚔️ “${esc(row.custom_name)}” <small>(+${row.sword_level} ${esc(row.sword_name)})</small></span><em>${money(row.appraisal)} · 총 ${Number(row.hammer_count)||0}회</em></div></article>`).join(''):'<div class="empty">첫 명검을 등록해 명예의 전당 주인이 되어보세요.</div>'}
-  function renderHistory(rows=[]){const recent=rows.slice(0,20),host=$('#forgeHistory');host.innerHTML=recent.length?recent.map(row=>{const icon=row.outcome==='success'?'✨':row.outcome==='destroy'?'💥':row.outcome==='protected_destroy'?'🛡️':'➖';return `<article class="forge-list-item"><span>${icon}</span><div class="forge-list-copy"><strong>+${row.level_before} → +${row.level_after} · ${outcomeCopy[row.outcome]||row.outcome}</strong><small>${String(row.bellows_grade||'normal').toUpperCase()} · 성공 ${Number(row.success_rate)}% / 유지 ${Number(row.stay_rate)}% / 파괴 ${Number(row.destroy_rate)}%</small></div><time>${esc(dateTime(row.created_at))}</time></article>`}).join(''):'<div class="empty">아직 담금질 기록이 없습니다.</div>'}
-  function graveMarkup(rows=[]){const own=global.LabDB.user()?.id;return rows.length?rows.map(row=>`<article class="forge-list-item forge-grave-item"><span>🪦</span><div class="forge-list-copy"><strong>故 +${row.sword_level} ${esc(row.custom_name||row.sword_name)}</strong><small>${esc(row.author_name)} · 감정가 ${money(row.appraisal)} · 향년 ${Number(row.hammer_count)||0}회</small></div>${row.user_id===own?`<button class="btn ghost small" data-forge-obituary="${row.id}" ${row.publication_id?'disabled':''}>${row.publication_id?'부고 게시됨':'🕯️ 광장에 부고 알리기'}</button>`:''}</article>`).join(''):'<div class="empty">아직 20강 이상의 명검이 잠들지 않았습니다.</div>'}
-  function renderGraveyard(rows=[]){$('#forgeGraveyard').innerHTML=graveMarkup(rows)}
-  function renderStats(stats={}){const stage=stats.stage_attempts||{},topStages=Object.entries(stage).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,5),max=Math.max(1,...topStages.map(x=>Number(x[1])));$('#forgeStats').innerHTML=`<div class="forge-stat"><span>전체 담금질</span><strong>${Number(stats.total_enhances||0).toLocaleString('ko-KR')}회</strong></div><div class="forge-stat"><span>파괴된 검</span><strong>${Number(stats.total_destructions||0).toLocaleString('ko-KR')}자루</strong></div><div class="forge-stat"><span>서버 최고 단계</span><strong>+${Number(stats.highest_level||0)}강</strong></div><div class="forge-stat"><span>신화검 탄생</span><strong>${Number(stats.mythic_created_count||0).toLocaleString('ko-KR')}자루</strong></div>${topStages.length?`<div class="forge-stage-stats"><b>단계별 시도 Top</b>${topStages.map(([level,count])=>`<span>+${level}강 <i style="width:${Math.min(100,Number(count)/max*100)}%"></i><em>${Number(count).toLocaleString('ko-KR')}회</em></span>`).join('')}</div>`:''}`}
-  function shopTiles(items){return `<div class="forge-shop-items">${items.map(([key,icon,title,body,price])=>`<article><span>${icon}</span><h3>${esc(title)}</h3><p>${esc(body)}</p><button class="btn secondary" type="button" data-forge-buy="${key}">${esc(price)}</button></article>`).join('')}</div>`}
-  function renderShop(){if($('#forgeShop').children.length)return;$('#forgeShop').innerHTML=`<section class="forge-shop-group point"><h3>💰 포인트 상점</h3>${shopTiles(SHOP.slice(0,8))}</section><section class="forge-shop-group shard"><h3>✨ 파편 교환소</h3>${shopTiles(SHOP.slice(8))}</section>`}
-  function render(){if(!state?.sword)return;const s=state.sword,hasSword=s.has_sword!==false,level=Number(s.sword_level)||0,rates=state.rates,appraisal=Number(s.appraisal)||0;$('#forgeGrade').textContent=hasSword?`${gradeFor(level)} 등급`:'빈 모루';$('#forgeLevel').textContent=hasSword?`+${level}강`:'';$('#forgeSwordName').textContent=hasSword?(s.custom_name||s.sword_name||NAMES[level]):'모루가 비어 있습니다';$('#forgeAppraisal').textContent=hasSword?money(appraisal):'—';$('#forgeSwordVisual').innerHTML=hasSword?renderSwordSvg(level):'';$('#forgeSwordVisual').classList.toggle('empty',!hasSword);$('#forgeAura').className=`forge-aura ${hasSword?auraFor(level):'aura-none'}`;$('#forgePoints').textContent=money(s.points);$('#forgeShields').textContent=Number(s.shields||0);$('#forgeWhetstones').textContent=Number(s.whetstones||0);$('#forgeShards').textContent=Number(s.shards||0);$('#forgeStaminaDots').textContent='●'.repeat(Number(s.stamina)||0)+'○'.repeat(5-(Number(s.stamina)||0));staminaText();const itemBonus=equipped.whetstone?2:0;$('#forgeSuccessRate').textContent=!hasSword?'—':level>=30?'완성':`${Number(rates?.success||0)+itemBonus}%`;$('#forgeStayRate').textContent=!hasSword?'—':level>=30?'0%':`${Math.max(0,Number(rates?.stay||0)-itemBonus)}%`;$('#forgeDestroyRate').textContent=!hasSword?'—':level>=30?'0%':`${Number(rates?.destroy||0)}%`;$('#forgeShieldCopy').textContent=`${Number(s.shields||0)}장`;$('#forgeWhetstoneCopy').textContent=`${Number(s.whetstones||0)}개`;syncSlot('shield');syncSlot('whetstone');$('#forgeUseShield').disabled=!hasSword||Number(s.shields||0)<1;$('#forgeUseWhetstone').disabled=!hasSword||Number(s.whetstones||0)<1;$('#forgeSoundToggle').textContent=s.sound_enabled?'🔊':'🔇';$('#forgeSoundToggle').title=s.sound_enabled?'효과음 끄기':'효과음 켜기';$('#forgeDailySupply').disabled=!!s.daily_supply_claimed;$('#forgeDailySupply').textContent=s.daily_supply_claimed?'보급 완료':'🎁 일일 보급';['#forgeHallOpen','#forgeSell','#forgeShowcase'].forEach(selector=>$(selector).disabled=!hasSword||level<1);$('#forgeSellValue').textContent=`(+${money(appraisal)})`;renderLeaderboard(state.leaderboard);renderHistory(state.history);renderGraveyard(state.graveyard);renderStats(state.stats);renderShop();setBusy(false)}
-  function resultMessage(result){if(result.outcome==='success')return`✨ 성공! +${result.level_after}강 ${NAMES[result.level_after]}이(가) 탄생했습니다.`;if(result.outcome==='protected_destroy')return'🛡️ 방어 성공! 장인의 보호권이 산산조각나며 검의 파괴를 막아냈습니다!';if(result.outcome==='destroy')return`💥 검이 파괴되었습니다. 위로금 ${money(result.points_gained)}와 파편 ${result.shards_gained}개를 받았습니다.`;return`불꽃이 잦아들었습니다. +${result.level_after}강을 그대로 유지합니다.`}
-  function animateResult(result){const card=$('.forge-main-card'),tone=result.outcome==='destroy'?'destroy':result.outcome==='success'?'success':result.outcome==='protected_destroy'?'shield':'fail';card.className=`forge-main-card result-${tone}`;setMessage(resultMessage(result),tone==='destroy'?'destroy':tone==='shield'?'shield':tone==='fail'?'fail':'');sound(tone);vibrate(tone);setTimeout(()=>card.className='forge-main-card',900)}
-  async function enhance(grade='normal'){if(busy)return;setBusy(true);try{const response=await global.LabDB.attemptForge({useWhetstone:equipped.whetstone,useShield:equipped.shield,bellowsGrade:grade});state=response;equipped.shield=false;equipped.whetstone=false;render();animateResult(response.result)}catch(error){setMessage(error?.message||'담금질을 완료하지 못했습니다.','fail');setBusy(false)}}
-  async function drawSword(){if(busy)return;setBusy(true);try{state=await global.LabDB.drawForgeSword();render();setMessage('🪵 새 수련용 목검을 모루에 올렸습니다.')}catch(error){setMessage(error?.message||'새 목검을 꺼내지 못했습니다.','fail');setBusy(false)}}
-  function startEnhance(){if(busy)return;if(state?.sword?.has_sword===false){void drawSword();return}if(Number(state?.sword?.sword_level)>=30)return;primeAudio();if($('#forgeSkipBellows').checked){enhance('normal');return}$('#forgeBellows').classList.remove('hidden');$('#forgeBellowsStop').focus()}
-  function closeBellows(){$('#forgeBellows').classList.add('hidden')}
-  function stopBellows(){const grade=bellowsGrade($('#forgeGaugeNeedle').getBoundingClientRect(),$('.forge-gauge').getBoundingClientRect());closeBellows();enhance(grade)}
-  function toggleSlot(name){if(busy)return;equipped[name]=!equipped[name];syncSlot(name);render()}
-  function switchTab(name){$$('[data-forge-tab]').forEach(button=>button.classList.toggle('active',button.dataset.forgeTab===name));$$('[data-forge-pane]').forEach(pane=>pane.classList.toggle('active',pane.dataset.forgePane===name))}
-  function openModal(name){const ids={guide:'forgeGuide',hall:'forgeHallModal'};$('#'+ids[name])?.classList.remove('hidden')}
-  function closeModal(name){const ids={guide:'forgeGuide',hall:'forgeHallModal'};$('#'+ids[name])?.classList.add('hidden')}
-  function renderGuide(){const[icon,title,body]=GUIDE[guideIndex];$('#forgeGuideStep').textContent=`${guideIndex+1} / ${GUIDE.length}`;$('#forgeGuideIcon').textContent=icon;$('#forgeGuideTitle').textContent=title;$('#forgeGuideBody').textContent=body;$('#forgeGuideDots').innerHTML=GUIDE.map((_,index)=>`<i class="${index===guideIndex?'active':''}"></i>`).join('');$('#forgeGuideNext').textContent=guideIndex===GUIDE.length-1?(state?.sword?.tutorial_completed_at?'가이드 닫기':'보너스 받고 시작하기'):'다음'}
-  async function nextGuide(){if(guideIndex<GUIDE.length-1){guideIndex++;renderGuide();return}try{if(!state.sword.tutorial_completed_at)state=await global.LabDB.claimForgeTutorial();closeModal('guide');render();setMessage('🎁 웰컴 보너스 100 P와 보호권 1장을 받았습니다.')}catch(error){setMessage(error.message,'fail')}}
-  async function buyItem(key){const swordLevel=Number(key.match(/^sword_(\d+)$/)?.[1]||0);if(swordLevel&&!confirm(`현재 검을 +${swordLevel}강 검으로 교체할까요? 기존 검은 사라집니다.`))return;try{state=await global.LabDB.buyForgeItem(key);render();setMessage('상점 교환을 완료했습니다.')}catch(error){setMessage(error.message,'fail')}}
-  async function sell(){if(!confirm(`현재 검을 ${money(state.sword.appraisal)}에 판매하고 모루를 비울까요?`))return;try{state=await global.LabDB.sellForgeSword();render();setMessage(`검을 판매해 ${money(state.transaction?.points)}를 받았습니다. 새 목검은 풀무 기운 1개로 꺼낼 수 있습니다.`)}catch(error){setMessage(error.message,'fail')}}
-  async function registerHall(event){event.preventDefault();try{state=await global.LabDB.registerForgeHall($('#forgeHallName').value.trim());closeModal('hall');render();setMessage(state.transaction?.best_updated?'새 역대 최고 명검을 등록했습니다!':'명검을 등록했지만 기존 최고 기록은 유지됩니다.')}catch(error){setMessage(error.message,'fail')}}
-  async function showcase(){try{await global.LabDB.publishForgeShowcase();setMessage('📢 명검 감정서를 광장 대장간에 발행했습니다.')}catch(error){setMessage(error.message,'fail')}}
-  async function obituary(id){try{await global.LabDB.publishForgeObituary(id);state=await global.LabDB.getForgeState();render();setMessage('🕯️ 명검 부고장을 광장 대장간에 발행했습니다.')}catch(error){setMessage(error.message,'fail')}}
-  async function claimDaily(){try{state=await global.LabDB.claimForgeDailySupply();render();setMessage('🎁 보호권 1장과 50 P를 받았습니다.')}catch(error){setMessage(error.message,'fail')}}
-  async function toggleSound(){try{state=await global.LabDB.updateForgePreferences(state.sword.custom_name||'',false,!state.sword.sound_enabled);render()}catch(error){setMessage(error.message,'fail')}}
-  function init(){if(initialized)return;initialized=true;$('#forgeEnhance').addEventListener('click',startEnhance);$('#forgeBellowsStop').addEventListener('click',stopBellows);$('#forgeBellowsCancel').addEventListener('click',closeBellows);$('#forgeUseShield').addEventListener('click',()=>toggleSlot('shield'));$('#forgeUseWhetstone').addEventListener('click',()=>toggleSlot('whetstone'));$('#forgeDailySupply').addEventListener('click',claimDaily);$('#forgeSoundToggle').addEventListener('click',toggleSound);$('#forgeGuideOpen').addEventListener('click',()=>{guideIndex=0;renderGuide();openModal('guide')});$('#forgeHallOpen').addEventListener('click',()=>{$('#forgeHallName').value=state.sword.custom_name||'';openModal('hall')});$('#forgeSell').addEventListener('click',sell);$('#forgeShowcase').addEventListener('click',showcase);$('#forgeHallForm').addEventListener('submit',registerHall);$('#forgeGuideNext').addEventListener('click',nextGuide);$$('[data-forge-close]').forEach(button=>button.addEventListener('click',()=>closeModal(button.dataset.forgeClose)));$$('[data-forge-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.forgeTab)));document.addEventListener('click',event=>{const buy=event.target.closest('[data-forge-buy]');if(buy)buyItem(buy.dataset.forgeBuy);const grave=event.target.closest('[data-forge-obituary]');if(grave)obituary(Number(grave.dataset.forgeObituary))});setInterval(staminaText,1000)}
-  async function open(){init();setBusy(true);setMessage('대장간의 불을 지피는 중…');try{state=await global.LabDB.getForgeState();render();setMessage(state.sword.has_sword===false?'모루가 비어 있습니다. 풀무 기운 1개로 새 목검을 꺼내세요.':Number(state.sword.sword_level)>=30?'창세의 신화검이 완성되었습니다.':'망치를 들고 담금질을 시작해 보세요.');if(!state.sword.tutorial_completed_at){guideIndex=0;renderGuide();openModal('guide')}}catch(error){setMessage(error?.message||'대장간을 불러오지 못했습니다.','fail');setBusy(false)}}
-  global.HaruForgeUI={NAMES,SALES,SHOP,open,tierFor,auraFor,gradeFor,bellowsGrade,renderSwordSvg,publicationCard,outcomeCopy};
+  function sound(kind){if(!state?.sword?.sound_enabled)return;try{primeAudio();const now=audioContext.currentTime,master=audioContext.createGain();master.gain.setValueAtTime(.1,now);master.gain.exponentialRampToValueAtTime(.0001,now+.55);master.connect(audioContext.destination);const notes=kind==='success'?[440,660,880]:kind==='destroy'?[170,105,62]:kind==='protected_destroy'?[520,340]:[210,165];notes.forEach((frequency,index)=>{const oscillator=audioContext.createOscillator();oscillator.type=kind==='success'?'sine':'triangle';oscillator.frequency.value=frequency;oscillator.connect(master);oscillator.start(now+index*.07);oscillator.stop(now+index*.07+.2)})}catch{}}
+  function vibrate(kind){try{navigator.vibrate?.(kind==='destroy'?[80,45,150,45,180]:kind==='protected_destroy'?[45,30,45]:kind==='success'?[30,20,70]:[55])}catch{}}
+
+  // ---- Main view ----
+  const show=(selector,on)=>$(selector).classList.toggle('hidden',!on);
+  const text=(selector,value)=>{const node=$(selector);if(node.textContent!==value)node.textContent=value};
+  function secondsLeft(){return Math.max(0,Math.ceil((new Date(state.sword.stamina_next_at).getTime()-Date.now())/1000))}
+  function renderStamina(){
+    if(!state?.sword)return;const stamina=Number(state.sword.stamina)||0,left=stamina>=5?0:secondsLeft();
+    text('#forgeStaminaCount',`풀무 ${stamina}/5`);text('#forgeStaminaCopy',stamina>=5?'가득 찼어요':`${clock(left)} 뒤 1개`);
+    if(!hasSword()&&stamina<1&&!busy)text('#forgeEnhance',`${clock(left)} 뒤에 꺼낼 수 있어요`);
+  }
+  // The server fills the stamina when it is asked, so ask once the countdown ends (at most every 15 seconds).
+  function tick(){if(!state?.sword||document.hidden||!$('#page-forge')?.classList.contains('active'))return;renderStamina();if(!busy&&!sheet&&Number(state.sword.stamina)<5&&secondsLeft()===0&&Date.now()-refreshedAt>15000)void refresh()}
+  const OPTION='h-[52px] rounded-xl px-3 flex items-center justify-between text-left disabled:opacity-50 disabled:cursor-default ';
+  function renderOption(name,selector,amount,unit){
+    const button=$(selector),on=equipped[name]&&amount>0;equipped[name]=on;button.disabled=busy||amount<1;button.setAttribute('aria-pressed',String(on));
+    button.className=OPTION+(on?'bg-[#E8F1EC] border-[1.5px] border-[#1E3A2F]':'bg-white border border-[#E9E8E5]');
+    button.innerHTML=`<span class="flex flex-col leading-tight"><span class="text-[14px] ${on?'font-semibold text-[#1E3A2F]':'font-medium text-[#1A1C1A]'}">${name==='shield'?'보호권':'숫돌 +2%'}</span><span class="text-[12px] ${on?'text-[#1E3A2F]':'text-[#8E928F]'}">${count(amount)}${unit}</span></span>${on?svg('w-5 h-5 text-[#1E3A2F] shrink-0','<polyline points="20 6 9 17 4 12"/>'):''}`;
+  }
+  function renderButton(){
+    const button=$('#forgeEnhance'),sword=hasSword(),done=sword&&level()>=30,out=!sword&&Number(state.sword.stamina)<1,off=busy||done||out;
+    button.disabled=off;button.className=`w-full h-[56px] rounded-xl text-base font-bold ${done||(out&&!busy)?'bg-[#F4F3F0] text-[#8E928F]':'bg-[#1E3A2F] text-white disabled:opacity-50'}`;
+    button.textContent=busy?(sword?'두드리는 중…':'꺼내는 중…'):done?'마지막 단계예요':sword?'강화하기':'새 고철검 꺼내기';
+    show('#forgeEnhanceNote',!sword&&!out);
+  }
+  function renderRow(selector,label,side,disabled){const row=$(selector);row.disabled=disabled;row.querySelector('[data-label]').textContent=label;row.querySelector('[data-side]').textContent=side;row.querySelector('[data-arrow]').classList.toggle('hidden',disabled)}
+  function render(){
+    if(!state?.sword)return;
+    show('#forgeStatus',false);show('#forgeMain',!view);show('#forgeSub',!!view);
+    if(view){$('#forgeSub').innerHTML=VIEWS[view]();$$('#forgeSub [data-forge-bar]').forEach(bar=>{bar.style.width=`${bar.dataset.forgeBar}%`});return}
+    const s=state.sword,sword=hasSword(),lv=level(),stage=Stages.at(lv),box=$('#forgeStage'),image=$('#forgeSwordImage');
+    text('#forgePoints',money(s.points));
+    const soundButton=$('#forgeSoundToggle');soundButton.innerHTML=svg('w-5 h-5',s.sound_enabled?SOUND_ON:SOUND_OFF);soundButton.setAttribute('aria-pressed',String(!!s.sound_enabled));
+    // An empty anvil keeps the first chapter's dark drawer colour.
+    box.dataset.forgeChapter=sword?stage.chapter:1;box.style.setProperty('--forge-glow-opacity',String(sword?stage.glow:0));
+    show('#forgeSwordImage',sword);show('#forgeEmptyIcon',!sword);show('#forgeProgress',sword);
+    if(sword){const src=Stages.image(lv);if(image.getAttribute('src')!==src)image.src=src;image.alt=stage.alt}
+    text('#forgeLevel',sword?`${lv}강`:'');text('#forgeChapter',sword?Stages.chapterName(lv):'');$('#forgeProgressBar').style.width=`${lv/30*100}%`;
+    const out=!sword&&Number(s.stamina)<1;
+    text('#forgeSwordName',sword?stage.name:'모루가 비었어요');text('#forgeNickname',sword&&s.custom_name?`“${s.custom_name}”`:'');show('#forgeNickname',!!(sword&&s.custom_name));
+    text('#forgeSwordCopy',sword?stage.copy:[notice?.empty,out?'풀무가 모이면 새 검을 꺼낼 수 있어요.':''].filter(Boolean).join(' ')||'새 검을 꺼내면 다시 시작할 수 있어요.');
+    const back=sword&&stage.callback!=null;show('#forgeCallback',back);if(back)$('#forgeCallback').innerHTML=`${tile(stage.callback,'w-12 h-12')}<span class="text-[13px] font-medium text-[#424844]">${esc(stage.callbackCopy)}</span>`;
+    const line=$('#forgeResultMessage'),said=sword&&notice?.text;line.classList.toggle('hidden',!said);line.className=`${said?'':'hidden '}mt-3 min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-center text-center text-[14px] font-bold ${TONE[notice?.tone]||TONE.stay}`;text('#forgeResultMessage',said||'');
+    const playing=sword&&lv<30;show('#forgeRates',playing);show('#forgeOptions',playing);show('#forgeSkipRow',playing);
+    if(playing){renderOption('shield','#forgeUseShield',Number(s.shields)||0,'장');renderOption('whetstone','#forgeUseWhetstone',Number(s.whetstones)||0,'개');const rates=shownRates(state.rates,equipped.whetstone);text('#forgeSuccessRate',`${rates.success}%`);text('#forgeStayRate',`${rates.stay}%`);text('#forgeDestroyRate',`${rates.destroy}%`)}
+    $('#forgeSkipBellows').setAttribute('aria-checked',String(skipBellows));
+    renderRow('#forgeDailySupply',s.daily_supply_claimed?'오늘의 보급':'오늘의 보급 받기',s.daily_supply_claimed?'내일 또 받아요':'보호권 1장, 50 P',busy||!!s.daily_supply_claimed);
+    const locked=!sword||lv<1,why=!sword?'검이 없어요':'1강부터';
+    renderRow('#forgeSell','검 팔기',locked?why:money(s.appraisal),busy||locked);renderRow('#forgeHallOpen','명예의 전당에 올리기',locked?why:'',busy||locked);renderRow('#forgeShowcase','광장에 자랑하기',locked?why:'',busy||locked);
+    renderButton();renderStamina();
+    // The next picture (and the old one it calls back) is ready before the next success.
+    if(sword&&lv<30){const next=Stages.at(lv+1);[lv+1,next.callback].forEach(n=>{if(n!=null)new Image().src=Stages.image(n)})}
+  }
+  const replay=(node,name)=>{node.classList.remove(name);void node.offsetWidth;node.classList.add(name)};
+  // Success: old picture stays until the new one is decoded, so nothing flashes empty on a slow connection.
+  async function ready(lv){const image=new Image();image.src=Stages.image(lv);await Promise.race([image.decode?.().catch(()=>{}),wait(1500)])}
+  async function finish(next,before){
+    const result=next.result,kind=result.outcome,box=$('#forgeStage'),image=$('#forgeSwordImage');
+    if(kind==='success')await ready(result.level_after);
+    sound(kind);vibrate(kind);
+    if(kind==='destroy'&&!reducedMotion()&&!view){image.classList.add('is-breaking');await wait(450)}
+    state=next;
+    notice=kind==='success'?{tone:kind,text:`강화 성공! ${result.level_after}강이 됐어요.`}:kind==='protected_destroy'?{tone:kind,text:'보호권이 깨지면서 검을 지켰어요.'}:kind==='destroy'?{empty:`${withSubject(nameOf(before))} 부서졌어요. 위로금 ${money(result.points_gained)}와 파편 ${count(result.shards_gained)}개를 받았어요.`}:{tone:'stay',text:`${result.level_after}강 그대로예요. 다시 두드려 볼까요?`};
+    busy=false;
+    if(kind==='success'){box.classList.add('is-live');render();replay(image,'is-born');if(Stages.at(result.level_after).ring)replay($('#forgeRing'),'is-spreading');setTimeout(()=>box.classList.remove('is-live'),600)}else render();
+    image.classList.remove('is-breaking');
+  }
+  async function enhance(grade='normal'){
+    if(busy)return;busy=true;const before=level();render();
+    try{const next=await global.LabDB.attemptForge({useWhetstone:equipped.whetstone,useShield:equipped.shield,bellowsGrade:grade});equipped.shield=false;equipped.whetstone=false;await finish(next,before)}
+    // The answer may have been lost after the server decided, so read the real level again.
+    catch(error){busy=false;notice=null;failed(error,'강화하지 못했어요.');await refresh();render()}
+  }
+  // One server action: returns true when it worked.
+  async function act(run,fallback){if(busy)return false;busy=true;render();try{state=await run();busy=false;render();return true}catch(error){busy=false;render();failed(error,fallback);return false}}
+  async function refresh(){refreshedAt=Date.now();try{const next=await global.LabDB.getForgeState();if(busy)return;state=next;render()}catch{}}
+  function press(){
+    if(busy||!state)return;
+    if(!hasSword()){void act(()=>global.LabDB.drawForgeSword(),'새 검을 꺼내지 못했어요.').then(ok=>{if(ok){notice=null;render()}});return}
+    if(level()>=30)return;primeAudio();
+    if(skipBellows)void enhance('normal');else openSheet('bellows');
+  }
+  async function confirmSheet(button){
+    const kind=sheet,item=sheetItem;if(!kind)return;
+    if(kind==='bellows'){const grade=bellowsGrade($('[data-forge-needle]').getBoundingClientRect(),$('[data-forge-gauge]').getBoundingClientRect());closeSheet();void enhance(grade);return}
+    if(kind==='guide'){
+      if(guideIndex<GUIDE.length-1){guideIndex++;drawSheet();return}
+      if(state.sword.tutorial_completed_at){closeSheet();return}
+      button.disabled=true;if(await act(()=>global.LabDB.claimForgeTutorial(),'선물을 받지 못했어요.')){closeSheet();toast('100 P와 보호권 1장을 받았어요.')}else button.disabled=false;return;
+    }
+    const before=level(),earned=state.sword.appraisal;let nickname='';
+    if(kind==='hall'){nickname=$('#forgeHallName').value.trim();show('#forgeHallError',!nickname);if(!nickname){$('#forgeHallName').focus();return}}
+    button.disabled=true;
+    const done=await({
+      sell:()=>act(()=>global.LabDB.sellForgeSword(),'검을 팔지 못했어요.'),
+      hall:()=>act(()=>global.LabDB.registerForgeHall(nickname),'명예의 전당에 올리지 못했어요.'),
+      buy:()=>act(()=>global.LabDB.buyForgeItem(item.key),'검을 바꾸지 못했어요.'),
+      share:()=>act(async()=>{await global.LabDB.publishForgeShowcase();return state},'광장에 자랑하지 못했어요.'),
+      obituary:()=>act(async()=>{await global.LabDB.publishForgeObituary(item.id);item.publication_id='shared';return state},'부고를 알리지 못했어요.')
+    })[kind]();
+    if(!done){button.disabled=false;return}
+    if(kind==='buy'){notice=null;equipped.shield=equipped.whetstone=false;
+      // Close the sheet and the shop together so the new sword is on screen.
+      if(view&&history.state?.haruOverlay==='forgeSheet')history.go(-2);else closeSheet();toast(`${withTo(titled(item.level))} 바꿨어요.`);return}
+    closeSheet();
+    if(kind==='sell')notice={empty:`${withObject(nameOf(before))} 팔고 ${money(state.transaction?.points??earned)}를 받았어요.`};
+    if(kind==='hall')notice={empty:state.transaction?.best_updated===false?`${withSubject(nameOf(before))} 모루를 떠났어요. 전에 올린 더 높은 검이 순위에 남아 있어요.`:`${withObject(nameOf(before))} 명예의 전당에 올렸어요.`};
+    if(kind==='share'||kind==='obituary'){host.shared?.();toast(kind==='share'?'광장에 자랑했어요.':'광장에 부고를 알렸어요.')}
+    render();
+  }
+  function openView(name){if(!VIEWS[name]||busy)return;mainScroll=global.scrollY;history.pushState({haruPage:'forge',haruForge:name},'',location.href);showView(name)}
+  function showView(name){const next=VIEWS[name]?name:'';if(next===view)return;view=next;render();global.scrollTo({top:view?0:mainScroll,behavior:'instant'})}
+  function handleClick(event){
+    const target=event.target.closest('button');if(!target||target.disabled)return;const data=target.dataset;
+    if('forgeClose'in data)return closeSheet();
+    if(data.forgeView)return openView(data.forgeView);
+    if('forgeReload'in data)return void open(host);
+    if(data.forgeBuy){const item=SHOP.find(row=>row.key===data.forgeBuy);if(busy||!item)return;if(item.level)return openSheet('buy',item);void act(()=>global.LabDB.buyForgeItem(item.key),'사지 못했어요.').then(ok=>{if(ok)toast(item.shards?`${withTo(item.title)} 바꿨어요.`:`${withObject(item.title)} 샀어요.`)});return}
+    if(data.forgeObituary){const grave=(state.graveyard||[]).find(row=>Number(row.id)===Number(data.forgeObituary));if(grave&&host.ensureTerms())openSheet('obituary',grave);return}
+    switch(target.id){
+      case'forgeEnhance':return press();
+      case'forgeUseShield':equipped.shield=!equipped.shield;return render();
+      case'forgeUseWhetstone':equipped.whetstone=!equipped.whetstone;return render();
+      case'forgeSkipBellows':skipBellows=!skipBellows;return render();
+      case'forgeDailySupply':return void act(()=>global.LabDB.claimForgeDailySupply(),'보급을 받지 못했어요.').then(ok=>{if(ok)toast('보호권 1장과 50 P를 받았어요.')});
+      case'forgeSoundToggle':return void act(()=>global.LabDB.updateForgePreferences(state.sword.custom_name||'',false,!state.sword.sound_enabled),'소리 설정을 바꾸지 못했어요.');
+      case'forgeGuideOpen':guideIndex=0;return openSheet('guide');
+      case'forgeSell':return openSheet('sell');
+      case'forgeHallOpen':return openSheet('hall');
+      case'forgeShowcase':if(host.ensureTerms())openSheet('share');
+    }
+  }
+  function init(){
+    if(initialized)return;initialized=true;
+    $('#page-forge').addEventListener('click',handleClick);$('#forgeSheet').addEventListener('click',handleClick);
+    $('#forgeSheetForm').addEventListener('submit',event=>{event.preventDefault();const button=$('#forgeSheetForm [type="submit"]');if(button&&!button.disabled)void confirmSheet(button)});
+    // Closing by the back button or the dark area also ends the sheet.
+    new MutationObserver(()=>{if(!$('#forgeSheet').classList.contains('show')){sheet='';$('#forgeSheetForm').innerHTML=''}}).observe($('#forgeSheet'),{attributes:true,attributeFilter:['class']});
+    setInterval(tick,1000);
+  }
+  function status(body){show('#forgeMain',false);show('#forgeSub',false);show('#forgeStatus',true);$('#forgeStatus').innerHTML=body}
+  // Reached by navigation: shows the current sword without any effect.
+  async function open(bridge={},wanted=''){
+    host=bridge;init();const me=global.LabDB.user()?.id||'';if(me!==owner){owner=me;state=null}
+    notice=null;view=VIEWS[wanted]?wanted:'';if(state)render();else status(emptyCard('불러오는 중이에요.'));
+    refreshedAt=Date.now();
+    try{const next=await global.LabDB.getForgeState();if(busy)return;state=next;render();if(!state.sword.tutorial_completed_at&&!view&&!sheet&&$('#page-forge').classList.contains('active')){guideIndex=0;openSheet('guide')}}
+    catch(error){console.error('검 강화 불러오기',error);if(!state)status('<div class="bg-white border border-[#F0EFEA] rounded-2xl p-6 flex flex-col items-center gap-2 text-center"><p class="text-[14px] font-medium text-[#8E928F]">대장간을 불러오지 못했어요.</p><button type="button" data-forge-reload class="min-h-[44px] px-4 text-[13px] font-semibold text-[#1E3A2F]">다시 시도</button></div>');else failed(error,'대장간을 불러오지 못했어요.')}
+  }
+  global.HaruForgeUI={open,showView,publicationCard,bellowsGrade,shownRates,shopLock,SHOP,GUIDE,ranking,graveyard,records,stats,shop,when,withObject,withSubject,withTo};
 })(window);

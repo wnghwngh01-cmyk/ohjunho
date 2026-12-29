@@ -1,0 +1,43 @@
+/* Shell for the Stitch 검 강화 screens ("검 강화 (기본)", "(결과 모음)", "(상점)", "(순위와 기록)", "(창 모음)", "(상태 모음)", 2026-12-29).
+   Components: forge-stitch.generated.css. No page header: the bell lives only on Today. Square certificates and titles keep forge.css. */
+#page-forge{width:100%;max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A}
+:is(#page-forge,#forgeSheet){font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#page-forge,#forgeSheet) *{box-sizing:border-box}
+:is(#page-forge,#forgeSheet) svg{display:block;flex-shrink:0}
+body:has(#page-forge.active),.app-main:has(#page-forge.active){background:#FAF9F6}
+:is(#page-forge,#forgeSheet) button:focus-visible{outline:2px solid #1E3A2F;outline-offset:-2px}
+#page-forge button{touch-action:manipulation}
+#page-forge .avatar{width:40px;height:40px;font-size:14px;background:#E8F1EC;color:#1E3A2F}
+/* Chapter colours from docs/forge/stages.json, also used by the square cards. */
+[data-forge-chapter="1"]{--forge-bg:#2b2622;--forge-glow:#5ec8ff}
+[data-forge-chapter="2"]{--forge-bg:#16301f;--forge-glow:#9dff8a}
+[data-forge-chapter="3"]{--forge-bg:#0d2f42;--forge-glow:#6fe6ff}
+[data-forge-chapter="4"]{--forge-bg:#5a281d;--forge-glow:#ffae3d}
+[data-forge-chapter="5"]{--forge-bg:#34479a;--forge-glow:#b7a5ff}
+[data-forge-chapter="6"]{--forge-bg:#4a2878;--forge-glow:#ffe08a}
+.forge-tile{background:var(--forge-bg)}
+/* The stage. The picture already grows with the level, so it always keeps one size; light stays behind it. */
+#forgeStage{height:248px;background:var(--forge-bg);--forge-size:200px}
+#forgeSwordCopy{text-wrap:balance}
+#forgeSwordImage{width:var(--forge-size);height:var(--forge-size)}
+.forge-glow{width:248px;height:248px;background:radial-gradient(circle,var(--forge-glow),transparent 70%);opacity:var(--forge-glow-opacity,0)}
+.forge-ring{width:224px;height:224px;border:4px solid #fff;opacity:0}
+/* Only right after a success: reopening the page shows the sword without any effect. */
+#forgeStage.is-live{transition:background-color .5s ease}
+#forgeStage.is-live .forge-glow{transition:opacity .5s ease}
+#forgeSwordImage.is-born{animation:forgeBorn .45s ease-out}
+#forgeSwordImage.is-breaking{animation:forgeBreak .45s ease-in forwards}
+.forge-ring.is-spreading{animation:forgeSpread .8s ease-out}
+@keyframes forgeBorn{0%{transform:scale(.6);filter:brightness(2.4)}60%{transform:scale(1.08);filter:brightness(1.2)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes forgeBreak{to{transform:translateY(24px) rotate(14deg) scale(.7);opacity:0}}
+@keyframes forgeSpread{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+/* The needle is the game itself, so it also moves when motion is reduced. */
+.forge-needle{animation:forgeNeedle .6s linear infinite alternate}
+@keyframes forgeNeedle{to{left:calc(100% - 4px)}}
+/* Short phones: keep 강화하기 on the first screen. */
+@media(max-height:760px){#forgeStage{height:196px;--forge-size:164px}.forge-glow{width:196px;height:196px}.forge-ring{width:180px;height:180px}}
+@media(max-height:680px){#forgeStage{height:180px;--forge-size:152px}}
+@media(prefers-reduced-motion:reduce){#forgeSwordImage.is-born,#forgeSwordImage.is-breaking,.forge-ring.is-spreading{animation:none}#forgeStage.is-live,#forgeStage.is-live .forge-glow{transition:none}}
+/* One sheet from the bottom edge at every width, like the other Stitch windows. */
+#forgeSheet{align-items:flex-end;padding:0;background:rgba(0,0,0,.4);backdrop-filter:none}
+#forgeSheetForm{max-height:90dvh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));outline:none}
