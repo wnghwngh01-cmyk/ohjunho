@@ -22,6 +22,7 @@
 
 | 기능 | UI/로직 | 저장·서버 | 주요 검사 |
 | --- | --- | --- | --- |
+| 로그인·가입·공간 만들기·비밀번호 재설정 | `js/auth-ui.js`(화면 단계·오류 문구·다시 보내기), `js/app.js`(앱 진입·게스트 시작), `js/reset-password.js`, `assets/auth-stitch.css` | `js/db.js`, Supabase Auth | `tests/auth-stitch-contract.mjs`, `tests/signup-otp-contract.mjs`, `tests/auth-recovery-contract.mjs`, `tests/guest-auth-contract.mjs` |
 | 오늘·캘린더·기록·일기·독서록·아이디어·광장·설정 | `index.html`, `js/app.js` | `js/db.js`, `js/storage.js` | `tests/navigation-smoke.mjs`, 기능별 contract 테스트 |
 | 아이디어 | `js/idea-ui.js`(카드·빈 화면·사진 칸), `js/app.js`(쓰기·수정 흐름), `assets/idea-stitch.css` | `js/db.js`, `js/storage.js`의 `uploadIdeaImages` | `tests/idea-stitch-contract.mjs`, `tests/idea-edit-contract.mjs` |
 | 월 예산 | `js/budget-ui.js`, `assets/budget.css` | `js/db.js`, 예산 마이그레이션 | `tests/monthly-budget-behavior.mjs`, `tests/budget-ui-behavior.mjs` |

@@ -1,0 +1,21 @@
+@tailwind base;
+@layer base {
+  /* Preflight is off, so restore its defaults inside this page only (zero specificity via :where()). */
+  :where(#authShell, #onboardingShell, #resetShell) *, :where(#authShell, #onboardingShell, #resetShell) ::before, :where(#authShell, #onboardingShell, #resetShell) ::after { border-width: 0; border-style: solid; border-color: #E5E7EB; }
+  :where(#authShell, #onboardingShell, #resetShell) button {
+    border-width: 0;
+    background-color: transparent;
+    background-image: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+    padding: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  :where(#authShell, #onboardingShell, #resetShell) input, :where(#authShell, #onboardingShell, #resetShell) select, :where(#authShell, #onboardingShell, #resetShell) textarea { margin: 0; font-family: inherit; }
+  :where(#authShell, #onboardingShell, #resetShell) p, :where(#authShell, #onboardingShell, #resetShell) h1 { margin: 0; }
+}
+@tailwind utilities;

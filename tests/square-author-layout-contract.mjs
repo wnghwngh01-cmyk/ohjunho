@@ -11,7 +11,7 @@ const sw=fs.readFileSync('sw.js','utf8');
 const migration=fs.readFileSync('supabase/step28_profile_name_limits.sql','utf8');
 const deployMigration=fs.readFileSync('supabase/migrations/20261030160000_step28_profile_name_limits.sql','utf8');
 
-for(const id of ['authName','onboardingName','settingsName'])assert.match(html,new RegExp(`id="${id}"[^>]*maxlength="8"`));
+for(const id of ['onboardingName','settingsName'])assert.match(html,new RegExp(`id="${id}"[^>]*maxlength="8"`));
 for(const id of ['onboardingLabName','settingsLabName'])assert.match(html,new RegExp(`id="${id}"[^>]*maxlength="12"`));
 assert.match(db,/limitedName\(displayName,8,'이름'\)/);
 assert.match(db,/limitedName\(labName,12,'공간 이름'\)/);
@@ -32,10 +32,10 @@ assert.match(migration,/char_length\(new\.display_name\)>8/);
 assert.match(migration,/char_length\(new\.lab_name\)>12/);
 assert.match(migration,/is distinct from old\.display_name/);
 for(const token of ['enforce_profile_name_limits','profiles_name_limits','char_length(new.display_name)>8','char_length(new.lab_name)>12','step28_profile_name_probe'])assert.match(deployMigration,new RegExp(token.replace(/[().]/g,'\\$&')));
-assert.match(sw,/daily-life-shell-v152/);
-assert.match(sw,/assets\/styles\.css\?v=20261107-notifications-v1/);
-assert.match(sw,/assets\/light-theme\.css\?v=20261229-ideas-v1/);
+assert.match(sw,/daily-life-shell-v153/);
+assert.match(sw,/assets\/styles\.css\?v=20261229-auth-v1/);
+assert.match(sw,/assets\/light-theme\.css\?v=20261229-auth-v1/);
 assert.match(sw,/js\/db\.js\?v=20261229-forge-v1/);
-assert.match(sw,/js\/app\.js\?v=20261229-ideas-v1/);
+assert.match(sw,/js\/app\.js\?v=20261229-auth-v1/);
 
 console.log('square author layout contract: PASS');

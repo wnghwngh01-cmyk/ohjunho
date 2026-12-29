@@ -1,0 +1,12 @@
+/* Shell for the Stitch sign-in screens ("로그인", "회원가입", "공간 만들기", "로그인 (상태 모음)", 2026-12-29), shared with
+   reset-password.html. Same canvas as the app pages (bg #FAF9F6, text #1A1C1A, Pretendard stack, max 480px).
+   Components: auth-stitch.generated.css. */
+.auth-shell,.onboarding-shell{box-sizing:border-box;width:100%;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(40px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;line-height:20px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#authShell,#onboardingShell,#resetShell) *{box-sizing:border-box}
+:is(#authShell,#onboardingShell,#resetShell) svg{display:block;flex-shrink:0}
+body:has(:is(#authShell,#onboardingShell):not(.hidden)),body:has(#resetShell){background:#FAF9F6;color-scheme:light}
+:is(#authShell,#onboardingShell,#resetShell) h1:focus{outline:none}
+:is(#authShell,#onboardingShell,#resetShell) :is(button,a):focus-visible,.auth-shell .peer:focus-visible+.auth-check{outline:2px solid #1E3A2F;outline-offset:2px}
+.auth-shell .auth-code{font-size:22px;font-weight:700;letter-spacing:.1em;text-align:center;font-variant-numeric:tabular-nums}
+/* Browser autofill would paint the field blue. */
+:is(#authShell,#onboardingShell,#resetShell) input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #FAF9F6 inset;-webkit-text-fill-color:#1A1C1A}

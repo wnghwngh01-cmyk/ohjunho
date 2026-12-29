@@ -40,126 +40,22 @@
   function updateNetwork(){const wasOnline=state.networkOnline;state.networkOnline=navigator.onLine;syncUI(state.networkOnline?'연결됨':'오프라인',state.networkOnline);if(!state.networkOnline)toast('인터넷 연결이 없습니다. 연결되면 다시 불러옵니다.',null,{key:'offline',duration:0});else{$('#toastStack [data-key="offline"]')?.remove();if(wasOnline===false){toast('인터넷에 다시 연결되었습니다.',null,{key:'reconnected'});refreshCurrent().catch(()=>{})}}}
   window.addEventListener('online',updateNetwork);window.addEventListener('offline',updateNetwork);
 
-  function authErrorMessage(error,mode='signin'){
-    const raw=String(error?.message||'').toLowerCase(),status=Number(error?.status||error?.cause?.status||0),code=String(error?.code||error?.cause?.code||'');
-    if(status===429||/rate limit|too many requests|over.*email|security purposes/.test(raw))return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
-    if(/network|fetch|offline|failed to fetch/.test(raw))return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
-    if(mode==='guest')return '게스트 체험을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.';
-    if(mode==='signup'&&code==='signup_email_unavailable')return '이 이메일로 새 인증 요청을 시작할 수 없습니다. 이미 가입했다면 로그인하거나 비밀번호 찾기를 이용해 주세요.';
-    if(mode==='signup'&&(status>=500||/smtp|authentication credentials invalid/.test(raw)))return '인증 이메일 발송에 문제가 있습니다. 잠시 후 다시 시도해 주세요.';
-    if(mode==='signup')return '회원가입을 완료하지 못했습니다. 입력 내용을 확인하거나 잠시 후 다시 시도해 주세요.';
-    return '이메일 또는 비밀번호를 확인해 주세요.';
-  }
-
   async function withError(fn,context='작업'){try{syncUI('동기화 중…');const v=await fn();syncUI('연결됨');return v}catch(e){console.error(context,e);const offline=!navigator.onLine||/network|fetch|offline|failed to fetch/i.test(String(e?.message||''));if(offline){state.networkOnline=false;syncUI('오프라인',false);toast('인터넷 연결이 없습니다. 연결되면 다시 불러옵니다.',null,{key:'offline',duration:0})}else if(e?.cause?.code==='42501'&&/[가-힣]/.test(e?.cause?.message||'')){syncUI('연결됨');toast(e.cause.message,null,{key:`guard:${context}`})}else{void window.LabTelemetry?.report(context,e);syncUI('오류',false);const retryable=/불러오기|확인|조회|내보내기/.test(context);toast(`${context}에 실패했습니다.`,retryable?{label:'다시 시도',run:async()=>{try{await withError(fn,context)}catch{}}}:null,{key:`error:${context}`})}throw e}}
 
   function hasCommunityTerms(){return !!state.profile?.terms_accepted_at}
   function ensureCommunityTerms(){if(hasCommunityTerms())return true;$('#communityTermsCheck').checked=false;$('#communityTermsAccept').disabled=true;openModal('communityTermsModal');return false}
   async function acceptCommunityTerms(){if(!$('#communityTermsCheck').checked)return;const btn=$('#communityTermsAccept');setBusy(btn,true,'저장 중…');try{state.profile=await withError(()=>DB.acceptTerms('2026-09-09'),'약관 동의');fillProfileUI();dismissModal('communityTermsModal');toast('광장 이용약관에 동의했습니다.')}finally{setBusy(btn,false)}}
 
-  function setSignupIdentityLocked(locked){['#authName','#authEmail'].forEach(sel=>$(sel).disabled=locked)}
-  function renderSignupVerification(){
-    const mode=$('#authForm').dataset.mode||'signin',sent=state.signupOtpSent,verified=state.signupEmailVerified,code=$('#signupOtpCode');
-    code.disabled=!sent||verified;$('#signupEmailAction').textContent=verified?'이메일 인증 완료':sent?'인증번호 확인':'인증 이메일 보내기';$('#signupEmailAction').disabled=verified;
-    $('#signupVerificationTools').classList.toggle('hidden',!sent||verified);setSignupIdentityLocked(sent);
-    $('#authPasswordField').classList.toggle('hidden',mode==='signup'&&!verified);$('#signupPasswordConfirmField').classList.toggle('hidden',mode!=='signup'||!verified);$('#signupTermsField').classList.toggle('hidden',mode!=='signup'||!verified);
-    $('#authSubmit').classList.toggle('hidden',mode==='signup'&&!verified);$('#authSubmit').textContent=mode==='signup'?'회원가입 완료':'로그인';
-  }
-  function resetSignupVerification(clearCode=true){
-    state.signupOtpSent=false;state.signupEmailVerified=false;state.signupEmail='';if(clearCode)$('#signupOtpCode').value='';
-    $('#signupOtpMessage').textContent='';renderSignupVerification();
-  }
-  function authMode(mode){
-    const previous=$('#authForm').dataset.mode;
-    $('#authForm').dataset.mode=mode;
-    $$('[data-auth-mode]').forEach(b=>b.classList.toggle('active',b.dataset.authMode===mode));
-    $('#signupNameField').classList.toggle('hidden',mode!=='signup');$('#signupVerification').classList.toggle('hidden',mode!=='signup');
-    $('#authHelpLinks').classList.toggle('hidden',mode!=='signin');$('#guestLoginArea').classList.toggle('hidden',mode!=='signin');
-    if(previous!==mode){resetSignupVerification();$('#authPasswordConfirm').value=''}
-    if(mode!=='signup'){$('#authTerms').checked=false;setSignupIdentityLocked(false)}
-    $('#authPassword').autocomplete=mode==='signup'?'new-password':'current-password';$('#authMessage').textContent='';renderSignupVerification();
-  }
-  async function requestPasswordReset(){
-    const emailInput=$('#authEmail'),email=emailInput.value.trim(),btn=$('#forgotPassword');
-    if(!email){$('#authMessage').textContent='재설정 안내를 받을 이메일을 먼저 입력해 주세요.';emailInput.focus();return}
-    if(!emailInput.checkValidity()){$('#authMessage').textContent='올바른 이메일 주소를 입력해 주세요.';emailInput.focus();return}
-    setBusy(btn,true,'요청 중…');
-    try{await DB.requestPasswordReset(email);$('#authMessage').textContent='가입 여부와 관계없이, 재설정 가능한 계정이면 이메일로 안내를 보냈습니다.'}
-    catch(err){console.error('비밀번호 재설정 메일 요청',err);$('#authMessage').textContent=authErrorMessage(err,'reset')}
-    finally{setBusy(btn,false)}
-  }
-  async function submitAuth(e){
-    e.preventDefault();if($('#authForm').dataset.mode==='signup'){if(state.signupEmailVerified)await finishSignup();else await sendOrVerifySignupOtp();return}if(DB.initError){$('#authMessage').textContent=DB.initError;return}
-    const emailInput=$('#authEmail'),email=emailInput.value.trim(),password=$('#authPassword').value,btn=$('#authSubmit');
-    if(!email||!password){$('#authMessage').textContent='이메일과 비밀번호를 입력해 주세요.';return}if(!emailInput.checkValidity()){$('#authMessage').textContent='올바른 이메일 주소 형식으로 입력해 주세요.';emailInput.focus();return}
-    setBusy(btn,true,'로그인 중…');
-    try{await DB.signIn(email,password);await enterApp()}
-    catch(err){console.error('로그인',err);$('#authMessage').textContent=authErrorMessage(err,'signin')}finally{setBusy(btn,false)}
-  }
-
-  function signupIdentity(){
-    const emailInput=$('#authEmail'),email=emailInput.value.trim(),name=$('#authName').value.trim(),message=$('#signupOtpMessage');
-    if(!name){message.textContent='앱에 표시할 이름을 입력해 주세요.';$('#authName').focus();return null}
-    if(!email||!emailInput.checkValidity()){message.textContent='올바른 이메일 주소를 입력해 주세요.';emailInput.focus();return null}
-    return {email,name};
-  }
-  async function finishSignup(){
-    const password=$('#authPassword').value,confirmation=$('#authPasswordConfirm').value,accepted=$('#authTerms').checked,btn=$('#authSubmit'),message=$('#authMessage'),name=$('#authName').value.trim();message.textContent='';
-    if(password.length<8){message.textContent='새 비밀번호는 8자 이상 입력해 주세요.';$('#authPassword').focus();return}
-    if(password!==confirmation){message.textContent='비밀번호 확인이 일치하지 않습니다.';$('#authPasswordConfirm').focus();return}
-    if(!accepted){message.textContent='이용약관과 개인정보처리방침에 동의해 주세요.';$('#authTerms').focus();return}
-    setBusy(btn,true,'회원가입 완료 중…');
-    try{await DB.completeSignup(password,name);await DB.ensureProfile();await DB.acceptTerms('2026-09-09');await enterApp();toast('회원가입이 완료됐습니다.')}
-    catch(err){console.error('회원가입 완료',err);message.textContent=authErrorMessage(err,'signup')}
-    finally{setBusy(btn,false)}
-  }
-  async function sendOrVerifySignupOtp(){
-    if(DB.initError){$('#signupOtpMessage').textContent=DB.initError;return}
-    const btn=$('#signupEmailAction'),message=$('#signupOtpMessage');message.textContent='';
-    if(!state.signupOtpSent){
-      const details=signupIdentity();if(!details)return;
-      setBusy(btn,true,'인증 이메일 보내는 중…');
-      try{
-        const data=await DB.beginSignup(details.email,details.name);
-        state.signupOtpSent=true;state.signupEmail=details.email;renderSignupVerification();
-        if(data.session){state.signupEmailVerified=true;renderSignupVerification();message.textContent='이메일 인증이 완료됐습니다. 아래에서 사용할 비밀번호를 설정해 주세요.';setTimeout(()=>$('#authPassword').focus(),0);return}
-        message.textContent='인증번호를 보냈습니다. 받은편지함과 스팸함을 확인해 주세요.';setTimeout(()=>$('#signupOtpCode').focus(),0);
-      }catch(err){console.error('회원가입 인증 이메일 전송',err);message.textContent=authErrorMessage(err,'signup')}
-      finally{setBusy(btn,false);renderSignupVerification()}
-      return;
-    }
-    const code=$('#signupOtpCode').value.replace(/\D/g,'');
-    if(code.length!==6){message.textContent='이메일로 받은 6자리 인증번호를 입력해 주세요.';$('#signupOtpCode').focus();return}
-    setBusy(btn,true,'인증번호 확인 중…');
-    try{const data=await DB.verifySignupOtp(state.signupEmail,code);if(!data.session)throw new Error('인증 세션을 만들지 못했습니다.');state.signupEmailVerified=true;renderSignupVerification();message.textContent='이메일 인증이 완료됐습니다. 아래에서 사용할 비밀번호를 설정하고 회원가입을 완료해 주세요.';setTimeout(()=>$('#authPassword').focus(),0)}
-    catch(err){console.error('가입 이메일 인증',err);const raw=String(err?.message||'');message.textContent=/network|fetch|offline/i.test(raw)?'네트워크 연결을 확인한 뒤 다시 시도해 주세요.':'인증번호가 틀렸거나 만료됐습니다. 다시 확인해 주세요.'}
-    finally{setBusy(btn,false);renderSignupVerification()}
-  }
-  async function resendSignupOtp(){
-    const email=state.signupEmail,btn=$('#signupOtpResend'),message=$('#signupOtpMessage');
-    if(!state.signupOtpSent||!email){resetSignupVerification();$('#authEmail').focus();return}
-    setBusy(btn,true,'보내는 중…');
-    try{await DB.resendSignupOtp(email);message.textContent='가입 대기 중인 이메일이면 인증번호를 다시 보냈습니다. 잠시 후 받은편지함과 스팸함을 확인해 주세요.'}
-    catch(err){console.error('가입 인증번호 재전송',err);message.textContent=/rate limit|too many|security purposes/i.test(String(err?.message||''))?'재전송 요청이 너무 빠릅니다. 잠시 후 다시 시도해 주세요.':'요청을 처리했습니다. 가입 대기 중인 이메일이면 인증번호가 전송됩니다.'}
-    finally{setBusy(btn,false)}
-  }
-
-  function resumeSignupCompletion(user){
-    authMode('signup');$('#authName').value=String(user?.user_metadata?.display_name||'');$('#authEmail').value=String(user?.email||'');state.signupOtpSent=true;state.signupEmailVerified=true;state.signupEmail=String(user?.email||'');renderSignupVerification();$('#signupOtpMessage').textContent='이메일 인증은 완료됐습니다. 비밀번호를 설정해 회원가입을 마쳐 주세요.';$('#authShell').classList.remove('hidden');$('#appShell').classList.add('hidden');$('#onboardingShell').classList.add('hidden');
-  }
-
+  const Auth=window.HaruAuthUI.create({DB,enterApp:()=>enterApp(),startGuest,finishOnboarding,toast});
   function isGuest(){return !!DB.user()?.is_anonymous}
   function guestLabel(user=DB.user()){return `게스트-${String(user?.id||'').replaceAll('-','').slice(-4).toUpperCase()}`}
-  async function startGuest(){
-    const btn=$('#guestLoginOpen');setBusy(btn,true,'게스트 공간 만드는 중…');$('#authMessage').textContent='';
-    try{
-      const data=await DB.signInGuest(),name=guestLabel(data.user);
-      state.profile=await withError(()=>DB.ensureProfile(),'게스트 프로필 만들기');
-      if(!state.profile.onboarding_completed_at)state.profile=await withError(()=>DB.completeOnboarding(name,name),'게스트 공간 만들기');
-      if(!state.profile.terms_accepted_at)state.profile=await withError(()=>DB.acceptTerms('2026-09-09'),'게스트 약관 동의 저장');
-      await enterApp();toast(`${name}로 체험을 시작했습니다.`);
-    }catch(err){console.error('게스트 로그인',err);$('#authMessage').textContent=authErrorMessage(err,'guest')}
-    finally{setBusy(btn,false)}
+  // The sign-in screen states what starting means (this device only, terms and privacy policy) right under the button.
+  async function startGuest(enter){
+    const data=await DB.signInGuest(),name=guestLabel(data.user);
+    state.profile=await DB.ensureProfile();
+    if(!state.profile.onboarding_completed_at)state.profile=await DB.completeOnboarding(name,name);
+    if(!state.profile.terms_accepted_at)state.profile=await DB.acceptTerms(Auth.TERMS_VERSION);
+    await enter();toast(`${name}로 체험을 시작했습니다.`);
   }
 
   function avatarLetter(name){return String(name||'L').trim().slice(0,1).toUpperCase()||'L'}
@@ -206,24 +102,16 @@
     $('#settingsEmail').textContent=guest?'게스트 체험':(u.email||'계정 이메일');$('#settingsEmailNote').textContent=guest?'이 기기에서만 쓸 수 있어요.':'로그인한 계정';
     $('#logoutName').textContent=guest?'게스트 체험 끝내기':'로그아웃';$('#logoutName').classList.toggle('text-[#B45650]',guest);$('#logoutName').classList.toggle('text-[#1A1C1A]',!guest);$('#logoutNote').classList.toggle('hidden',!guest);
   }
-  function showOnboarding(){
-    const p=state.profile,u=DB.user(),name=(p?.display_name&&p.display_name!=='사용자')?p.display_name:String(u?.user_metadata?.display_name||'').trim();
-    const safeName=name||'';$('#authShell').classList.add('hidden');$('#appShell').classList.add('hidden');$('#onboardingShell').classList.remove('hidden');
-    $('#onboardingName').value=safeName;$('#onboardingLabName').value=(p?.lab_name&&p.lab_name!=='나의 하루')?p.lab_name:safeName;updateOnboardingPreview();
-    setTimeout(()=>$('#onboardingName').focus(),0);
-  }
-  function updateOnboardingPreview(){const name=$('#onboardingName').value.trim(),lab=$('#onboardingLabName').value.trim();$('#onboardingPreviewName').textContent=lab||name||'나의 공간'}
-  async function submitOnboarding(e){
-    e.preventDefault();const name=$('#onboardingName').value.trim(),lab=$('#onboardingLabName').value.trim(),btn=$('#onboardingSubmit');$('#onboardingMessage').textContent='';
-    if(!name){$('#onboardingMessage').textContent='이름을 입력해 주세요.';return}if(!lab){$('#onboardingMessage').textContent='공간 이름을 입력해 주세요.';return}
-    setBusy(btn,true,'하루 공간 만드는 중…');try{state.profile=await withError(()=>DB.completeOnboarding(name,lab),'하루 공간 만들기');$('#onboardingShell').classList.add('hidden');$('#appShell').classList.remove('hidden');fillProfileUI();await route('today',{silent:true});await Notify?.init(DB.user()?.id);await refreshNotificationBadge();toast(`${state.profile.lab_name}이 준비됐어요.`)}catch(err){$('#onboardingMessage').textContent=err.message||'연구실을 만들지 못했습니다.'}finally{setBusy(btn,false)}
+  async function finishOnboarding(name,lab){
+    state.profile=await DB.completeOnboarding(name,lab);
+    $('#onboardingShell').classList.add('hidden');$('#appShell').classList.remove('hidden');fillProfileUI();await route('today',{silent:true});await Notify?.init(DB.user()?.id);await refreshNotificationBadge();toast('내 공간이 준비됐어요.');
   }
   async function enterApp(){
-    const authUser=DB.user();if(authUser&&(authUser.user_metadata?.signup_complete===false||authUser.user_metadata?.signup_complete==='false')){resumeSignupCompletion(authUser);return}
+    const authUser=DB.user();if(authUser&&(authUser.user_metadata?.signup_complete===false||authUser.user_metadata?.signup_complete==='false')){Auth.resume(authUser);return}
     state.profile=await withError(()=>DB.ensureProfile(),'프로필 불러오기');
     $('#authShell').classList.add('hidden');
-    if(!state.profile.onboarding_completed_at){showOnboarding()}else{$('#onboardingShell').classList.add('hidden');$('#appShell').classList.remove('hidden');fillProfileUI();await route('today',{silent:true});await Notify?.init(DB.user()?.id);await refreshNotificationBadge();const pending=Notify?.consumePending();if(pending)await handleNotificationAction(pending)}
-    DB.onAuthChange(async session=>{if(!session){$('#appShell').classList.add('hidden');$('#onboardingShell').classList.add('hidden');$('#authShell').classList.remove('hidden')} });
+    if(!state.profile.onboarding_completed_at){Auth.showOnboarding(state.profile,DB.user())}else{$('#onboardingShell').classList.add('hidden');$('#appShell').classList.remove('hidden');fillProfileUI();await route('today',{silent:true});await Notify?.init(DB.user()?.id);await refreshNotificationBadge();const pending=Notify?.consumePending();if(pending)await handleNotificationAction(pending)}
+    DB.onAuthChange(async session=>{if(!session)Auth.open()});
   }
 
   const pageTitles={today:['오늘','오늘을 한눈에'],'today-settings':['오늘 화면 설정','홈 블록 순서와 노출 관리'],records:['기록','생각을 놓치지 않는 곳'],calendar:['캘린더','날짜로 보는 하루'],personal:['가계부','돈의 흐름 한눈에'],workout:['운동 기록','운동과 단백질 기록'],shelter:['1 to 25','하루 쉼터 · 타임어택 미니게임'],forge:['검 강화하기','하루 쉼터 · 전설의 대장간'],lab:['아이디어','떠오른 생각 보관함'],diary:['일기','기분과 함께 남기는 하루'],books:['독서록','읽고 남긴 생각'],goals:['목표 설정','방향을 정하는 곳'],search:['통합 검색','내 기록을 한곳에서'],notifications:['알림함','놓치지 말아야 할 소식'],contact:['운영자 문의','궁금한 점을 물어보세요'],bug:['버그 제보','불편을 알려주세요'],support:['후원','하루를 담다 응원하기'],more:['더보기',''],square:['광장','함께 나누는 이야기'],settings:['설정','내 공간 관리']};
@@ -901,7 +789,7 @@
     $('#todayProteinAdd').addEventListener('click',addTodayProtein);$('#todayFinanceAdd').addEventListener('click',addTodayFinance);$$('[data-today-finance-type]').forEach(button=>button.addEventListener('click',()=>setTodayFinanceType(button.dataset.todayFinanceType)));
     $('#todayFinanceAmount').addEventListener('input',e=>{const digits=e.target.value.replace(/[^0-9]/g,'');e.target.value=digits?Number(digits).toLocaleString('ko-KR'):''});
     ['record','diary'].forEach(name=>window.HaruWritingTemplates.bind({body:$('#'+name+'Body'),button:$('#'+name+'TemplateToggle'),panel:$('#'+name+'TemplateOptions'),hint:$('#'+name+'TemplateHint'),notify:toast}));
-    $$('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>authMode(b.dataset.authMode)));$('#authForm').addEventListener('submit',submitAuth);$('#findAccount').addEventListener('click',()=>openModal('findAccountModal'));$('#forgotPassword').addEventListener('click',requestPasswordReset);$('#signupEmailAction').addEventListener('click',sendOrVerifySignupOtp);$('#signupOtpCode').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6));$('#signupOtpResend').addEventListener('click',resendSignupOtp);$('#signupDetailsEdit').addEventListener('click',()=>{resetSignupVerification();$('#authEmail').focus()});$('#guestLoginOpen').addEventListener('click',startGuest);$('#onboardingForm').addEventListener('submit',submitOnboarding);$('#onboardingName').addEventListener('input',()=>{if(!$('#onboardingLabName').dataset.custom)$('#onboardingLabName').value=$('#onboardingName').value.trim();updateOnboardingPreview()});$('#onboardingLabName').addEventListener('input',()=>{$('#onboardingLabName').dataset.custom='1';updateOnboardingPreview()});$('#onboardingLogout').addEventListener('click',doLogout);authMode('signin');
+    $('#onboardingLogout').addEventListener('click',doLogout);
     $('#quickMain')?.addEventListener('click',()=>openModal('quickModal'));$('#quickRecordSave').addEventListener('click',quickRecord);$('#todayTodoAdd').addEventListener('click',addTodo);$('#todayTodoInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTodo()}});$('#diaryDate').value=DB.today();$('#diarySave').addEventListener('click',saveDiary);$('#diaryCancel').addEventListener('click',closeDiary);$('#diaryNewBtn').addEventListener('click',openNewDiary);$('#diaryClose').addEventListener('click',closeDiary);$('#diaryMoodChips').addEventListener('click',e=>{const chip=e.target.closest('[data-diary-mood]');if(chip){DiaryUI.pickMood($('#diaryMood'),chip.dataset.diaryMood);syncDiaryComposer()}});['input','change'].forEach(type=>$('#diaryDate').addEventListener(type,syncDiaryComposer));$('#diaryList').addEventListener('click',e=>{if(e.target.closest('[data-diary-search-reset]'))resetDiarySearch()});$('#diaryImages').addEventListener('change',previewDiaryFiles);['#diaryDate','#diaryMood','#diaryTitle','#diaryBody'].forEach(sel=>$(sel).addEventListener('input',scheduleDiaryDraft));$('#diarySearch').addEventListener('input',renderDiary);$('#diarySearchDate').addEventListener('change',renderDiary);$('#diarySearchMood').addEventListener('change',renderDiary);$('#diarySearchReset').addEventListener('click',resetDiarySearch);$('#bookSave').addEventListener('click',saveBook);$('#bookCancel').addEventListener('click',closeBook);$('#bookClose').addEventListener('click',closeBook);$('#bookNewBtn').addEventListener('click',openNewBook);$('#bookSearch').addEventListener('input',renderBooks);$('#bookFilter').addEventListener('change',renderBooks);$('#bookSearchReset').addEventListener('click',resetBookSearch);$('#bookList').addEventListener('click',e=>{if(e.target.closest('[data-book-search-reset]'))resetBookSearch()});$('#bookList').addEventListener('toggle',e=>{if(e.target.open)e.target.querySelector('div')?.scrollIntoView({block:'nearest'})},true);['#bookTitle','#bookAuthor','#bookNote'].forEach(sel=>$(sel).addEventListener('input',scheduleBookDraft));$('#bookTitle').addEventListener('input',()=>setBookTitleError(false));const pickBook=(sel,value)=>{$(sel).value=value;syncBookComposer();scheduleBookDraft()};$('#bookStatusButtons').addEventListener('click',e=>{const b=e.target.closest('[data-book-status]');if(b)pickBook('#bookStatus',b.dataset.bookStatus)});$('#bookStars').addEventListener('click',e=>{const b=e.target.closest('[data-book-star]');if(b)pickBook('#bookRating',b.dataset.bookStar)});$('#bookRatingClear').addEventListener('click',()=>pickBook('#bookRating',''));$('#globalSearch').addEventListener('input',()=>{state.search.limit=SearchUI.PAGE;renderGlobalSearch()});$('#globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()});$('#page-search').addEventListener('click',handleSearchClick);$('#notificationReadAll').addEventListener('click',readAllNotifications);
     ['#recordDate','#recordBody','#recordTags'].forEach(sel=>$(sel).addEventListener('input',scheduleDraft));$('#recordImages').addEventListener('change',previewRecordFiles);$('#recordSave').addEventListener('click',saveRecord);$('#recordCancelEdit').addEventListener('click',closeRecord);$('#recordClose').addEventListener('click',closeRecord);$('#recordNewBtn').addEventListener('click',openNewRecord);['input','change'].forEach(type=>$('#recordDate').addEventListener(type,syncRecordComposer));$('#recordFilterTabs').addEventListener('click',e=>{const tab=e.target.closest('[data-record-filter]');if(tab){$('#recordFilter').value=tab.dataset.recordFilter;renderRecords()}});$('#recordList').addEventListener('click',e=>{if(e.target.closest('[data-record-search-reset]'))resetRecordSearch()});$('#recordSearch').addEventListener('input',renderRecords);$('#recordFilter').addEventListener('change',renderRecords);$('#recordSort').addEventListener('change',renderRecords);
     $('#calPrev').addEventListener('click',()=>moveCalendar(-1));$('#calPrevMobile')?.addEventListener('click',()=>moveCalendar(-1));$('#calNext').addEventListener('click',()=>moveCalendar(1));$('#calNextMobile')?.addEventListener('click',()=>moveCalendar(1));$('#calToday').addEventListener('click',()=>{state.calendarView=new Date();state.calendarView.setDate(1);state.selectedDay=new Date();loadCalendar()});$('#eventAdd').addEventListener('click',addEvent);$('#financeType').addEventListener('change',syncFinanceCategories);syncFinanceCategories();setFinanceType('expense');setTodayFinanceType('expense');document.addEventListener('submit',event=>{const form=event.target.closest?.('[data-comment-form]');if(!form)return;event.preventDefault();void submitComment(form.dataset.commentForm)});$('#eventCancel').addEventListener('click',cancelEventEdit);$('#habitSchedule').addEventListener('change',()=>{const type=$('#habitSchedule').value;$('#habitWeeklyCountWrap').classList.toggle('hidden',type!=='weekly_n');$('#habitWeekdayPicker').classList.toggle('hidden',type!=='selected_weekdays')});$('#habitCancel').addEventListener('click',()=>{resetHabitEditor();renderSelectedDay()});$('#habitAdd').addEventListener('click',async()=>{const name=$('#habitNewName').value.trim();if(!name)return toast('체크리스트 이름을 입력해 주세요.');const schedule=habitScheduleValue();if(!schedule)return toast('요일을 하나 이상 선택해 주세요.');if(state.habitEdit){await withError(()=>DB.updateHabit(state.habitEdit.id,name,schedule),'체크리스트 수정');toast('체크리스트를 수정했습니다.')}else{await withError(()=>DB.addHabit(name,schedule),'체크리스트 추가');toast('체크리스트를 추가했습니다.')}resetHabitEditor();await loadCalendar()});$('#page-goals').addEventListener('click',handleGoalClick);for(const kind of ['final','monthly'])$('#'+goalForms[kind].title).addEventListener('input',()=>setGoalError(kind,false));
@@ -924,6 +812,7 @@
   function handleNativeBack(){
     if($('#lightbox')?.classList.contains('show')){closeLightbox();if(history.state?.haruOverlay)history.back();return'overlay'}
     const open=$$('.modal-backdrop.show');if(open.length){if(history.state?.haruOverlay)history.back();else open.forEach(m=>hideModal(m.id));return'overlay'}
+    if(Auth.inner()){Auth.back();return'auth'}
     const appVisible=!$('#appShell')?.classList.contains('hidden');
     if(appVisible&&history.state&&!history.state.haruRoot&&history.state.haruPage){history.back();return'history'}
     if(appVisible&&state.page&&state.page!=='today'){void route('today',{fromHistory:true});return'today'}
@@ -941,7 +830,7 @@
     const CapApp=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App;
     if(CapApp){CapApp.addListener('backButton',()=>handleNativeBack());CapApp.addListener('appStateChange',({isActive})=>{if(isActive&&DB.user?.())void Notify?.refresh?.()})}
   }
-  async function boot(){setupDesignDisclosures();bind();history.replaceState({haruPage:'today',haruRoot:true},'',location.href);bindNativeShell();window.addEventListener('haru:widgets-dirty',()=>WidgetBridge?.schedule());document.addEventListener('click',async event=>{const button=event.target.closest('[data-widget-pin]');if(!button)return;const result=await WidgetBridge?.requestPin(button.dataset.widgetPin);toast(result?.requested?'홈 화면에 추가할 위젯을 확인해 주세요.':'이 런처에서는 위젯 바로 추가를 지원하지 않습니다.')});window.addEventListener('popstate',event=>{$$('.modal-backdrop.show').forEach(m=>hideModal(m.id));closeLightbox();const page=event.state?.haruPage||'today';if(page!==state.page)void route(page,{silent:true,fromHistory:true});else if(page==='settings')settingsHistory(event.state?.haruSettings||'');else if(page==='forge')Forge.showView(event.state?.haruForge||'')});updateNetwork();if(DB.initError){$('#authMessage').textContent=DB.initError;$('#authShell').classList.remove('hidden');return}try{const session=await DB.getSession();if(session){await enterApp();WidgetBridge?.schedule()}else $('#authShell').classList.remove('hidden')}catch(e){console.error(e);$('#authMessage').textContent='초기 연결에 실패했습니다. 네트워크 또는 Supabase 설정을 확인해 주세요.';$('#authShell').classList.remove('hidden')}}
+  async function boot(){setupDesignDisclosures();bind();history.replaceState({haruPage:'today',haruRoot:true},'',location.href);bindNativeShell();window.addEventListener('haru:widgets-dirty',()=>WidgetBridge?.schedule());document.addEventListener('click',async event=>{const button=event.target.closest('[data-widget-pin]');if(!button)return;const result=await WidgetBridge?.requestPin(button.dataset.widgetPin);toast(result?.requested?'홈 화면에 추가할 위젯을 확인해 주세요.':'이 런처에서는 위젯 바로 추가를 지원하지 않습니다.')});window.addEventListener('popstate',event=>{if(Auth.pop())return;$$('.modal-backdrop.show').forEach(m=>hideModal(m.id));closeLightbox();const page=event.state?.haruPage||'today';if(page!==state.page)void route(page,{silent:true,fromHistory:true});else if(page==='settings')settingsHistory(event.state?.haruSettings||'');else if(page==='forge')Forge.showView(event.state?.haruForge||'')});updateNetwork();const failed=()=>{Auth.open();Auth.notice(window.HaruAuthUI.TEXT.offline)};if(DB.initError)return failed();try{const session=await DB.getSession();if(session){await enterApp();WidgetBridge?.schedule()}else Auth.open()}catch(e){console.error(e);failed()}}
   function showPendingProjectFiles(){const inp=$('#projectProcessFiles'),host=$('#projectPendingFileList');if(!inp||!host)return;const files=[...(inp.files||[])];host.innerHTML=files.length?`<small class="muted">저장할 파일 ${files.length}개</small>${files.map(f=>`<div class="file-row pending"><span>${esc(f.name)}</span><small>저장 대기</small></div>`).join('')}`:''}
   async function uploadPendingProjectFiles(project=state.projectEdit){const p=project,inp=$('#projectProcessFiles');if(!p||!inp?.files?.length)return;await Storage.uploadProjectFiles(p.id,[...inp.files]);inp.value='';showPendingProjectFiles();toast('과정 파일을 저장했습니다.')}
   document.addEventListener('click',e=>{if(e.target.closest('[data-open-project]')&&!$('#projectProcessFiles')){const save=$('#projectDetailSave');if(save){const label=document.createElement('label');label.className='photo-picker';label.innerHTML='과정 파일 추가 · 파일당 최대 20MB<input id="projectProcessFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.hwp,.hwpx">';const pending=document.createElement('div');pending.id='projectPendingFileList';pending.className='file-list pending-file-list';save.parentElement.before(label);label.after(pending);label.querySelector('input').addEventListener('change',showPendingProjectFiles)}} });

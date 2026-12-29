@@ -1,23 +1,24 @@
 'use strict';
+// Password reset page opened from the email link. Screens and the link request come from js/auth-ui.js.
 (function(){
+  const Auth=window.HaruAuthUI,root=document.getElementById('resetShell'),view=Auth.views(root);
   const form=document.getElementById('resetPasswordForm');
   const password=document.getElementById('newPassword');
   const confirmation=document.getElementById('newPasswordConfirm');
   const submit=document.getElementById('resetPasswordSubmit');
-  const message=document.getElementById('resetPasswordMessage');
+  // Read before the client starts: it removes the link's values from the address.
+  const link=new URLSearchParams(location.hash.slice(1)||location.search);
+  const usable=!link.has('error')&&!link.has('error_code')&&(link.has('access_token')||link.has('code'));
   let recoveryReady=false;
 
-  function setMessage(text){message.textContent=text}
+  view.show('new');Auth.bindFields(root);
   function enableForm(){
     if(recoveryReady)return;
-    recoveryReady=true;
-    password.disabled=false;confirmation.disabled=false;submit.disabled=false;
-    setMessage('새 비밀번호를 입력해 주세요.');password.focus();
+    recoveryReady=true;password.disabled=false;confirmation.disabled=false;submit.disabled=false;submit.textContent='비밀번호 바꾸기';view.show('new',password);
   }
+  function linkFailed(){if(recoveryReady)return;if(navigator.onLine===false)view.notice(Auth.TEXT.offline);else view.show('expired')}
 
-  if(!window.supabase?.createClient||!window.LAB_CONFIG){
-    setMessage('재설정 화면을 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.');return;
-  }
+  if(!window.supabase?.createClient||!window.LAB_CONFIG){submit.textContent='비밀번호 바꾸기';view.notice(Auth.TEXT.offline);return}
 
   const client=window.supabase.createClient(
     window.LAB_CONFIG.SUPABASE_URL,
@@ -28,28 +29,30 @@
   client.auth.onAuthStateChange((event)=>{
     if(event==='PASSWORD_RECOVERY')enableForm();
   });
+  if(usable)window.setTimeout(linkFailed,5000);else linkFailed();
 
-  window.setTimeout(()=>{
-    if(!recoveryReady)setMessage('재설정 링크가 유효하지 않거나 만료되었습니다. 로그인 화면에서 새 링크를 요청해 주세요.');
-  },5000);
+  Auth.linkFlow({root,view,request:async email=>{
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:new URL('./reset-password.html',location.href).href});
+    if(error)throw error;
+  }});
+  document.getElementById('findOpen').addEventListener('click',()=>view.show('find',document.getElementById('findEmail')));
+  root.addEventListener('click',event=>{if(event.target.closest('[data-auth-back]'))view.show('expired')});
 
   form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if(!recoveryReady)return setMessage('유효한 재설정 링크가 필요합니다.');
-    if(password.value.length<8)return setMessage('새 비밀번호는 8자 이상 입력해 주세요.');
-    if(password.value!==confirmation.value)return setMessage('비밀번호 확인이 일치하지 않습니다.');
-    submit.disabled=true;submit.textContent='변경 중…';
+    event.preventDefault();view.notice();
+    if(!recoveryReady||!Auth.checkNewPassword(password,confirmation))return;
+    const done=Auth.busy(root,submit,'바꾸는 중…');
     try{
       const {error}=await client.auth.updateUser({password:password.value});
       if(error)throw error;
-      await client.auth.signOut();
-      form.reset();password.disabled=true;confirmation.disabled=true;
-      setMessage('비밀번호를 변경했습니다. 로그인 화면에서 새 비밀번호로 로그인해 주세요.');
-      submit.textContent='변경 완료';
+      // The password is already changed here; a failed sign-out must not say otherwise.
+      await client.auth.signOut().catch(cause=>console.error('복구 세션 종료',cause));
+      form.reset();view.show('done');
     }catch(error){
-      console.error('비밀번호 변경',error);
-      setMessage('비밀번호를 변경하지 못했습니다. 링크가 만료됐다면 새 링크를 요청해 주세요.');
-      submit.disabled=false;submit.textContent='비밀번호 변경';
-    }
+      console.error('비밀번호 변경',error);const code=Auth.errorCode(error);
+      if(code==='same_password')Auth.fieldError(password,'지금 쓰는 비밀번호와 다르게 정해 주세요.');
+      else if(code==='weak_password')Auth.fieldError(password,Auth.TEXT.weak);
+      else view.notice(Auth.serviceError(error)||'비밀번호를 바꾸지 못했어요. 링크가 만료됐다면 새 링크를 받아 주세요.');
+    }finally{done()}
   });
 })();

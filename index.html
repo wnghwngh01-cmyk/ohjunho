@@ -9,8 +9,8 @@
   <title>하루를 담다</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261107-notifications-v1">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261229-ideas-v1">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261229-auth-v1">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261229-auth-v1">
   <link rel="stylesheet" href="./assets/today-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/calendar-stitch.css?v=20261120-stitch-v1">
   <link rel="stylesheet" href="./assets/avatar-frame.css?v=20261024-avatar-frame-v13">
@@ -54,76 +54,107 @@
 <link rel="stylesheet" href="./assets/idea-stitch.generated.css?v=20261229-ideas-v1">
 <link rel="stylesheet" href="./assets/shelter-stitch.css?v=20261229-shelter-v1">
 <link rel="stylesheet" href="./assets/shelter-stitch.generated.css?v=20261229-shelter-v1">
+<link rel="stylesheet" href="./assets/auth-stitch.css?v=20261229-auth-v1">
+<link rel="stylesheet" href="./assets/auth-stitch.generated.css?v=20261229-auth-v1">
   <link rel="stylesheet" href="./assets/bottom-nav.css?v=20261120-no-header-v1">
 </head>
 <body>
-  <section id="authShell" class="auth-shell hidden">
-    <div class="auth-story">
-      <div>
-        <div class="wordmark">HARU</div>
-        <h1>하루의 계획부터<br>기억까지.</h1>
-        <p>오늘의 일정과 기록, 일기와 생활을 한곳에 담아보세요. 개인 자료는 나만 보고, 광장에서는 원할 때만 다른 사람과 소통합니다.</p>
-        <div class="auth-values">
-          <div class="auth-value"><b>Private first</b>개인 기록은 기본 비공개</div>
-          <div class="auth-value"><b>Everyday</b>계획과 기억을 한 흐름으로</div>
-          <div class="auth-value"><b>Square</b>원할 때만 공개하고 교류</div>
-        </div>
-      </div>
-      <small class="muted">나의 하루를 안전하게 담는 일상 앱</small>
-    </div>
-    <div class="auth-panel">
-      <div class="auth-card">
-        <div class="row"><div><small class="muted">HARU</small><h2>하루를 담다</h2></div></div>
-        <p>로그인하면 어느 기기에서든 나의 하루를 이어갈 수 있어요.</p>
-        <div class="auth-tabs">
-          <button class="auth-tab active" data-auth-mode="signin">로그인</button>
-          <button class="auth-tab" data-auth-mode="signup">회원가입</button>
-        </div>
-        <form id="authForm" class="stack" novalidate>
-          <label id="signupNameField" class="field hidden"><span>이름</span><input id="authName" autocomplete="name" maxlength="8" placeholder="예: 오준호"></label>
-          <label class="field"><span>이메일</span><input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-          <div id="signupVerification" class="signup-verification hidden">
-            <label class="field"><span>가입 인증번호</span><input id="signupOtpCode" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" disabled></label>
-            <button id="signupEmailAction" class="btn primary" type="button">인증 이메일 보내기</button>
-            <div id="signupVerificationTools" class="signup-verification-tools hidden">
-              <button id="signupOtpResend" class="link-btn" type="button">인증번호 다시 보내기</button>
-              <button id="signupDetailsEdit" class="link-btn" type="button">이메일·가입정보 수정</button>
-            </div>
-            <div id="signupOtpMessage" class="auth-message" aria-live="polite"></div>
-          </div>
-          <label id="authPasswordField" class="field"><span>비밀번호</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8자 이상"></label>
-          <div id="authHelpLinks" class="auth-help-links"><button id="findAccount" class="link-btn" type="button">아이디 찾기</button><button id="forgotPassword" class="link-btn" type="button">비밀번호 찾기</button></div>
-          <label id="signupPasswordConfirmField" class="field hidden"><span>비밀번호 확인</span><input id="authPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="비밀번호를 한 번 더 입력"></label>
-          <label id="signupTermsField" class="consent hidden"><input id="authTerms" type="checkbox"><span><a href="./terms.html" target="_blank" rel="noopener">서비스 이용약관 · 커뮤니티 운영정책</a>과 <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>을 확인했고 동의합니다.</span></label>
-          <button id="authSubmit" class="btn primary" type="submit">로그인</button>
+  <main id="authShell" class="auth-shell hidden">
+    <section data-auth-view="login">
+      <h1 tabindex="-1" class="mb-2 text-[28px] leading-[38px] tracking-[-0.015em] font-bold text-[#1E3A2F]">하루를 담다</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">로그인하면 어느 기기에서든 이어서 쓸 수 있어요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <div class="rounded-2xl border border-[#E9E8E5] bg-white p-5">
+        <form id="authForm" class="space-y-4" novalidate>
+          <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="authEmail">이메일</label><input id="authEmail" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors px-4" aria-describedby="authEmailError" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" autocomplete="username" required><p id="authEmailError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+          <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="authPassword">비밀번호</label><div class="relative"><input id="authPassword" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors pl-4 pr-12" type="password" aria-describedby="authPasswordError" autocomplete="current-password" placeholder="비밀번호 입력" required><button type="button" data-reveal="authPassword" aria-label="비밀번호 보기" aria-pressed="false" class="absolute right-1 top-1 w-11 h-11 flex items-center justify-center rounded-lg text-[#424844] aria-pressed:text-[#1E3A2F]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></div><p id="authPasswordError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+          <div class="pt-1"><button id="authSubmit" type="submit" class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">로그인</button></div>
         </form>
-        <div id="guestLoginArea"><div class="auth-divider"><span>또는</span></div><button id="guestLoginOpen" class="btn secondary guest-login" type="button">게스트로 체험하기</button></div>
-        <div id="authMessage" class="auth-message" aria-live="polite"></div>
-        <p class="muted">개인 자료는 기본 비공개입니다. 광장에는 직접 공유한 내용만 표시됩니다. <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a></p>
+        <div class="mt-3 flex items-center justify-center gap-3"><button id="forgotPassword" type="button" class="min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A]">비밀번호 찾기</button><span aria-hidden="true" class="w-px h-3.5 bg-[#E9E8E5]"></span><button id="findAccount" type="button" class="min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A]">가입한 이메일 찾기</button></div>
       </div>
-    </div>
-  </section>
-
-  <section id="onboardingShell" class="onboarding-shell hidden" aria-labelledby="onboardingTitle">
-    <div class="onboarding-card">
-      <div class="onboarding-step">STEP 2 · CREATE YOUR LAB</div>
-      <h1 id="onboardingTitle">내 하루 공간을 만들어볼까요?</h1>
-      <p>이름을 정하면 개인 공간이 만들어집니다. 기록과 일정, 프로젝트는 기본적으로 나만 볼 수 있어요.</p>
-      <div class="onboarding-preview" aria-live="polite">
-        <small>YOUR PERSONAL LAB</small>
-        <strong id="onboardingPreviewName">하루를 담다</strong>
-        <span>비공개로 시작 · 공개는 나중에 선택</span>
+      <button id="signupOpen" type="button" class="mt-4 w-full h-12 rounded-xl border border-[#E9E8E5] bg-white text-sm font-bold tracking-[0.01em] text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 disabled:opacity-50 transition">이메일로 회원가입</button>
+      <div id="guestLoginArea" class="mt-3">
+        <button id="guestLoginOpen" type="button" class="w-full h-12 rounded-xl border border-[#E9E8E5] bg-white text-sm font-bold tracking-[0.01em] text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 disabled:opacity-50 transition">게스트로 체험하기</button>
+        <div class="mt-4 space-y-1 text-center text-xs tracking-[0.02em] text-[#727974] break-keep"><p>게스트 기록은 이 기기에서만 볼 수 있어요.</p><p>체험을 시작하면 <a class="underline underline-offset-2 text-inherit" href="./terms.html" target="_blank" rel="noopener">이용약관</a>과 <a class="underline underline-offset-2 text-inherit" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봅니다.</p></div>
       </div>
-      <form id="onboardingForm" class="stack" novalidate>
-        <label class="field"><span>내 이름</span><input id="onboardingName" maxlength="8" autocomplete="name" placeholder="예: 준호" required></label>
-        <label class="field"><span>공간 이름</span><input id="onboardingLabName" maxlength="12" placeholder="예: 준호" required></label>
-        <p class="onboarding-help">공간 이름은 설정에서 언제든 바꿀 수 있어요.</p>
-        <button id="onboardingSubmit" class="btn primary" type="submit">내 하루 공간 시작하기</button>
+    </section>
+    <section data-auth-view="signup" class="hidden">
+      <button type="button" data-auth-back aria-label="뒤로 가기" class="-ml-2.5 mb-4 w-11 h-11 flex items-center justify-center rounded-xl text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+      <h1 tabindex="-1" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">이메일을 알려 주세요</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">이 이메일이 아이디가 돼요. 인증번호 6자리를 보내 드려요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <form id="signupForm" class="rounded-2xl border border-[#E9E8E5] bg-white p-5 space-y-5" novalidate>
+        <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="signupEmail">이메일</label><input id="signupEmail" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors px-4" aria-describedby="signupEmailError" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" autocomplete="email" required><p id="signupEmailError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+        <div class="space-y-2"><button id="signupEmailAction" type="submit" class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">인증번호 받기</button><button id="signupToLogin" type="button" class="block mx-auto min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A] hidden">로그인으로 돌아가기</button></div>
       </form>
-      <div id="onboardingMessage" class="auth-message" aria-live="polite"></div>
-      <button id="onboardingLogout" class="link-btn onboarding-logout" type="button">다른 계정으로 로그인</button>
-    </div>
-  </section>
+    </section>
+    <section data-auth-view="code" class="hidden">
+      <button type="button" data-auth-back aria-label="뒤로 가기" class="-ml-2.5 mb-4 w-11 h-11 flex items-center justify-center rounded-xl text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+      <h1 tabindex="-1" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">인증번호를 입력해 주세요</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep"><span id="signupSentTo" class="break-all"></span><span id="signupSentToParticle"></span> 보냈어요. 안 보이면 스팸함도 확인해 주세요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <form id="signupCodeForm" class="rounded-2xl border border-[#E9E8E5] bg-white p-5 space-y-5" novalidate>
+        <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="signupOtpCode">인증번호 6자리</label><input id="signupOtpCode" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors auth-code px-4" aria-describedby="signupOtpCodeError" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><p id="signupOtpCodeError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+        <button id="signupCodeSubmit" type="submit" class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">확인</button>
+        <div class="flex items-center justify-between"><button id="signupOtpResend" type="button" class="-ml-2 min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A] tabular-nums disabled:text-[#727974]">다시 보내기</button><button type="button" data-auth-back class="-mr-2 min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A]">이메일 바꾸기</button></div>
+      </form>
+    </section>
+    <section data-auth-view="password" class="hidden">
+      <button type="button" data-auth-back aria-label="뒤로 가기" class="-ml-2.5 mb-4 w-11 h-11 flex items-center justify-center rounded-xl text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+      <h1 tabindex="-1" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">비밀번호를 정해 주세요</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">8자 이상이면 돼요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <form id="signupPasswordForm" class="rounded-2xl border border-[#E9E8E5] bg-white p-5 space-y-5" novalidate>
+        <input id="signupAccount" class="hidden" hidden type="email" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+        <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="signupPassword">비밀번호</label><div class="relative"><input id="signupPassword" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors pl-4 pr-12" type="password" aria-describedby="signupPasswordError" autocomplete="new-password" minlength="8" placeholder="8자 이상 입력" required><button type="button" data-reveal="signupPassword" aria-label="비밀번호 보기" aria-pressed="false" class="absolute right-1 top-1 w-11 h-11 flex items-center justify-center rounded-lg text-[#424844] aria-pressed:text-[#1E3A2F]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></div><p id="signupPasswordError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+        <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="signupPasswordConfirm">비밀번호 확인</label><div class="relative"><input id="signupPasswordConfirm" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors pl-4 pr-12" type="password" aria-describedby="signupPasswordConfirmError" autocomplete="new-password" minlength="8" placeholder="비밀번호 다시 입력" required><button type="button" data-reveal="signupPasswordConfirm" aria-label="비밀번호 보기" aria-pressed="false" class="absolute right-1 top-1 w-11 h-11 flex items-center justify-center rounded-lg text-[#424844] aria-pressed:text-[#1E3A2F]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></div><p id="signupPasswordConfirmError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+        <div><label class="flex items-center gap-3 min-h-[44px] cursor-pointer"><input id="authTerms" type="checkbox" class="peer sr-only" aria-describedby="authTermsError"><span class="auth-check w-6 h-6 shrink-0 flex items-center justify-center rounded-md border border-[#C1C8C3] bg-white text-transparent peer-checked:border-[#1E3A2F] peer-checked:bg-[#1E3A2F] peer-checked:text-white peer-aria-[invalid=true]:border-[#B45650]" aria-hidden="true"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="text-sm tracking-[0.01em] text-[#424844] break-keep"><a class="underline text-[#1A1C1A]" href="./terms.html" target="_blank" rel="noopener">이용약관</a>과 <a class="underline text-[#1A1C1A]" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의해요.</span></label><p id="authTermsError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+        <button id="signupSubmit" type="submit" class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">가입하기</button>
+      </form>
+    </section>
+    <section data-auth-view="find" class="hidden">
+      <button type="button" data-auth-back aria-label="뒤로 가기" class="-ml-2.5 mb-4 w-11 h-11 flex items-center justify-center rounded-xl text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+      <h1 tabindex="-1" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">비밀번호를 새로 정할까요?</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">가입한 이메일로 재설정 링크를 보내 드려요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <form id="findForm" class="rounded-2xl border border-[#E9E8E5] bg-white p-5 space-y-5" novalidate>
+        <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="findEmail">이메일</label><input id="findEmail" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors px-4" aria-describedby="findEmailError" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" autocomplete="username" required><p id="findEmailError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+        <button id="findSubmit" type="submit" class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">링크 받기</button>
+      </form>
+    </section>
+    <section data-auth-view="sent" class="hidden">
+      <h1 tabindex="-1" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">메일을 확인해 주세요</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">가입된 이메일이면 재설정 링크가 도착해요. 안 보이면 스팸함도 확인해 주세요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <div class="rounded-2xl border border-[#E9E8E5] bg-white p-5 space-y-2">
+        <button type="button" data-auth-back class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">로그인으로 돌아가기</button>
+        <button id="findResend" type="button" class="block mx-auto min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A] disabled:text-[#727974]">다시 보내기</button>
+      </div>
+    </section>
+    <section data-auth-view="account" class="hidden">
+      <button type="button" data-auth-back aria-label="뒤로 가기" class="-ml-2.5 mb-4 w-11 h-11 flex items-center justify-center rounded-xl text-[#1A1C1A] hover:bg-[#F4F3F0] active:scale-95 transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+      <h1 tabindex="-1" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">가입한 이메일 찾기</h1>
+      <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">개인정보를 지키기 위해 이메일을 대신 찾아 드리지는 않아요. 이렇게 확인해 보세요.</p>
+      <p data-auth-notice class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+      <div class="rounded-2xl border border-[#E9E8E5] bg-white p-5">
+        <ul class="m-0 mb-5 p-0 list-none divide-y divide-[#E9E8E5] text-[15px] leading-6 text-[#1A1C1A] break-keep"><li class="min-h-[48px] py-3">메일함에서 ‘하루를 담다 인증번호’ 검색하기</li><li class="min-h-[48px] py-3">스팸함과 프로모션함 살펴보기</li><li class="min-h-[48px] py-3">휴대폰이나 브라우저에 저장된 비밀번호 보기</li></ul>
+        <button type="button" data-auth-back class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">로그인으로 돌아가기</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="onboardingShell" class="onboarding-shell hidden" aria-labelledby="onboardingTitle">
+    <h1 id="onboardingTitle" class="mb-2 text-[22px] leading-8 tracking-[-0.01em] font-bold text-[#1E3A2F]">어떻게 불러 드릴까요?</h1>
+    <p class="mb-6 text-sm tracking-[0.01em] text-[#424844] break-keep">기록은 나만 볼 수 있어요. 공개할지는 나중에 직접 정해요.</p>
+    <p id="onboardingNotice" class="mb-3 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p>
+    <form id="onboardingForm" class="rounded-2xl border border-[#E9E8E5] bg-white p-5 space-y-5" novalidate>
+      <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="onboardingName">이름</label><input id="onboardingName" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors px-4" aria-describedby="onboardingNameError" maxlength="8" autocomplete="nickname" required><p id="onboardingNameCount" class="mt-1.5 text-right text-xs tracking-[0.02em] text-[#727974] tabular-nums" aria-hidden="true"></p><p id="onboardingNameError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+      <div><label class="block mb-2 text-[13px] leading-5 font-bold text-[#1A1C1A]" for="onboardingLabName">공간 이름</label><input id="onboardingLabName" class="w-full h-[52px] bg-[#FAF9F6] border border-[#E9E8E5] rounded-xl text-base text-[#1A1C1A] placeholder:text-[#727974] focus:outline-none focus:border-[#416655] aria-[invalid=true]:border-[#B45650] transition-colors px-4" aria-describedby="onboardingLabNameError" maxlength="12" autocomplete="off" required><p id="onboardingLabCount" class="mt-1.5 text-right text-xs tracking-[0.02em] text-[#727974] tabular-nums" aria-hidden="true"></p><p id="onboardingLabNameError" class="mt-1.5 text-[13px] leading-5 text-[#B45650] break-keep hidden" role="alert"></p></div>
+      <p class="text-xs tracking-[0.02em] text-[#727974]">설정에서 언제든 바꿀 수 있어요.</p>
+      <button id="onboardingSubmit" type="submit" class="w-full h-14 rounded-xl bg-[#1E3A2F] text-base font-bold text-white hover:bg-[#143B2C] active:scale-95 disabled:opacity-50 transition">시작하기</button>
+    </form>
+    <button id="onboardingLogout" type="button" class="block mx-auto mt-4 min-h-[44px] px-2 text-sm tracking-[0.01em] text-[#424844] hover:text-[#1A1C1A]">다른 계정으로 로그인</button>
+  </main>
 
   <div id="appShell" class="app-shell hidden">
     <aside class="side-rail">
@@ -1171,8 +1202,6 @@
 
   <div id="communityTermsModal" class="modal-backdrop" aria-hidden="true"><div class="modal"><div class="modal-head"><div><small class="muted">COMMUNITY TERMS</small><h2>광장 이용 전 확인</h2></div><span class="spacer"></span><button class="icon-btn" data-close-modal="communityTermsModal" aria-label="닫기">×</button></div><p>개인 공간은 그대로 비공개로 사용할 수 있습니다. 광장에 공개·댓글·팔로우·좋아요·개선 제안을 하려면 커뮤니티 운영정책에 동의해 주세요.</p><label class="consent"><input id="communityTermsCheck" type="checkbox"><span><a href="./terms.html" target="_blank" rel="noopener">이용약관과 커뮤니티 운영정책</a>을 읽었고 동의합니다.</span></label><button id="communityTermsAccept" class="btn primary" disabled>동의하고 광장 사용</button></div></div>
 
-  <div id="findAccountModal" class="modal-backdrop" aria-hidden="true"><div class="modal"><div class="modal-head"><div><small class="muted">FIND ACCOUNT</small><h2>가입 이메일 찾기</h2></div><span class="spacer"></span><button class="icon-btn" data-close-modal="findAccountModal" aria-label="닫기">×</button></div><p>하루를 담다는 <b>가입 이메일이 아이디</b>입니다. 전화번호나 보조 이메일을 받지 않으므로 이름만으로 계정을 조회하거나 이메일을 보여주지 않습니다.</p><ol class="account-help-list"><li>사용하는 이메일의 전체 받은편지함에서 <b>“하루를 담다 인증번호”</b>를 검색해 보세요.</li><li>스팸함과 프로모션함도 확인해 주세요.</li><li>브라우저 또는 휴대전화의 저장된 로그인 정보에서 이 사이트의 이메일을 확인해 보세요.</li></ol><p class="muted">계정 존재 여부를 다른 사람이 알아내지 못하도록 이름만으로 가입 이메일을 조회하는 기능은 제공하지 않습니다.</p><button class="btn primary" type="button" data-close-modal="findAccountModal">확인</button></div></div>
-
   <div id="reportModal" class="modal-backdrop" aria-hidden="true"><div class="modal"><div class="modal-head"><div><small class="muted">REPORT</small><h2>신고하기</h2></div><span class="spacer"></span><button class="icon-btn" data-close-modal="reportModal" aria-label="닫기">×</button></div><p id="reportTargetLabel">광장 콘텐츠 또는 사용자를 신고합니다.</p><div class="stack"><label class="field"><span>신고 사유</span><select id="reportReason"><option value="spam">스팸 · 반복 홍보</option><option value="harassment">괴롭힘 · 공격</option><option value="hate">혐오 · 차별</option><option value="sexual">성적 콘텐츠</option><option value="violence">폭력 · 위협</option><option value="privacy">개인정보 침해</option><option value="copyright">저작권 · 권리 침해</option><option value="illegal">불법 행위</option><option value="other">기타</option></select></label><label class="field"><span>설명 · 선택</span><textarea id="reportDetails" maxlength="3000" placeholder="확인에 필요한 내용을 적어 주세요. 민감한 개인정보는 최소한으로 작성해 주세요."></textarea></label><label id="reportBlockRow" class="consent"><input id="reportBlockUser" type="checkbox"><span>이 사용자를 함께 차단하기</span></label><button id="reportSubmit" class="btn danger">신고 접수</button></div></div></div>
 
 
@@ -1222,7 +1251,8 @@
 <script src="./js/forge-ui.js?v=20261229-forge-v1"></script>
 <script src="./js/app-version.js?v=20261119-version-v1"></script>
 <script src="./js/more-profile.js?v=20261108-more-v3"></script>
-<script src="./js/app.js?v=20261229-ideas-v1"></script>
+<script src="./js/auth-ui.js?v=20261229-auth-v1"></script>
+<script src="./js/app.js?v=20261229-auth-v1"></script>
   <script src="./js/project-files-ui.js?v=20260918-community-inserts-v1"></script>
 </body>
 </html>
