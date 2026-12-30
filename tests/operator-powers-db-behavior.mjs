@@ -37,7 +37,7 @@ await as(OP);await reply('bugs',id(71));await as();
 // 운영 DB에는 step43의 이력 트리거가 있다. 같은 조건에서 시험한다.
 {const sql=fs.readFileSync('supabase/migrations/20261230064836_step43_retention_cleanup.sql','utf8').replace(/\r/g,'');await db.exec(sql.slice(sql.indexOf('create function admin_private.audit_without_copy'),sql.indexOf('update admin_private.audit set detail')))}
 const migration=step=>run(`supabase/migrations/${fs.readdirSync('supabase/migrations').find(f=>f.includes(`_${step}_`))}`);
-for(const step of ['step45','step46'])await migration(step);
+for(const step of ['step45','step46','step47'])await migration(step);
 assert.deepEqual((await q("select case_kind,case_id from operator_messages where title like '제보 답변%'"))[0],{case_kind:'bugs',case_id:id(71)},'예전에 보낸 답변도 원래 접수와 이어진다');
 
 const act=async(action,payload,request=crypto.randomUUID())=>(await q('select operator_action($1,$2::jsonb,$3) v',[action,JSON.stringify({reason:'시험 이유',...payload}),request]))[0].v;
@@ -61,6 +61,15 @@ for(const [kind,target,to,title] of [['contacts',id(72),USER,'문의 답변 · �
   const request=crypto.randomUUID();await reply(kind,target,`${kind} 답`,request);await reply(kind,target,`${kind} 답`,request);
   const got=(await inbox(to)).filter(m=>m.body===`${kind} 답`);assert.equal(got.length,1,kind);assert.equal(got[0].title,title);assert.deepEqual([got[0].case_kind,got[0].case_id],[kind,target]);
   assert.equal((await inbox(to===USER?OTHER:USER)).filter(m=>m.body===`${kind} 답`).length,0,`${kind} 다른 사람에게는 가지 않는다`);
+}
+
+// 신고: 답변하며 처리하면 답변만, 답변 없이 처리하면 결과 안내만 간다. 나중에 결과가 바뀌면 다시 알린다.
+{
+  await as();await q("insert into content_reports(id,reporter_id,target_type,target_id,target_user_id,reason,details) values($1,$2,'comment',$3,$4,'spam','다른 신고')",[id(75),OTHER,id(99),USER]);await as(OP);
+  const results=async()=>(await inbox(OTHER)).filter(m=>m.title==='신고 처리 결과 안내').length;
+  await reply('reports',id(75),'신고 답');await act('case',{id:id(75),kind:'reports',status:'resolved'});assert.equal(await results(),0,'답변과 결과 안내가 함께 가지 않는다');
+  await as();await q("update admin_private.case_replies set created_at=now()-interval '2 minutes' where case_id=$1",[id(75)]);await as(OP);
+  await act('case',{id:id(75),kind:'reports',status:'dismissed'});assert.equal(await results(),1);assert.match((await newest(OTHER)).body,/어긴 내용은 찾지 못했어요/);
 }
 
 // 처리할 일: 보안 제보와 제안도 센다. 끝낸 것은 빠진다.
