@@ -45,7 +45,7 @@ assert.match(migration,/c\.created_at >= now\(\) - interval '7 days'/);
 assert.match(migration,/c\.user_id <> auth\.uid\(\)/);
 assert.match(migration,/admin_private\.case_replies/);
 assert.match(migration,/notification_states/);
-assert.match(sw,/daily-life-shell-v164/);
+assert.match(sw,/daily-life-shell-v165/);
 assert.match(sw,/notification-ui\.js\?v=20261230-operator-v1/);
 
 // Replies to 버그 제보·제안·신고·보안 제보 exist only as operator messages: skipping them hid the answer from the person who asked.

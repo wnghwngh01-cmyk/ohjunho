@@ -1,7 +1,7 @@
 /* Shell for the final Stitch Today screen (1_1, 2026-11-20).
    Mirrors the Stitch page (body bg #FAF9F6, text #1A1C1A, Noto Sans KR stack, .tap-active) and hides the global
    top bar because the screen carries its own header bell. Component styles come from today-stitch.generated.css. */
-#page-today{width:100%;max-width:480px;margin:0 auto;padding:0 0 calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
+#page-today{width:100%;max-width:480px;margin:0 auto;padding:0 0 calc(96px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent}
 #page-today *{box-sizing:border-box}
 #page-today .tap-active:active{transform:scale(.985);background-color:rgba(0,0,0,.02)}
 #page-today [hidden]{display:none!important}

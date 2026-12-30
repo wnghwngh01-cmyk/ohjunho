@@ -1,6 +1,6 @@
 /* Haru light theme. Every selector is scoped to preserve the existing dark theme. */
 html:not([data-theme="dark"]){--bg:#f6f7f5;--paper:#fff;--card:#fff;--ink:#25332e;--muted:#64716b;--line:#dfe5e0;--accent:#32634f;--soft:#eaf1ec;--soft-2:#f5f7f4;--danger:#a23f43;--shadow:0 4px 20px #243a2d06;--radius:20px;--radius-sm:12px}
-html:not([data-theme="dark"]) body{background:var(--bg);font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+html:not([data-theme="dark"]) body{background:var(--bg);font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;line-height:1.7;letter-spacing:0;-webkit-font-smoothing:antialiased}
 html:not([data-theme="dark"]) :is(h1,h2,h3,h4,blockquote){font-family:inherit;letter-spacing:-.02em;overflow-wrap:anywhere}
 html:not([data-theme="dark"]) :is(p,label,button,a,strong,small,span){overflow-wrap:anywhere}
 html:not([data-theme="dark"]) :is(button,input,select,textarea){font-family:inherit}
