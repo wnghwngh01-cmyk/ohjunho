@@ -6,6 +6,8 @@ const contact='wnghwngh01@gmail.com';
 for(const page of ['privacy.html','terms.html','delete-account.html']){
   const html=fs.readFileSync(page,'utf8');
   assert.doesNotMatch(html,/CONTACT_EMAIL/,`${page} must not ship the CONTACT_EMAIL placeholder`);
-  assert.ok(html.includes(`<a href="mailto:${contact}">${contact}</a>`),`${page} shows the public contact email`);
+  // delete-account.html links it from "문의" (confirmed design, 2026-12-30); the policy pages print the address.
+  const link=page==='delete-account.html'?`<a href="mailto:${contact}"`:`<a href="mailto:${contact}">${contact}</a>`;
+  assert.ok(html.includes(link),`${page} offers the public contact email`);
 }
 console.log('public contact contract: PASS (privacy, terms, delete-account)');

@@ -11,7 +11,10 @@
   const usable=!link.has('error')&&!link.has('error_code')&&(link.has('access_token')||link.has('code'));
   let recoveryReady=false;
 
-  view.show('new');Auth.bindFields(root);
+  // "비밀번호 찾기" on delete-account.html comes straight to the request form.
+  const asked=new URLSearchParams(location.search).has('find');
+
+  view.show(asked?'find':'new');Auth.bindFields(root);
   function enableForm(){
     if(recoveryReady)return;
     recoveryReady=true;password.disabled=false;confirmation.disabled=false;submit.disabled=false;submit.textContent='비밀번호 바꾸기';view.show('new',password);
@@ -29,14 +32,14 @@
   client.auth.onAuthStateChange((event)=>{
     if(event==='PASSWORD_RECOVERY')enableForm();
   });
-  if(usable)window.setTimeout(linkFailed,5000);else linkFailed();
+  if(usable)window.setTimeout(linkFailed,5000);else if(!asked)linkFailed();
 
   Auth.linkFlow({root,view,request:async email=>{
-    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:new URL('./reset-password.html',location.href).href});
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:new URL('./reset-password.html',window.Capacitor?.isNativePlatform?.()?window.LAB_CONFIG.APP_ORIGIN:location.href).href});
     if(error)throw error;
   }});
   document.getElementById('findOpen').addEventListener('click',()=>view.show('find',document.getElementById('findEmail')));
-  root.addEventListener('click',event=>{if(event.target.closest('[data-auth-back]'))view.show('expired')});
+  root.addEventListener('click',event=>{if(!event.target.closest('[data-auth-back]'))return;if(asked)location.replace('./delete-account.html');else view.show('expired')});
 
   form.addEventListener('submit',async event=>{
     event.preventDefault();view.notice();

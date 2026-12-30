@@ -1,0 +1,17 @@
+/* Shell for the pages opened by link: public.html and delete-account.html (Stitch "공개 프로필", "계정 삭제", 2026-12-30).
+   Same canvas as the app pages (bg #FAF9F6, text #1A1C1A, Pretendard stack, max 480px).
+   Components: public-stitch.generated.css. */
+:is(#publicShell,#deleteShell){box-sizing:border-box;width:100%;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px));background:#FAF9F6;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#publicShell,#deleteShell) *{box-sizing:border-box}
+:is(#publicShell,#deleteShell) svg{display:block;flex-shrink:0}
+body:has(:is(#publicShell,#deleteShell)){background:#FAF9F6;color-scheme:light}
+:is(#publicShell,#deleteShell) :is(h1,h2):focus{outline:none}
+:is(#publicShell,#deleteShell) :is(button,a):focus-visible{outline:2px solid #1E3A2F;outline-offset:2px}
+/* The app's avatar (photo, frame tier) and title badge in the sizes of the Stitch profile card. */
+#publicShell .avatar.public-avatar{position:relative;width:72px;height:72px;flex:0 0 72px;border-radius:50%;background:#E8F1EC;color:#1E3A2F;font-size:24px;font-weight:700}
+#publicShell .title-badge{min-height:24px;padding:2px 10px;font-size:12px;font-weight:500}
+#publicShell .title-badge:not(.title-gold,.title-silver,.title-bronze,.title-ranker){border-color:#F4F3F0;background:#F4F3F0;color:#424844}
+/* Browser autofill would paint the field blue. */
+#deleteShell input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #FAF9F6 inset;-webkit-text-fill-color:#1A1C1A}
+/* A deletion in progress must not be left by a stray tap on a link. */
+#deleteShell[aria-busy="true"] a{pointer-events:none}

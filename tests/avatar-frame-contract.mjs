@@ -34,7 +34,7 @@ for(const source of [html,publicHtml])assert.ok(source.includes('avatar-frame.cs
 for(const source of [app,db,publicApp,sql])assert.ok(source.includes('avatar_frame_tier')&&source.includes('avatar_frame_color'));
 assert.ok(app.includes('avatar_frame_tier:state.frameDraftTier'));
 assert.ok(db.includes("client.rpc('get_avatar_frames_v2'"));
-assert.ok(publicApp.includes("db.rpc('get_avatar_frames_v2'"));
+assert.ok(publicApp.includes("call('get_avatar_frames_v2'"));
 assert.ok(sql.includes('p.public_profile = true or p.id = auth.uid()'));
 assert.ok(crownSql.includes('avatar_crown_color')&&crownSql.includes('p.public_profile = true or p.id = auth.uid()'));
 assert.ok(app.includes("avatar_crown_color:['crown','blossom'].includes(state.frameDraftTier)?(state.frameDraftCrownColor||null):null"));
