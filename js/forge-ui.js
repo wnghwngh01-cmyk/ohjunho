@@ -256,7 +256,7 @@
     if(data.forgeView)return openView(data.forgeView);
     if('forgeReload'in data)return void open(host);
     if(data.forgeBuy){const item=SHOP.find(row=>row.key===data.forgeBuy);if(busy||!item)return;if(item.level)return openSheet('buy',item);void act(()=>global.LabDB.buyForgeItem(item.key),'사지 못했어요.').then(ok=>{if(ok)toast(item.shards?`${withTo(item.title)} 바꿨어요.`:`${withObject(item.title)} 샀어요.`)});return}
-    if(data.forgeObituary){const grave=(state.graveyard||[]).find(row=>Number(row.id)===Number(data.forgeObituary));if(grave&&host.ensureTerms())openSheet('obituary',grave);return}
+    if(data.forgeObituary){const grave=(state.graveyard||[]).find(row=>Number(row.id)===Number(data.forgeObituary));const show=()=>openSheet('obituary',grave);if(grave&&host.ensureTerms(show))show();return}
     switch(target.id){
       case'forgeEnhance':return press();
       case'forgeUseShield':equipped.shield=!equipped.shield;return render();
@@ -267,7 +267,7 @@
       case'forgeGuideOpen':guideIndex=0;return openSheet('guide');
       case'forgeSell':return openSheet('sell');
       case'forgeHallOpen':return openSheet('hall');
-      case'forgeShowcase':if(host.ensureTerms())openSheet('share');
+      case'forgeShowcase':if(host.ensureTerms(()=>openSheet('share')))openSheet('share');
     }
   }
   function init(){

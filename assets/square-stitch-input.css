@@ -2,8 +2,8 @@
 @layer base {
   /* Preflight is off, so restore its defaults inside this page only. :where() keeps them at zero specificity so the
      forge certificate, avatar frames and title badges (forge.css, avatar-frame.css, shelter.css) keep their own styles. */
-  :where(#page-square) *, :where(#page-square) ::before, :where(#page-square) ::after { border-width: 0; border-style: solid; border-color: #E5E7EB; }
-  :where(#page-square) button {
+  :where(#page-square, #publishModal, #communityTermsModal, #reportModal) *, :where(#page-square, #publishModal, #communityTermsModal, #reportModal) ::before, :where(#page-square, #publishModal, #communityTermsModal, #reportModal) ::after { border-width: 0; border-style: solid; border-color: #E5E7EB; }
+  :where(#page-square, #publishModal, #communityTermsModal, #reportModal) button {
     border-width: 0;
     background-color: transparent;
     background-image: none;
@@ -16,8 +16,8 @@
     text-transform: none;
     cursor: pointer;
   }
-  :where(#page-square) input, :where(#page-square) textarea { margin: 0; font-family: inherit; }
-  :where(#page-square) h2, :where(#page-square) p { margin: 0; }
-  :where(#page-square) a { color: inherit; text-decoration: none; }
+  :where(#page-square, #publishModal, #communityTermsModal, #reportModal) input, :where(#page-square, #publishModal, #communityTermsModal, #reportModal) textarea { margin: 0; font-family: inherit; }
+  :where(#page-square, #publishModal, #communityTermsModal, #reportModal) h2, :where(#page-square, #publishModal, #communityTermsModal, #reportModal) h3, :where(#publishModal, #communityTermsModal, #reportModal) ul, :where(#page-square, #publishModal, #communityTermsModal, #reportModal) p { margin: 0; }
+  :where(#page-square, #publishModal, #communityTermsModal, #reportModal) a { color: inherit; text-decoration: none; }
 }
 @tailwind utilities;
