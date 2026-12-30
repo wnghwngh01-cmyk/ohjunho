@@ -17,7 +17,7 @@ await db.exec(`
     (5,'forge','검','','{"forge_event":"showcase","sword_level":7}',null),
     (6,'community','','자유글','{}',null);
 `);
-const sql=fs.readFileSync('supabase/migrations/20261230120000_step41_square_private_meta.sql','utf8');
+const sql=fs.readFileSync('supabase/migrations/20261230033116_step41_square_private_meta.sql','utf8');
 await db.exec(sql);
 const rows=async()=>Object.fromEntries((await db.query('select * from public.publications order by id')).rows.map(row=>[row.id,row]));
 let r=await rows();
