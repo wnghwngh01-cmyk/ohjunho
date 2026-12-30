@@ -19,7 +19,7 @@ assert.match(sql27,/create table if not exists public\.shelter_weekly_settlement
 assert.match(sql27,/active_title is null or unlocked_titles \? active_title/);assert.match(sql27,/new_titles','\[\]'::jsonb/);assert.match(sql27,/expected_grade/);
 assert.match(sql27,/where p\.id=any\(coalesce\(p_ids,array\[\]::uuid\[\]\)\)/);assert.doesNotMatch(sql27,/p\.public_profile=true or p\.id=auth\.uid/);
 assert.match(sql27,/cron\.schedule\('settle-shelter-weekly-titles','0 15 \* \* 1'/);
-assert.match(sw,/daily-life-shell-v161/);
+assert.match(sw,/daily-life-shell-v162/);
 assert.match(pkg,/"build:stitch-css": "[^"]*pnpm run build:shelter-css/);
 for(const file of ['assets/shelter.css','js/shelter-ui.js','assets/shelter-stitch.css','assets/shelter-stitch.generated.css']){const url=html.match(new RegExp(`(?:href|src)="(\\./${file.replace(/[.]/g,'\\.')}\\?v=[^"]+)"`))?.[1];assert.ok(url,file);assert.ok(sw.includes(`'${url}'`),`${file} is in the SW shell`);if(!file.includes('stitch'))assert.ok(publicHtml.includes(url),`${file} on public.html`)}
 
@@ -30,13 +30,13 @@ assert.deepEqual([...shelter.shuffle([1,2,3,4],()=>0)],[2,3,4,1]);assert.equal(s
 
 // Next goal, result wording and the rank list.
 const eq=(a,b)=>assert.equal(JSON.stringify(a),JSON.stringify(b));
-eq(shelter.goalFor(null),{text:'한 번 끝까지 하면',code:'bronze'});eq(shelter.goalFor(22000),{text:'22.00초보다 빠르면',code:'silver'});eq(shelter.goalFor(18420),{text:'17.00초보다 빠르면',code:'gold'});eq(shelter.goalFor(17000),{text:'17.00초보다 빠르면',code:'gold'});eq(shelter.goalFor(16999),{text:'13.00초보다 빠르면',code:'diamond'});eq(shelter.goalFor(10000),{text:'10.00초보다 빠르면',code:'master'});eq(shelter.goalFor(9840),{text:'가장 높은 기록 칭호예요',code:'master'});
+eq(shelter.goalFor(null),{text:'1번 완주하면',code:'bronze'});eq(shelter.goalFor(22000),{text:'22.00초보다 빠르면',code:'silver'});eq(shelter.goalFor(18420),{text:'17.00초보다 빠르면',code:'gold'});eq(shelter.goalFor(17000),{text:'17.00초보다 빠르면',code:'gold'});eq(shelter.goalFor(16999),{text:'13.00초보다 빠르면',code:'diamond'});eq(shelter.goalFor(10000),{text:'10.00초보다 빠르면',code:'master'});eq(shelter.goalFor(9840),{text:'가장 높은 기록 칭호예요',code:'master'});
 const saved=(best,week='w1')=>({my_best_ms:best,week_key:week,my_rank:9,total_players:38});
-eq(shelter.outcome(16350,{best:18420,week:'w1'},saved(16350)),{badge:'이번 주 최고 기록',text:'2.07초 빨라졌어요.'});
+eq(shelter.outcome(16350,{best:18420,week:'w1'},saved(16350)),{badge:'이번 주 최고 기록',text:'2.07초 단축했어요.'});
 eq(shelter.outcome(19800,{best:16350,week:'w1'},saved(16350)),{text:'이번 주 최고 기록은 16.35초예요.'});
-eq(shelter.outcome(18420,{best:null,week:'w1'},saved(18420)),{badge:'이번 주 첫 기록',text:'좋은 출발이에요.'});
-eq(shelter.outcome(18420,{best:9000,week:'w0'},saved(18420)),{badge:'이번 주 첫 기록',text:'좋은 출발이에요.'});
-eq(shelter.outcome(18420,null,saved(18420)),{badge:'이번 주 최고 기록',text:'기록을 저장했어요.'});eq(shelter.outcome(16350,{best:16350,week:'w1'},saved(16350)),{text:'이번 주 최고 기록과 같아요.'});eq(shelter.outcome(16345,{best:16350,week:'w1'},saved(16345)),{badge:'이번 주 최고 기록',text:'조금 더 빨라졌어요.'});
+eq(shelter.outcome(18420,{best:null,week:'w1'},saved(18420)),{badge:'이번 주 첫 기록',text:'순위에 등록됐어요.'});
+eq(shelter.outcome(18420,{best:9000,week:'w0'},saved(18420)),{badge:'이번 주 첫 기록',text:'순위에 등록됐어요.'});
+eq(shelter.outcome(18420,null,saved(18420)),{badge:'이번 주 최고 기록',text:'기록을 저장했어요.'});eq(shelter.outcome(16350,{best:16350,week:'w1'},saved(16350)),{text:'이번 주 최고 기록과 같아요.'});eq(shelter.outcome(16345,{best:16350,week:'w1'},saved(16345)),{badge:'이번 주 최고 기록',text:'기록을 단축했어요.'});
 
 // Drives the real game with a stub page: a run is lost only when the server refused it.
 context.window.HaruAvatarFrame={safeTier:()=>'none',safeColor:()=>'',safeCrownColor:()=>'',art:()=>''};context.window.LabStorage={publicUrl:()=>''};context.window.scrollTo=()=>{};
@@ -56,7 +56,7 @@ answer={...answer,top10:answer.top10.slice(0,2),my_rank:12,my_best_ms:18420};awa
 failSave=true;clock=0;await play(16350);assert.equal(saves,1);assert.match(nodes['#shelterResult'].innerHTML,/저장하지 못했어요/);
 await shelter.open(me);assert.ok(shown('#shelterResult')&&!shown('#shelterLobby'),'unsaved run survives leaving the page');press({action:'start'});assert.ok(!shown('#shelterGame'));
 failSave=false;failBoard=true;press({action:'save'});await flush();assert.equal(saves,2);
-assert.match(nodes['#shelterResult'].innerHTML,/2\.07초 빨라졌어요/);assert.doesNotMatch(nodes['#shelterResult'].innerHTML,/저장하지 못했어요/,'a failed ranking reload is not a failed save');
+assert.match(nodes['#shelterResult'].innerHTML,/2\.07초 단축했어요/);assert.doesNotMatch(nodes['#shelterResult'].innerHTML,/저장하지 못했어요/,'a failed ranking reload is not a failed save');
 press({action:'ranking'});assert.ok(shown('#shelterLobby'));assert.match(nodes['#shelterMine'].innerHTML,/16\.35초[\s\S]*38명 중 9등/);assert.match(nodes['#shelterRanking'].innerHTML,/순위를 불러오지 못했어요/);
 failBoard=false;failSave=true;await play(20000);await shelter.open({id:'other'});assert.ok(shown('#shelterLobby'),'another account does not get the unsaved run');
 console.log('shelter contract: PASS (weekly settlement, Stitch screens, unsaved run, direct title markup)');

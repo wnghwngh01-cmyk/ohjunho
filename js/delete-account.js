@@ -3,7 +3,7 @@
 // The app's own deletion (js/app.js) also ends here with ?deleted=1.
 (function(){
   const $=s=>document.querySelector(s),cfg=window.LAB_CONFIG,Auth=window.HaruAuthUI,root=$('#deleteShell');
-  const FAILED='계정을 삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+  const FAILED='계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.';
   if(new URLSearchParams(location.search).get('deleted')==='1'){$('#deleteDone').classList.remove('hidden');$('#deleteFormWrap').classList.add('hidden');$('#deleteDone h1').focus({preventScroll:true});return}
   const form=$('#deleteForm'),fields=$('#deleteFields'),email=$('#deleteEmail'),password=$('#deletePassword'),phrase=$('#deletePhrase'),button=$('#externalDeleteBtn'),label=button.textContent;
   let busy=false;

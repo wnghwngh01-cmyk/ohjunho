@@ -36,7 +36,7 @@ let page=await profile({search:'',rpc:()=>assert.fail('no address, no request')}
 page=await profile({rpc:()=>({data:[]})});assert.match(page.hero.innerHTML,/볼 수 없는 공간이에요/);assert.equal(page.feed.innerHTML,'');
 let down=true;page=await profile({rpc:n=>{if(down)throw new Error('Failed to fetch');return good({data:[]})(n)}});
 assert.match(page.hero.innerHTML,/불러오지 못했어요/);down=false;await page.press('retry','all');
-assert.match(page.hero.innerHTML,/팔로워 <strong[^>]*>1,204</);assert.match(page.hero.innerHTML,/&lt;b&gt;방/);assert.match(page.feed.innerHTML,/아직 공유한 글이 없어요/);assert.equal(page.hero.attrs['aria-busy'],undefined);
+assert.match(page.hero.innerHTML,/팔로워 <strong[^>]*>1,204</);assert.match(page.hero.innerHTML,/&lt;b&gt;방/);assert.match(page.feed.innerHTML,/공유한 글이 없어요/);assert.equal(page.hero.attrs['aria-busy'],undefined);
 page=await profile({lib:false});assert.match(page.hero.innerHTML,/불러오지 못했어요/);await page.press('retry','all');assert.equal(page.asked[0][0],'reload');
 let posts={error:{message:'x'}};page=await profile({rpc:n=>good(posts,{frames:{error:{message:'x'}}})(n)});
 assert.match(page.hero.innerHTML,/하늘/,'a failed frame request must not hide the profile');assert.match(page.feed.innerHTML,/글을 불러오지 못했어요/);
@@ -78,6 +78,6 @@ console.log('public pages behavior: PASS');
 
 // What stays after deletion is said before (page and app dialog) and after; nothing claims that everything is gone.
 {const {readFileSync}=await import('node:fs'),html=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),page=html('delete-account.html'),done=page.slice(page.indexOf('id="deleteDone"'),page.indexOf('id="deleteFormWrap"')),form=page.slice(page.indexOf('id="deleteFormWrap"')),index=html('index.html'),dialog=index.slice(index.indexOf('id="deleteModal"')).split('id="deleteConfirmText"')[0];
-for(const part of [done,form,dialog])assert.match(part,/신고 기록[^<]*처리가 끝난 뒤 1년까지 보관하고 지워요/);
+for(const part of [done,form,dialog])assert.match(part,/신고 기록[^<]*처리가 끝난 뒤 최대 1년간 보관하고 삭제해요/);
 assert.doesNotMatch(done,/모두 지웠/);
 assert.ok(form.indexOf('id="deleteKept"')<form.indexOf('id="deleteForm"'));}

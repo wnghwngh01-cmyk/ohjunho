@@ -16,9 +16,9 @@ body:has(#page-lab.active),.app-main:has(#page-lab.active){background:#FAF9F6}
 #page-lab #ideaBody{field-sizing:content;max-height:60dvh;overflow-y:auto}
 #page-lab #ideaBody[data-editing]{min-height:180px}
 /* Title: two lines, memo: four lines, until 더보기 opens both (activateCollapsibleText and renderIdeas in app.js). */
-#page-lab .idea-title{overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#page-lab .idea-title{overflow-wrap:anywhere;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #page-lab [data-idea-card]:has(.idea-copy.expanded) .idea-title{-webkit-line-clamp:none}
-#page-lab .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-lab .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 #page-lab .collapsible-text.clamped:not(.hidden){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 #page-lab .idea-copy:not(:has(>:not(.hidden))){display:none}
 #page-lab #ideaComposer{scroll-margin-top:16px}

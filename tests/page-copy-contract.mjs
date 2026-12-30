@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const app=fs.readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
-const subtitles=['오늘을 한눈에','생각을 놓치지 않는 곳','날짜로 보는 하루','돈의 흐름 한눈에','떠오른 생각 보관함','기분과 함께 남기는 하루','읽고 남긴 생각','방향을 정하는 곳','내 기록을 한곳에서','놓치지 말아야 할 소식','불편을 알려주세요','하루를 담다 응원하기','함께 나누는 이야기','내 공간 관리'];
+const subtitles=['오늘을 한눈에','생각을 놓치지 않는 곳','날짜로 보는 하루','돈의 흐름 한눈에','메모와 사진','기분과 함께 남기는 하루','읽고 남긴 생각','방향을 정하는 곳','내 기록을 한곳에서','놓치지 말아야 할 소식','불편을 알려 주세요','하루를 담다 후원','함께 나누는 이야기','내 공간 관리'];
 for(const copy of subtitles){
   if(!app.includes(copy))throw new Error(`Missing page subtitle: ${copy}`);
 }
@@ -19,7 +19,7 @@ if(html.includes('기록과 일기, 독서록, 자유로운 생각을 선택해 
 // 독서록 too (Stitch screen, 2026-12-27).
 if(html.includes('읽고 싶은 책부터 완독한 책까지 감상과 함께 차곡차곡 정리해보세요.'))throw new Error('독서록 must not show the old page description');
 // 알림함 too (Stitch screen, 2026-12-28).
-if(html.includes('다가오는 일정과 할 일, 광장의 새로운 소식을 모아 확인해보세요.'))throw new Error('알림함 must not show the old page description');
+if(html.includes('다가오는 일정과 할 일, 광장의 받은 알림을 모아 확인해보세요.'))throw new Error('알림함 must not show the old page description');
 // 목표 too (Stitch screen, 2026-12-28).
 if(html.includes('오래 바라볼 목표와 이번 달에 실천할 일을 구체적으로 정해보세요.'))throw new Error('목표 must not show the old page description');
 // 검색 too (Stitch screen, 2026-12-28).

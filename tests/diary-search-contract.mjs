@@ -23,7 +23,7 @@ assert.equal(filterRows(rows,{query:'없는 말'}).length,0,'일치하지 않는
 const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('js/app.js','utf8'),diaryUi=fs.readFileSync('js/diary-ui.js','utf8');
 for(const id of ['diarySearch','diarySearchDate','diarySearchMood','diarySearchReset','diarySearchSummary'])assert.match(html,new RegExp(`id="${id}"`));
 assert.match(app,/Diary\.filterRows\(all,filters\)/);
-assert.match(diaryUi,/조건에 맞는 일기가 없습니다/);
+assert.match(diaryUi,/조건에 맞는 일기가 없어요/);
 assert.match(app,/diarySearchReset'\)\.addEventListener\('click',resetDiarySearch\)/);
 
 console.log('diary search contract: PASS');

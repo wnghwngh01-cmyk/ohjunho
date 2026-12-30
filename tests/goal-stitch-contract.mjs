@@ -28,8 +28,8 @@ assert.equal(G.previousMonth('2027-01'),'2026-12');assert.equal(G.previousMonth(
 const m=(period_key,title,note='')=>({kind:'monthly',period_key,title,note}),rows=[m('2026-09','셋','행동'),{kind:'final',period_key:'',title:'<b>꿈',note:'',deadline:null},m('2026-12','이번'),m('2026-11','하나'),m('2026-10',' '),m('2027-01','미래'),{kind:'weekly',period_key:'2026-11',title:'옛'}];
 const s=G.split(rows,'2026-12');assert.equal(s.monthly.title,'이번');assert.equal(s.last.title,'하나');assert.deepEqual(Array.from(s.past,g=>g.period_key),['2026-11','2026-09'],'blank and future months are left out');
 assert.equal(G.split(rows,'2026-11').last,null,'a blank last month cannot be carried');
-const final=G.finalCard(s.final,day);assert.match(final,/&lt;b&gt;꿈/);assert.doesNotMatch(final,/data-goal-dday|이루고 싶은 이유/);assert.match(G.finalCard({title:' '},day),/최종 목표 정하기/);assert.match(G.finalCard(null,day),/최종 목표 정하기/);
-assert.match(G.monthlyCard(null,'2027-01',m('2026-12','책 <2>')),/지난달 목표<\/span>[\s\S]*책 &lt;2&gt;[\s\S]*1월 목표 정하기[\s\S]*data-goal-carry/);assert.doesNotMatch(G.monthlyCard(null,'2027-01',null),/data-goal-carry/);
+const final=G.finalCard(s.final,day);assert.match(final,/&lt;b&gt;꿈/);assert.doesNotMatch(final,/data-goal-dday|이유/);assert.match(G.finalCard({title:' '},day),/최종 목표 추가/);assert.match(G.finalCard(null,day),/최종 목표 추가/);
+assert.match(G.monthlyCard(null,'2027-01',m('2026-12','책 <2>')),/지난달 목표<\/span>[\s\S]*책 &lt;2&gt;[\s\S]*1월 목표 추가[\s\S]*data-goal-carry/);assert.doesNotMatch(G.monthlyCard(null,'2027-01',null),/data-goal-carry/);
 assert.equal(G.pastCard([]),'');assert.match(G.pastCard(s.past),/지난 목표 2개/);assert.doesNotMatch(G.pastCard(s.past),/<button|<details[^>]* open/);assert.match(G.pastCard(s.past,true),/<details[^>]* open/);
 assert.doesNotMatch(final+G.pastCard(s.past),/\sstyle="|\son[a-z]+="/);
 

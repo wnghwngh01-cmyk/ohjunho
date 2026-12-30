@@ -20,7 +20,7 @@ assert.match(db,/client\.rpc\('restore_my_data',\{p_backup:backup\}\)/,'클라�
 assert.match(app,/file\.size>30\*1024\*1024/,'클라이언트에서도 파일 크기를 먼저 확인해야 합니다.');
 assert.match(app,/JSON\.stringify\(backup\)\]\)\.size>10\*1024\*1024/,'서버로 보낼 크기를 서버 제한과 맞춰야 합니다.');
 assert.match(app,/backup\.profiles\[0\]\?\.id!==DB\.user\(\)\.id/,'클라이언트에서 계정 불일치를 알려야 합니다.');
-assert.match(app,/현재 데이터는 삭제하지 않습니다\. 첨부파일, 광장 활동, 게임 기록, 문의 내역은 자동 복원하지 않습니다/,'복원 범위를 확인창에서 밝혀야 합니다.');
+assert.match(app,/기존 기록은 유지돼요\. 첨부파일, 광장 활동, 게임 기록, 문의 내역은 복원하지 않아요/,'복원 범위를 확인창에서 밝혀야 합니다.');
 assert.match(index,/id="restoreDataFile"/,'설정에 복원 파일 입력이 있어야 합니다.');
 const cacheVersion=Number(/daily-life-shell-v(\d+)/.exec(sw)?.[1]);
 assert.ok(cacheVersion>=32,'복원 자산보다 오래된 서비스워커 캐시를 사용하면 안 됩니다.');

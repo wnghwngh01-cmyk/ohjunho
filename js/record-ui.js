@@ -28,26 +28,26 @@
       :`<button type="button" class="${menuItem} text-[#1A1C1A]" data-publish="record:${id}">광장 공유</button>`;
     return `<article class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-4 space-y-2.5 relative" data-record-card="${id}">
 <div class="flex items-center justify-between min-h-[44px] gap-2"><div class="flex items-center gap-2 flex-wrap min-w-0 flex-1"><span class="text-xs font-bold text-[#1A1C1A] tabular-nums whitespace-nowrap">${esc(D.dateLabel(r.entry_date))}</span>${audience?`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#C3ECD6] text-[#133E2B] whitespace-nowrap">${audience==='public'?'광장 공개':'팔로워 공개'}</span>`:''}</div>
-<div class="flex items-center gap-0.5 shrink-0"><button type="button" class="${headButton} ${favorite?'text-[#1E3A2F]':'text-[#8E928F]'}" data-favorite-record="${id}" aria-pressed="${favorite}" aria-label="즐겨찾기">${icon.star(favorite)}</button><div class="relative"><details data-record-menu><summary class="${headButton} text-[#8E928F] cursor-pointer list-none" aria-label="기록 메뉴" aria-expanded="false">${icon.more}</summary><div class="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl border border-[#F0EFEA] shadow-lg py-1 z-20"><button type="button" class="${menuItem} text-[#1A1C1A]" data-edit-record="${id}">수정</button>${share}<div class="my-1 border-t border-[#F0EFEA]"></div><button type="button" class="${menuItem} text-[#B45650] hover:bg-[#FDF0EE]" data-delete-record="${id}">삭제</button></div></details></div></div></div>
+<div class="flex items-center gap-0.5 shrink-0"><button type="button" class="${headButton} ${favorite?'text-[#1E3A2F]':'text-[#6B726D]'}" data-favorite-record="${id}" aria-pressed="${favorite}" aria-label="즐겨찾기">${icon.star(favorite)}</button><div class="relative"><details data-record-menu><summary class="${headButton} text-[#6B726D] cursor-pointer list-none" aria-label="기록 메뉴" aria-expanded="false">${icon.more}</summary><div class="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl border border-[#F0EFEA] shadow-lg py-1 z-20"><button type="button" class="${menuItem} text-[#1A1C1A]" data-edit-record="${id}">수정</button>${share}<div class="my-1 border-t border-[#F0EFEA]"></div><button type="button" class="${menuItem} text-[#B45650] hover:bg-[#FDF0EE]" data-delete-record="${id}">삭제</button></div></details></div></div></div>
 ${body}${tags}${photos}</article>`;
   }
   // Empty states: nothing written yet, nothing matches the search, or no favourites.
   function empty(kind){
-    const box=inner=>`<div class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-8 text-center">${inner}</div>`,text=t=>`<p class="text-xs text-[#8E928F]">${t}</p>`;
+    const box=inner=>`<div class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-8 text-center">${inner}</div>`,text=t=>`<p class="text-xs text-[#6B726D]">${t}</p>`;
     if(kind==='search')return box(`${text('검색 결과가 없어요.')}<button type="button" class="mt-2 min-h-[44px] px-2 text-xs font-semibold text-[#1E3A2F]" data-record-search-reset>검색 초기화</button>`);
-    if(kind==='favorites')return box(`${text('즐겨찾기한 기록이 없어요.')}<p class="mt-1 text-[11px] text-[#8E928F]">카드의 별을 누르면 여기에 모여요.</p>`);
-    return box(text('아직 남긴 기록이 없어요.'));
+    if(kind==='favorites')return box(`${text('즐겨찾기한 기록이 없어요.')}<p class="mt-1 text-[11px] text-[#6B726D]">기록의 별 아이콘을 누르면 추가돼요.</p>`);
+    return box(text('작성한 기록이 없어요.'));
   }
   // Composer photos: saved ones can be deleted and reordered, newly picked ones only dropped.
   function thumbs(saved,fresh,urlOf){
-    const del='absolute -top-1.5 -right-1.5 w-6 h-6 bg-white border border-[#E9E8E5] shadow-sm rounded-full flex items-center justify-center text-[#8E928F] hover:text-[#B45650] transition-colors';
+    const del='absolute -top-1.5 -right-1.5 w-6 h-6 bg-white border border-[#E9E8E5] shadow-sm rounded-full flex items-center justify-center text-[#6B726D] hover:text-[#B45650] transition-colors';
     const tile=(src,alt,button,below='')=>`<div class="space-y-1"><div class="relative aspect-square rounded-xl border border-[#E9E8E5]/60 bg-[#F4F3F0]"><img class="block w-full h-full object-cover rounded-xl" src="${esc(src)}" alt="${esc(alt)}">${button}</div>${below}</div>`;
     const list=ordered(saved);
     const move=(m,i)=>{const b=(dir,label,off,svg)=>`<button type="button" class="min-h-[44px] flex items-center justify-center rounded-lg bg-[#FAF9F6] border border-[#F0EFEA] text-[#424844]" data-move-media="${esc(m.id)}" data-direction="${dir}" aria-label="${label}"${off?' disabled':''}>${svg}</button>`;return list.length<2?'':`<div class="grid grid-cols-2 gap-1">${b('up',`사진 ${i+1} 앞으로`,i===0,icon.left)}${b('down',`사진 ${i+1} 뒤로`,i===list.length-1,icon.right)}</div>`};
     return list.map((m,i)=>tile(urlOf(m.id),`올린 사진 ${i+1}`,`<button type="button" class="${del}" data-remove-existing-photo="${esc(m.id)}" aria-label="사진 삭제">${icon.x}</button>`,move(m,i)))
       .concat(fresh.map((x,i)=>tile(x.url,`새 사진 ${i+1}`,`<button type="button" class="${del}" data-remove-new-photo="${i}" aria-label="사진 제외">${icon.x}</button>`))).join('');
   }
-  const segOn=['bg-white','text-[#1A1C1A]','font-bold','shadow-subtle'],segOff=['text-[#8E928F]','font-medium'];
+  const segOn=['bg-white','text-[#1A1C1A]','font-bold','shadow-subtle'],segOff=['text-[#6B726D]','font-medium'];
   // 전체 | 즐겨찾기 mirrors the hidden #recordFilter select.
   function syncFilter(select,host){if(!select||!host)return;host.querySelectorAll('[data-record-filter]').forEach(b=>{const on=b.dataset.recordFilter===select.value;b.setAttribute('aria-pressed',String(on));segOn.forEach(c=>b.classList.toggle(c,on));segOff.forEach(c=>b.classList.toggle(c,!on))})}
   global.HaruRecordUI={composerDate,card,empty,thumbs,syncFilter};

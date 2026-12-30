@@ -13,5 +13,5 @@ body:has(#page-goals.active),.app-main:has(#page-goals.active){background:#FAF9F
 /* Long reasons grow the box instead of scrolling inside a small one. */
 #page-goals textarea{field-sizing:content;max-height:60dvh;overflow-y:auto}
 #page-goals .text-expand{text-decoration:none}
-#page-goals .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-goals .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 #page-goals .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}

@@ -7,7 +7,7 @@ for(const key of ['day','gratitude','thought']){
  const first=T.append('',key);assert.ok(first.changed);assert.ok(first.body.length);
  assert.equal(T.append(first.body,key).changed,false);
  assert.equal(T.append('원래 본문\n',key).body,'원래 본문\n\n\n'+first.body);
- assert.throws(()=>T.append('가'.repeat(12000),key),/최대/);
+ assert.throws(()=>T.append('가'.repeat(12000),key),/자까지 쓸 수 있어요/);
  assert.equal(T.append('',key,first.body.length).body,first.body);
 }
 assert.equal(T.append('기존 본문','free').body,'기존 본문');

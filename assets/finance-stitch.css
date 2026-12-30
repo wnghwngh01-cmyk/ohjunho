@@ -15,4 +15,10 @@ body:has(#page-personal.active),.app-main:has(#page-personal.active){background:
 #page-personal button:disabled{opacity:.5;cursor:not-allowed}
 /* 32px Stitch row buttons keep their size but get a 44px touch target. */
 #page-personal [data-edit-finance],#page-personal [data-delete-finance],#page-personal #recurringList button{position:relative}
-#page-personal [data-edit-finance]::before,#page-personal [data-delete-finance]::before,#page-personal #recurringList button::before{content:'';position:absolute;inset:-6px -2px}
+#page-personal [data-edit-finance]::before,#page-personal [data-delete-finance]::before,#page-personal #recurringList button::before{content:'';position:absolute;inset:-7px -2px}
+/* Month buttons and the budget amount: same look, 44px touch area (2026-12-30). */
+#page-personal :is(#financePrevMonth,#financeThisMonth,#financeNextMonth,#budgetOpen){position:relative}
+#page-personal :is(#financePrevMonth,#financeThisMonth,#financeNextMonth,#budgetOpen)::before{content:'';position:absolute;inset:-6px}
+#page-personal #financePrevMonth::before{inset:-6px -3px -6px -9px}
+#page-personal #financeThisMonth::before{inset:-10px -3px}
+#page-personal #financeNextMonth::before{inset:-6px -9px -6px -3px}

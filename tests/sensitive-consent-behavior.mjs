@@ -34,7 +34,7 @@ for(const agreed of [true,false]){
 }
 { // 동의를 저장하지 못하면 창에 남고 다시 누를 수 있다
   const s=setup({sensitive_consent:null}),wait=s.ui.ensure(),good=s.db;s.db=async()=>{throw new Error('x')};await s.press('agree');
-  assert.ok(s.shown());assert.match(s.error().textContent,/적은 내용은 그대로/);assert.ok(!s.error().classList.contains('hidden'));assert.ok(s.buttons().every(b=>!b.disabled));assert.equal(s.buttons()[0].textContent,'동의하고 저장');
+  assert.ok(s.shown());assert.match(s.error().textContent,/입력한 내용은 유지/);assert.ok(!s.error().classList.contains('hidden'));assert.ok(s.buttons().every(b=>!b.disabled));assert.equal(s.buttons()[0].textContent,'동의하고 저장');
   assert.equal(await settled(wait),'pending');s.db=good;await s.press('agree');assert.equal(await settled(wait),true);
 }
 { // 저장하는 중에는 두 번 보내지 않고, 그 사이 닫으면 기록을 저절로 저장하지 않는다
@@ -44,8 +44,8 @@ for(const agreed of [true,false]){
 }
 { // 설정에서 거두고 다시 동의한다
   const s=setup({sensitive_consent:true,sensitive_consent_at:'2026-12-29T16:00:00Z'});s.openSettings();assert.match(s.html(),/동의했어요[\s\S]*2026년 12월 30일/,'한국 날짜로 보여 준다');
-  s.press('withdraw');assert.match(s.html(),/동의를 거둘까요\?/);s.press('keep');assert.match(s.html(),/동의했어요/);assert.equal(s.log.calls.length,0);
-  s.press('withdraw');await s.press('decline');assert.equal(s.profile.sensitive_consent,false);assert.deepEqual(s.log.toast,['동의를 거뒀어요.']);
+  s.press('withdraw');assert.match(s.html(),/동의를 철회할까요\?/);s.press('keep');assert.match(s.html(),/동의했어요/);assert.equal(s.log.calls.length,0);
+  s.press('withdraw');await s.press('decline');assert.equal(s.profile.sensitive_consent,false);assert.deepEqual(s.log.toast,['동의를 철회했어요.']);
   s.openSettings();assert.match(s.html(),/동의하지 않았어요/);await s.press('agree');assert.equal(s.profile.sensitive_consent,true);
 }
 assert.equal(await settled(setup({}).ui.ensure()),true,'DB에 칸이 없으면 저장을 막지 않는다');

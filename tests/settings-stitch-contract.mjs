@@ -24,7 +24,7 @@ const values=['sage','rainbow'];
 assert.match(UI.colors({kind:'frame',values,selected:'sage',rainbow:false}),/data-color-choice="rainbow" aria-pressed="false" aria-disabled="true"/);
 assert.doesNotMatch(UI.colors({kind:'frame',values,selected:'sage',rainbow:true}),/aria-disabled/);
 assert.match(UI.colors({kind:'ornament',values,selected:'',rainbow:true}),/data-ornament-choice="" aria-pressed="true"[^>]*>테두리와 같게/);
-assert.match(UI.titles([],null),/아직 받은 칭호가 없어요/);assert.match(UI.titles([{code:'bronze',label:'쉼터 탐험가'}],null),/data-title-choice="" aria-pressed="true"/);
+assert.match(UI.titles([],null),/받은 칭호가 없어요/);assert.match(UI.titles([{code:'bronze',label:'쉼터 탐험가'}],null),/data-title-choice="" aria-pressed="true"/);
 const book=UI.book([{label:'가',condition:'c',owned:false},{label:'나',condition:'c',owned:true}]);assert.ok(book.indexOf('나')<book.indexOf('가'),'earned titles first');
 // Blocked users: a failed load is not shown as an empty list, and names are escaped.
 assert.match(UI.blocked(null),/data-blocked-retry/);assert.match(UI.blocked([]),/차단한 사용자가 없어요/);assert.match(UI.blocked([{id:'x',display_name:'<b>'}],()=>''),/&lt;b&gt;/);

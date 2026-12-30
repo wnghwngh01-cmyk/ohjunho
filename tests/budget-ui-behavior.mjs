@@ -47,7 +47,7 @@ assert.equal(saveCalls,2,'one failed attempt and one pending attempt; duplicate 
 resolveSave();await pending;
 assert.equal(root.querySelector('#financeBudgetRemaining').textContent,'100,000원 초과');
 assert.equal(root.querySelector('#financeBudgetBar').style.width,'0%','over budget leaves no remaining share');
-assert.match(root.querySelector('#budgetStatus').textContent,/저장했습니다/);
+assert.match(root.querySelector('#budgetStatus').textContent,/저장했어요/);
 assert.equal(root.querySelector('#budgetRows').children[0].children[2].children[0].style.width,'100%','over-budget meter is capped');
 assert.match(root.querySelector('#budgetRows').children[0].children[0].children[1].textContent,/초과/);
 assert.match(root.querySelector('#budgetRows').children[0].className,/bg-\[#FDF0EE\]/,'over-budget row uses the Stitch coral variant');

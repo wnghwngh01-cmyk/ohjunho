@@ -19,3 +19,4 @@
 body:has(#page-more.active) .topbar{display:none!important}
 
 @media(max-width:359px){#page-more{padding-left:14px;padding-right:14px}}
+body:has(#page-more.active),.app-main:has(#page-more.active){background:#FAF9F6}

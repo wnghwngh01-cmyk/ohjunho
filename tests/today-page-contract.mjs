@@ -20,7 +20,7 @@ if(page.includes('id="memoryCard"')||page.includes('1년 전 오늘'))fail('One-
 if(db.includes('memory:memory.data')||db.includes("x.setFullYear(x.getFullYear()-1)"))fail('Removed memory card must not trigger a dashboard query');
 if(!app.includes('const quotes=')||!app.includes("$('#todayQuote')"))fail('Daily quote rotation code is missing');
 if(!app.includes('const nearest=countdowns[0]')||!app.includes('countdowns.length-1'))fail('D-Day must show the nearest item and remaining count');
-if(!app.includes('중요한 날짜가 없습니다')||app.includes('캘린더에서 설정하기 →'))fail('D-Day empty state must be informational only');
+if(!app.includes('중요한 날짜가 없어요')||app.includes('캘린더에서 설정하기 →'))fail('D-Day empty state must be informational only');
 if(!app.includes('data-today-countdown-day')&&!app.includes('dataset.todayCountdownDay'))fail('D-Day must open its exact calendar date');
 if(!app.includes('state.calendarView=new Date(target.getFullYear(),target.getMonth(),1)'))fail('D-Day must open its exact calendar month');
 if(!app.includes('DB.listImportantEvents(day)'))fail('Today must load upcoming important days without an end-date cap');
@@ -43,7 +43,7 @@ for(const name of ['today','calendar','more']){
   const css=fs.readFileSync(new URL(`../assets/${name}-stitch.generated.css`,import.meta.url),'utf8');
   if(!new RegExp(`#page-${name} \\*,[^{]*\\{[^}]*(border-style:solid|border:0 solid)`).test(css))fail(`${name} Stitch CSS must restore border-style:solid inside #page-${name}`);
 }
-for(const link of ['today-stitch.css?v=20261120-stitch-v1','today-stitch.generated.css?v=20261120-stitch-v3','stitch-views.js?v=20261230-square-dialogs-v1'])if(!html.includes(link))fail(`Today asset is not loaded: ${link}`);
+for(const link of ['today-stitch.css?v=20261230-polish-v1','today-stitch.generated.css?v=20261230-polish-v1','stitch-views.js?v=20261230-polish-v1'])if(!html.includes(link))fail(`Today asset is not loaded: ${link}`);
 if(html.indexOf('stitch-views.js')>html.indexOf('js/app.js'))fail('stitch-views.js must load before app.js');
 
 for(const hook of ['page-today','todayDate','greetingTitle','todayGoalCard','todayFinalGoal','todayMonthlyGoal','todayDdayAction','todayCountdowns','todayEvents','todayTodoCount','todayTodoInput','todayTodoAdd','todayTodos','todayHabits','todayHabitSettings','quickRecordText','quickRecordSave'])if(!html.includes(`id="${hook}"`))fail(`Today hook is missing: ${hook}`);
@@ -52,7 +52,7 @@ const defaultIds=['quote','events','todos','habits','protein','budget','records'
 let previous=-1;
 for(const id of defaultIds){const position=page.indexOf(`data-today-section="${id}"`);if(position<0||position<previous)fail(`Unexpected default Today card order at: ${id}`);previous=position}
 if(!app.includes('applyTodayLayout()')||!app.includes('section.hidden=!item.enabled')||!app.includes('stack.insertBefore(section,empty)'))fail('Today cards must support account-defined visibility and order');
-if(!page.includes('표시할 오늘 화면 항목이 없습니다.')||!page.includes('id="todayLayoutEmpty"'))fail('Today all-disabled empty state is missing');
+if(!page.includes('보여줄 항목이 없어요.')||!page.includes('id="todayLayoutEmpty"'))fail('Today all-disabled empty state is missing');
 if(!app.includes("$('#todayHabitSettings').addEventListener('click'")||!app.includes("$('#habitConfig')")||!app.includes('settings.open=true'))fail('Habit settings shortcut must open the calendar habit settings');
 for(const hook of ['todayProteinTotal','todayProteinLabel','todayProteinGrams','todayProteinAdd','todayFinanceType','todayFinanceTitle','todayFinanceAmount','todayFinanceCategory','todayFinanceAdd','todayBudgetRemaining','todayBudgetBar'])if(!html.includes(`id="${hook}"`))fail(`Today optional hook is missing: ${hook}`);
 const budgetCard=page.match(/data-today-section="budget"[\s\S]*?<\/section>/)?.[0]||'';

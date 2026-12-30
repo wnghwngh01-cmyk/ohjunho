@@ -27,7 +27,7 @@ ${photos}<p class="text-xs font-medium text-[#727974] tabular-nums">${esc(when(i
     const box=inner=>`<div class="bg-white rounded-2xl border border-[#EFEEEB] px-5 py-8 text-center">${inner}</div>`,text=t=>`<p class="text-[15px] leading-6 text-[#1A1C1A]">${t}</p>`;
     if(kind==='search')return box(`${text('검색 결과가 없어요.')}<button type="button" class="mt-2 min-h-[44px] px-2 text-sm font-medium text-[#416655] underline underline-offset-4" data-idea-search-reset>검색 초기화</button>`);
     if(kind==='error')return box(`${text('아이디어를 불러오지 못했어요.')}<button type="button" class="mt-3 min-h-[44px] px-5 rounded-xl border border-[#E9E8E5] bg-white text-sm font-medium text-[#1A1C1A]" data-idea-retry>다시 불러오기</button>`);
-    return box(`${text('아직 적어 둔 아이디어가 없어요.')}<p class="mt-1.5 text-[13px] leading-5 text-[#727974]">제목 한 줄만 적어도 돼요.</p>`);
+    return box(`${text('작성한 아이디어가 없어요.')}<p class="mt-1.5 text-[13px] leading-5 text-[#727974]">제목만 입력해도 저장할 수 있어요.</p>`);
   }
   // Composer photos: saved ones first, then newly picked ones, then the 사진 추가 tile until `limit` is reached.
   function thumbs(saved,fresh,{urlOf=()=>'',limit=6,busy=false}={}){

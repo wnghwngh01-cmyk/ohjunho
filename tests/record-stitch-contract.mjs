@@ -42,7 +42,7 @@ assert.match(R.card({id:'r2',entry_date:'2026-12-26',body:'x'},{audience:'follow
 const plain=R.card({id:'r3',entry_date:'2026-12-22',body:'우체국',tags:[],record_media:[]});
 assert.match(plain,/data-publish="record:r3">광장 공유/);assert.match(plain,/data-edit-record="r3"/);assert.match(plain,/data-delete-record="r3"/);assert.match(plain,/aria-pressed="false"/);
 assert.doesNotMatch(plain,/공유 취소|광장 공개|data-lightbox/);assert.doesNotMatch(shared+plain,/\sstyle="|\son[a-z]+="/);
-assert.match(R.empty('none'),/아직 남긴 기록이 없어요\./);assert.match(R.empty('search'),/검색 결과가 없어요\.[\s\S]*data-record-search-reset>검색 초기화/);assert.match(R.empty('favorites'),/즐겨찾기한 기록이 없어요\.[\s\S]*카드의 별을 누르면/);
+assert.match(R.empty('none'),/작성한 기록이 없어요\./);assert.match(R.empty('search'),/검색 결과가 없어요\.[\s\S]*data-record-search-reset>검색 초기화/);assert.match(R.empty('favorites'),/즐겨찾기한 기록이 없어요\.[\s\S]*별 아이콘을 누르면/);
 // Saved photos show in the editor again: delete, and reorder except past either end.
 const th=R.thumbs(media,[{url:'blob:n'}],urlOf);
 assert.equal(th.split('data-remove-existing-photo=').length-1,2);assert.match(th,/data-remove-new-photo="0" aria-label="사진 제외"/);

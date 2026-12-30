@@ -18,8 +18,8 @@
   };
   const message=(icon,title,text,action)=>`<div class="${CARD} px-5 py-10 text-center"><svg class="mx-auto w-8 h-8 text-[#8E928F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg><h1 class="mt-4 text-base font-bold">${title}</h1><p class="mt-2 text-[#424844] break-keep">${text}</p><div class="mt-6">${action}</div></div>`;
   const retry=what=>`<button type="button" data-retry="${what}" class="${OUTLINE}">다시 불러오기</button>`;
-  const missing=()=>message('lock','볼 수 없는 공간이에요','주소가 바뀌었거나 주인이 공개를 껐을 수 있어요.',`<a href="./index.html" class="${OUTLINE}">하루를 담다로 가기</a>`);
-  const failed=()=>message('offline','불러오지 못했어요','인터넷 연결을 확인하고 다시 눌러 주세요.',retry('all'));
+  const missing=()=>message('lock','볼 수 없는 공간이에요','주소가 변경됐거나 비공개로 전환된 공간이에요.',`<a href="./index.html" class="${OUTLINE}">하루를 담다로 이동</a>`);
+  const failed=()=>message('offline','불러오지 못했어요','인터넷 연결을 확인한 뒤 다시 시도해 주세요.',retry('all'));
 
   function avatarMarkup(p){
     const frame=window.HaruAvatarFrame,tier=frame.safeTier(p.avatar_frame_tier),color=frame.safeColor(p.avatar_frame_color,tier);
@@ -48,7 +48,7 @@
   }
   function postCard(x){
     const kind=KIND[x.source_type]||['공유글',KIND.community[1]],author=bookAuthor(x),title=x.source_type==='community'?'':String(x.title||'').trim(),body=String(x.body||'').trim(),file=x.meta?.public_file_path;
-    return `<article class="mt-3 ${CARD} p-4">${photos(mediaPaths(x))}<div class="flex items-center gap-2"><span class="shrink-0 rounded-md px-2 text-xs leading-5 font-medium ${kind[1]}">${kind[0]}</span>${author?`<span class="min-w-0 truncate text-xs text-[#424844]">${esc(author)} 지음</span>`:''}</div>${title?`<h3 class="mt-2 text-sm font-bold break-words">${esc(title)}</h3>`:''}${body?`<p data-text class="mt-1.5 text-[13px] leading-5 text-[#424844] whitespace-pre-line break-words line-clamp-4">${esc(body)}</p><button type="button" data-more aria-expanded="false" class="${TEXT_BUTTON} hidden">더보기</button>`:''}${file?`<a class="${TEXT_BUTTON}" href="${esc(publicUrl(file))}" target="_blank" rel="noopener noreferrer"><span class="min-w-0 truncate">${esc(x.meta.public_file_name||'첨부 파일')} 열기</span></a>`:''}<time class="mt-2 block text-xs text-[#8E928F]" datetime="${esc(x.published_at)}">${day(x.published_at)}</time></article>`;
+    return `<article class="mt-3 ${CARD} p-4">${photos(mediaPaths(x))}<div class="flex items-center gap-2"><span class="shrink-0 rounded-md px-2 text-xs leading-5 font-medium ${kind[1]}">${kind[0]}</span>${author?`<span class="min-w-0 truncate text-xs text-[#424844]">${esc(author)} 지음</span>`:''}</div>${title?`<h3 class="mt-2 text-sm font-bold break-words">${esc(title)}</h3>`:''}${body?`<p data-text class="mt-1.5 text-[13px] leading-5 text-[#424844] whitespace-pre-line break-words line-clamp-4">${esc(body)}</p><button type="button" data-more aria-expanded="false" class="${TEXT_BUTTON} hidden">더보기</button>`:''}${file?`<a class="${TEXT_BUTTON}" href="${esc(publicUrl(file))}" target="_blank" rel="noopener noreferrer"><span class="min-w-0 truncate">${esc(x.meta.public_file_name||'첨부 파일')} 열기</span></a>`:''}<time class="mt-2 block text-xs text-[#6B726D]" datetime="${esc(x.published_at)}">${day(x.published_at)}</time></article>`;
   }
   // "더보기" appears only where four lines were not enough; its 44px height replaces the gap above the date.
   function measure(){
@@ -60,7 +60,7 @@
   const heading='<h2 class="mt-6 text-[13px] leading-5 font-bold">공유한 글</h2>';
   function drawPosts({data,error}){
     if(error){feed.innerHTML=`<div class="mt-3 ${CARD} p-6 text-center"><p class="mb-4 text-[#424844]">글을 불러오지 못했어요.</p>${retry('posts')}</div>`;return}
-    if(!data?.length){feed.innerHTML=`<div class="mt-3 ${CARD} px-5 py-11 text-center text-[13px] text-[#8E928F]">아직 공유한 글이 없어요.</div>`;return}
+    if(!data?.length){feed.innerHTML=`<div class="mt-3 ${CARD} px-5 py-11 text-center text-[13px] text-[#6B726D]">공유한 글이 없어요.</div>`;return}
     feed.innerHTML=heading+data.map(postCard).join('');measure();
   }
   // Supabase reports a lost connection as an error value, but a blocked request can also throw.

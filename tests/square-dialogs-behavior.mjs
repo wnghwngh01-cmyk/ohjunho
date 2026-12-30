@@ -14,7 +14,7 @@ for(const id of ['publishModal','communityTermsModal','reportModal']){
 }
 assert.equal((line('reportModal').match(/name="reportReason" value="/g)||[]).length,9);
 assert.doesNotMatch(line('reportModal'),/type="radio"[^>]*checked/,'no reason is chosen in advance');
-for(const text of ['기분, 태그, 날짜는 올라가지 않아요.','공유하면 공개 프로필도 함께 켜져요.'])assert.ok(line('publishModal').includes(text),text);
+for(const text of ['기분, 태그, 날짜는 공유되지 않아요.','공유하면 프로필도 공개돼요.'])assert.ok(line('publishModal').includes(text),text);
 assert.match(line('communityTermsModal'),/href="\.\/terms\.html#community"/);assert.match(read('terms.html'),/<h2 id="community">/);
 const url=html.match(/src="(\.\/js\/square-dialogs-ui\.js\?v=[^"]+)"/)?.[1];
 assert.ok(url&&sw.includes(`'${url}'`),'cached by the service worker');assert.ok(html.indexOf('js/square-dialogs-ui.js')<html.indexOf('js/app.js'),'load order');
@@ -68,7 +68,7 @@ function setup(over={}){
   assert.equal(s.node('publishMedia').checked,false);assert.equal(s.node('publishTitle').textContent,'공유 업데이트');assert.equal(s.node('publishConfirm').textContent,'업데이트하기');assert.ok(s.hidden('publishKeepNote'));assert.doesNotMatch(s.node('publishPreview').innerHTML,/aspect-square/);
   s.t.old={meta:{public_media:[{path:'pub/old.jpg'}]}};await s.api.openShare('diary','d1');assert.equal(s.node('publishMedia').checked,true);
   s.t.fail.upsert=new Error('x');await s.fire('publishConfirm');
-  assert.equal(s.node('publishError').textContent,'공유하지 못했어요. 잠시 뒤 다시 눌러 주세요.');assert.ok(s.shown('publishModal'));assert.deepEqual(s.calls('remove').map(row=>row[1]),['pub/photo-1.webp','pub/photo-2.jpg'],'only the new copies are removed');
+  assert.equal(s.node('publishError').textContent,'공유하지 못했어요. 잠시 후 다시 시도해 주세요.');assert.ok(s.shown('publishModal'));assert.deepEqual(s.calls('remove').map(row=>row[1]),['pub/photo-1.webp','pub/photo-2.jpg'],'only the new copies are removed');
   s.t.fail={refresh:new Error('later')};await s.fire('publishConfirm');assert.equal(s.calls('remove').at(-1)[1],'pub/old.jpg');assert.equal(s.toasts.at(-1)[0],'광장 글을 업데이트했어요.');assert.equal(s.calls('remove').length,3,'a later failure never removes the shared photos');
 }
 // ---- Terms: agreeing carries on, closing does not.
@@ -85,7 +85,7 @@ function setup(over={}){
   assert.equal(s.node('reportTargetName').textContent,'바다님의 댓글');assert.equal(s.node('reportBlockLabel').textContent,'바다님도 차단하기');assert.ok(s.node('reportSubmit').disabled);
   await s.fire('reportSubmit');assert.equal(s.calls('report').length,0,'needs a reason');
   s.reasons[1].checked=true;s.fire('reportReasons','change');assert.ok(!s.node('reportSubmit').disabled);s.node('reportDetails').value=' 내용 ';
-  s.t.fail.report=new Error('x');await s.fire('reportSubmit');assert.ok(s.shown('reportModal'));assert.equal(s.node('reportSubmit').textContent,'다시 신고하기');assert.equal(s.node('reportDetails').value,' 내용 ');assert.match(s.node('reportError').textContent,/적은 내용은 그대로/);
+  s.t.fail.report=new Error('x');await s.fire('reportSubmit');assert.ok(s.shown('reportModal'));assert.equal(s.node('reportSubmit').textContent,'다시 신고하기');assert.equal(s.node('reportDetails').value,' 내용 ');assert.match(s.node('reportError').textContent,/입력한 내용은 유지/);
   s.t.fail={block:new Error('x')};s.node('reportBlockUser').checked=true;await s.fire('reportSubmit');
   assert.equal(JSON.stringify(s.calls('report').at(-1)[1]),'{"target_type":"comment","target_id":"c1","target_user_id":"u2","reason":"other","details":"내용"}');
   assert.match(s.toasts.at(-1)[0],/신고는 보냈지만 바다님을 차단하지 못했어요/);const retry=s.toasts.at(-1)[1];s.t.fail={};await retry.run();assert.equal(s.calls('report').length,2,'retrying the block does not report again');assert.equal(s.toasts.at(-1)[0],'바다님을 차단했어요.');

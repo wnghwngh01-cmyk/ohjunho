@@ -28,14 +28,14 @@
   const limit=code=>`${(SCORE_LIMITS[code]/1000).toFixed(2)}초보다`;
   // The next record title to aim for. SCORE_LIMITS is ordered fastest first.
   function goalFor(best){
-    if(best===null||best===undefined)return {text:'한 번 끝까지 하면',code:'bronze'};
+    if(best===null||best===undefined)return {text:'1번 완주하면',code:'bronze'};
     const code=Object.keys(SCORE_LIMITS).reverse().find(key=>best>=SCORE_LIMITS[key]);
     return code?{text:`${limit(code)} 빠르면`,code}:{text:'가장 높은 기록 칭호예요',code:'master'};
   }
   const rankText=m=>`${m.total}명 중 ${m.rank}등`;
   function mineView(m,state){
     const best=m?.best??null,goal=m?goalFor(best):null,line=m?(best===null?'이번 주 기록이 없어요.':rankText(m)):state==='failed'?'기록을 불러오지 못했어요.':'불러오는 중…';
-    return `<div class="${CARD} p-5"><p class="text-[13px] text-[#8E928F]">이번 주 최고 기록</p><p class="mt-1 text-[40px] leading-[1.15] font-bold tabular-nums tracking-tight ${best===null?'text-[#8E928F]':'text-[#1E3A2F]'}">${formatMs(best)}</p><p class="mt-1.5 text-[14px] tabular-nums ${best===null?'text-[#8E928F]':'font-bold text-[#1A1C1A]'}">${line}</p>
+    return `<div class="${CARD} p-5"><p class="text-[13px] text-[#6B726D]">이번 주 최고 기록</p><p class="mt-1 text-[40px] leading-[1.15] font-bold tabular-nums tracking-tight ${best===null?'text-[#6B726D]':'text-[#1E3A2F]'}">${formatMs(best)}</p><p class="mt-1.5 text-[14px] tabular-nums ${best===null?'text-[#6B726D]':'font-bold text-[#1A1C1A]'}">${line}</p>
 <div class="mt-4 pt-4 border-t border-[#F0EFEA]">${goal?`<div class="mb-4 flex items-center justify-between gap-2"><span class="text-[13px] text-[#424844] tabular-nums">${goal.text}</span>${badge(goal.code)}</div>`:''}<button type="button" class="${PRIMARY}" data-shelter-action="start">도전하기</button></div></div>`;
   }
   function rankRow(row,me,apart=false){
@@ -43,20 +43,20 @@
     return `<div class="${me?`-mx-2 px-2 rounded-xl bg-[#E8F1EC]${apart?' mt-3':''}`:'border-t border-[#F0EFEA] first:border-t-0'} min-h-[64px] py-2.5 flex items-center gap-2" data-shelter-rank="${rank}"${me?' data-shelter-me':''}><span class="min-w-[24px] text-center ${rank>99?'text-[13px]':'text-[16px]'} font-bold tabular-nums shrink-0 ${rank===1?'text-[#8A6A2F]':'text-[#1A1C1A]'}">${rank}</span>${avatar(row)}<div class="min-w-0 flex-1"><p class="flex items-baseline gap-1.5 text-[14px] font-bold text-[#1A1C1A]"><span class="truncate">${esc(row.display_name||row.lab_name||'사용자')}</span>${me?'<span class="shrink-0 text-[12px] font-medium text-[#424844]">나</span>':''}</p><div class="mt-1 flex flex-wrap items-center gap-1">${codes.map(code=>badge(code,'px-2')).join('')}</div></div><time class="text-[14px] font-bold text-[#1E3A2F] tabular-nums shrink-0">${formatMs(row.best_ms)}</time></div>`;
   }
   function rankingView(data,state,person){
-    const rows=Array.isArray(data?.top10)?data.top10:[],note=text=>`<p class="py-8 text-center text-[14px] text-[#8E928F]">${text}</p>`;
+    const rows=Array.isArray(data?.top10)?data.top10:[],note=text=>`<p class="py-8 text-center text-[14px] text-[#6B726D]">${text}</p>`;
     let body;
-    if(state==='failed')body=`<div class="py-6 text-center"><p class="text-[14px] text-[#8E928F]">순위를 불러오지 못했어요.</p><button type="button" class="mt-3 min-h-[44px] px-5 rounded-xl bg-[#FAF9F6] border border-[#E7E9E5] text-[13px] font-semibold text-[#1A1C1A]" data-shelter-action="reload">다시 불러오기</button></div>`;
+    if(state==='failed')body=`<div class="py-6 text-center"><p class="text-[14px] text-[#6B726D]">순위를 불러오지 못했어요.</p><button type="button" class="mt-3 min-h-[44px] px-5 rounded-xl bg-[#FAF9F6] border border-[#E7E9E5] text-[13px] font-semibold text-[#1A1C1A]" data-shelter-action="reload">다시 불러오기</button></div>`;
     else if(!data)body=note('순위를 불러오는 중…');
-    else if(!rows.length)body=note('이번 주 첫 기록을 남겨 보세요.');
+    else if(!rows.length)body=note('이번 주 순위가 없어요.');
     else{
       body=rows.map(row=>rankRow(row,!!person?.id&&row.user_id===person.id)).join('');
       if(person?.id&&data.my_rank&&data.my_best_ms&&!rows.some(row=>row.user_id===person.id))body+=rankRow({...person,rank:data.my_rank,best_ms:data.my_best_ms},true,true);
       body=`<div class="mt-3">${body}</div>`;
     }
-    return `<div class="${CARD} p-5"><h2 class="text-[16px] font-bold text-[#1A1C1A]">이번 주 순위</h2><p class="mt-1 text-[12px] text-[#8E928F]">매주 월요일 밤 12시에 마감하고 칭호를 드려요.</p>${body}</div>`;
+    return `<div class="${CARD} p-5"><h2 class="text-[16px] font-bold text-[#1A1C1A]">이번 주 순위</h2><p class="mt-1 text-[12px] text-[#6B726D]">매주 월요일 밤 12시에 마감하고 칭호를 드려요.</p>${body}</div>`;
   }
   function titlesView(open){
-    const rows=[...Object.keys(SCORE_LIMITS).map(code=>[code,`${limit(code)} 빠르게`]),['bronze','한 번 끝까지'],['regular','모두 합쳐 50번 끝까지']];
+    const rows=[...Object.keys(SCORE_LIMITS).map(code=>[code,`${limit(code)} 빠르게`]),['bronze','1번 완주'],['regular','누적 50번 완주']];
     return `<div class="${CARD} px-5"><button type="button" class="w-full min-h-[52px] flex items-center justify-between text-[14px] font-bold text-[#1A1C1A]" data-shelter-action="titles" aria-expanded="${open}"><span>기록별 칭호</span><svg class="w-5 h-5 text-[#424844]${open?' rotate-180':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${open?`<div class="pb-2">${rows.map(([code,text])=>`<div class="py-2.5 flex items-center justify-between gap-3 border-t border-[#F0EFEA]">${badge(code)}<span class="text-[13px] text-[#424844] tabular-nums text-right">${text}</span></div>`).join('')}</div>`:''}</div>`;
   }
   // What a confirmed run means against my best before it (null when that was not known).
@@ -64,18 +64,18 @@
     const best=Number(saved.my_best_ms);
     if(ms>best)return {text:`이번 주 최고 기록은 ${formatMs(best)}예요.`};
     if(!before)return {badge:'이번 주 최고 기록',text:'기록을 저장했어요.'};
-    if(before.week!==saved.week_key||before.best===null)return {badge:'이번 주 첫 기록',text:'좋은 출발이에요.'};
+    if(before.week!==saved.week_key||before.best===null)return {badge:'이번 주 첫 기록',text:'순위에 등록됐어요.'};
     if(ms===before.best)return {text:'이번 주 최고 기록과 같아요.'};
-    const gain=before.best-ms;return {badge:'이번 주 최고 기록',text:gain<10?'조금 더 빨라졌어요.':`${(gain/1000).toFixed(2)}초 빨라졌어요.`};
+    const gain=before.best-ms;return {badge:'이번 주 최고 기록',text:gain<10?'기록을 단축했어요.':`${(gain/1000).toFixed(2)}초 단축했어요.`};
   }
   function resultView(kind,ms,info={}){
     const time=`<p class="text-[48px] leading-tight font-bold text-[#1E3A2F] tabular-nums">${formatMs(ms)}</p>`,wrap=inner=>`<div class="${CARD} p-6 text-center">${inner}</div>`;
     const buttons=off=>`<button type="button" class="${PRIMARY} mt-5" data-shelter-action="start"${off}>다시 도전하기</button><button type="button" class="${SECOND} mt-2.5" data-shelter-action="ranking"${off}>순위 보기</button>`;
-    if(kind==='saving')return wrap(`${time}<p class="mt-1 text-[14px] text-[#8E928F]" role="status">기록 저장 중…</p>${buttons(' disabled')}`);
-    if(kind==='failed')return wrap(`${time}<p class="mt-1 text-[13px] leading-5 text-[#B45650]" role="alert">기록을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button" class="${PRIMARY} mt-5" data-shelter-action="save">다시 저장</button><button type="button" class="w-full min-h-[44px] mt-2 text-[13px] font-medium text-[#8E928F]" data-shelter-action="discard">저장하지 않고 나가기</button>`);
+    if(kind==='saving')return wrap(`${time}<p class="mt-1 text-[14px] text-[#6B726D]" role="status">기록 저장 중…</p>${buttons(' disabled')}`);
+    if(kind==='failed')return wrap(`${time}<p class="mt-1 text-[13px] leading-5 text-[#B45650]" role="alert">기록을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button" class="${PRIMARY} mt-5" data-shelter-action="save">다시 저장</button><button type="button" class="w-full min-h-[44px] mt-2 text-[13px] font-medium text-[#6B726D]" data-shelter-action="discard">저장하지 않고 나가기</button>`);
     const saved=info.saved,o=outcome(ms,info.before,saved),row=(name,value)=>`<div class="flex items-center justify-between gap-2"><span class="shrink-0 text-[14px] text-[#424844]">${name}</span>${value}</div>`;
-    return wrap(`${o.badge?`<p class="mb-3 inline-flex items-center px-3 py-1 rounded-full bg-[#E8F1EC] text-[#1E3A2F] text-[12px] font-bold">${o.badge}</p>`:'<p class="mb-1 text-[13px] text-[#8E928F]">도전 완료</p>'}${time}<p class="mt-1 text-[14px] text-[#424844] tabular-nums" role="status">${o.text}</p>
-<div class="mt-5 pt-5 border-t border-[#F0EFEA] space-y-3">${row('지금 순위',`<span class="text-[14px] font-bold text-[#1A1C1A] tabular-nums">${rankText({total:saved.total_players,rank:saved.my_rank})}</span>`)}${row('마감 때 받을 칭호',`<span class="flex flex-wrap justify-end gap-1">${badge(rankTitleFor(Number(saved.my_rank)))}${badge(gradeFor(Number(saved.my_best_ms)))}</span>`)}</div><p class="mt-4 text-[12px] text-[#8E928F]">월요일 밤 12시까지 순위가 바뀔 수 있어요.</p>${buttons('')}`);
+    return wrap(`${o.badge?`<p class="mb-3 inline-flex items-center px-3 py-1 rounded-full bg-[#E8F1EC] text-[#1E3A2F] text-[12px] font-bold">${o.badge}</p>`:'<p class="mb-1 text-[13px] text-[#6B726D]">도전 완료</p>'}${time}<p class="mt-1 text-[14px] text-[#424844] tabular-nums" role="status">${o.text}</p>
+<div class="mt-5 pt-5 border-t border-[#F0EFEA] space-y-3">${row('지금 순위',`<span class="text-[14px] font-bold text-[#1A1C1A] tabular-nums">${rankText({total:saved.total_players,rank:saved.my_rank})}</span>`)}${row('마감 때 받을 칭호',`<span class="flex flex-wrap justify-end gap-1">${badge(rankTitleFor(Number(saved.my_rank)))}${badge(gradeFor(Number(saved.my_best_ms)))}</span>`)}</div><p class="mt-4 text-[12px] text-[#6B726D]">월요일 밤 12시까지 순위가 바뀔 수 있어요.</p>${buttons('')}`);
   }
   function renderLobby(){$('#shelterMine').innerHTML=mineView(mine,status);$('#shelterRanking').innerHTML=rankingView(board,status,profile);$('#shelterTitles').innerHTML=titlesView(titlesOpen)}
   // keepMine: a run was just saved, so my own numbers stay valid even when the ranking cannot be loaded.
@@ -116,7 +116,7 @@
   function stopGame(){running=false;cancelAnimationFrame(raf);countdownToken++}
   function lobby(){stopGame();show('shelterLobby');renderLobby()}
   const actions={start,save,discard(){pending=null;lobby();toTop()},ranking(){lobby();$('#shelterRanking').scrollIntoView({block:'start'})},reload(){void load()},titles(){titlesOpen=!titlesOpen;$('#shelterTitles').innerHTML=titlesView(titlesOpen);$('#shelterTitles button').focus({preventScroll:true})},quit(){lobby();toTop()}};
-  function renderTitleOptions(available,selected){const owned=new Set(Array.isArray(available)?available:[]),active=safeTitle(selected);return `<button type="button" class="title-option" data-title-choice="" aria-pressed="${!active}"><span class="title-badge title-none">없음</span><small>칭호를 표시하지 않습니다.</small></button>`+TITLE_ORDER.map(code=>{const meta=TITLES[code],enabled=owned.has(code);return `<button type="button" class="title-option ${enabled?'':'locked'}" data-title-choice="${code}" aria-pressed="${active===code}" ${enabled?'':'disabled'}>${titleBadge(code)}<small>${enabled?'획득 완료':`획득 조건 · ${esc(meta.condition)}`}</small></button>`}).join('')}
+  function renderTitleOptions(available,selected){const owned=new Set(Array.isArray(available)?available:[]),active=safeTitle(selected);return `<button type="button" class="title-option" data-title-choice="" aria-pressed="${!active}"><span class="title-badge title-none">없음</span><small>칭호를 표시하지 않아요.</small></button>`+TITLE_ORDER.map(code=>{const meta=TITLES[code],enabled=owned.has(code);return `<button type="button" class="title-option ${enabled?'':'locked'}" data-title-choice="${code}" aria-pressed="${active===code}" ${enabled?'':'disabled'}>${titleBadge(code)}<small>${enabled?'획득 완료':`획득 조건 · ${esc(meta.condition)}`}</small></button>`}).join('')}
   function init(){
     if(initialized)return;initialized=true;
     $('#page-shelter').addEventListener('click',event=>{const tile=event.target.closest('[data-shelter-number]');if(tile){choose(tile);return}const button=event.target.closest('[data-shelter-action]');if(button&&!button.disabled)void actions[button.dataset.shelterAction]?.()});

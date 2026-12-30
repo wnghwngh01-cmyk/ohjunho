@@ -10,7 +10,7 @@
     const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const today=()=>dateKey(new Date());
     const monthKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-    window.LabDB={initError:'Supabase SDK를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.',today,dateKey,monthKey,user:()=>null};
+    window.LabDB={initError:'앱을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',today,dateKey,monthKey,user:()=>null};
     return;
   }
   const client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -18,8 +18,10 @@
   const dateKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const today=()=>dateKey(new Date());
   const monthKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-  const fail=(error,context='요청')=>{if(error){const e=new Error(`${context}: ${error.message||error}`);e.cause=error;throw e}};
-  const user=()=>{if(!currentUser)throw new Error('로그인이 필요합니다.');return currentUser};
+  // Server messages are written in the formal style; show them in the app's own style (docs/WRITING_STYLE.md).
+  const plainStyle=text=>String(text||'').replace(/않습니다/g,'않아요').replace(/아닙니다/g,'아니에요').replace(/됩니다/g,'돼요').replace(/합니다/g,'해요').replace(/([가-힣])입니다/g,(_,c)=>c+((c.charCodeAt(0)-0xAC00)%28?'이에요':'예요')).replace(/([가-힣])습니다/g,'$1어요').replace(/하세요/g,'해 주세요');
+  const fail=(error,context='요청')=>{if(error){if(/니다|하세요/.test(error.message||''))try{error.message=plainStyle(error.message)}catch{}const e=new Error(`${context}: ${error.message||error}`);e.cause=error;throw e}};
+  const user=()=>{if(!currentUser)throw new Error('로그인이 필요해요.');return currentUser};
   const uid=()=>user().id;
   const parseTags=v=>Array.isArray(v)?v:String(v||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
   const slugify=v=>String(v||'').toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,40);
@@ -31,7 +33,7 @@
   function onAuthChange(cb){return client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;cb&&cb(session)})}
   async function signIn(email,password){const {data,error}=await client.auth.signInWithPassword({email,password});fail(error,'로그인');currentUser=data.user;return data}
   async function signUp(email,password,displayName,acceptedTerms=false){const name=limitedName(displayName,8,'이름');const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name,terms_accepted:acceptedTerms?'true':'false',terms_version:acceptedTerms?'2026-09-09':''}}});fail(error,'회원가입');currentUser=data.user||null;return data}
-  async function beginSignup(email,displayName){const name=limitedName(displayName,8,'이름'),bytes=crypto.getRandomValues(new Uint8Array(24)),temporaryPassword=`Haru!${Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}`;const {data,error}=await client.auth.signUp({email,password:temporaryPassword,options:{data:{display_name:name,signup_complete:false}}});fail(error,'인증 이메일 전송');if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){const unavailable=new Error('이 이메일로 새 가입 인증을 시작할 수 없습니다.');unavailable.code='signup_email_unavailable';throw unavailable}currentUser=data.user||null;return data}
+  async function beginSignup(email,displayName){const name=limitedName(displayName,8,'이름'),bytes=crypto.getRandomValues(new Uint8Array(24)),temporaryPassword=`Haru!${Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}`;const {data,error}=await client.auth.signUp({email,password:temporaryPassword,options:{data:{display_name:name,signup_complete:false}}});fail(error,'인증 이메일 전송');if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){const unavailable=new Error('이 이메일로 새 가입 인증을 시작할 수 없어요.');unavailable.code='signup_email_unavailable';throw unavailable}currentUser=data.user||null;return data}
   async function completeSignup(password,displayName){const name=limitedName(displayName,8,'이름');const {data,error}=await client.auth.updateUser({password,data:{display_name:name,signup_complete:true,terms_accepted:'true',terms_version:'2026-09-09'}});fail(error,'회원가입 완료');currentUser=data.user||currentUser;return data}
   async function signInGuest(){const {data,error}=await client.auth.signInAnonymously({options:{data:{display_name:'게스트',test_guest:true}}});fail(error,'게스트 로그인');currentUser=data.user||null;return data}
   async function verifySignupOtp(email,token){const {data,error}=await client.auth.verifyOtp({email,token,type:'email'});fail(error,'이메일 인증');currentUser=data.user||null;return data}
@@ -60,11 +62,11 @@
     if(patch.lab_name!==undefined)allowed.lab_name=String(patch.lab_name).trim();
     if(patch.slug!==undefined){const s=slugify(patch.slug);if(s.length<3)throw new Error('공개 주소 ID는 영문 소문자·숫자·하이픈으로 3자 이상 입력해 주세요.');allowed.slug=s}
     if(patch.bio!==undefined)allowed.bio=String(patch.bio).slice(0,500);
-    if(patch.avatar_path!==undefined){const path=patch.avatar_path===null?null:String(patch.avatar_path);if(path!==null&&!path.startsWith(`${uid()}/public/profile/`))throw new Error('올바르지 않은 프로필 사진 경로입니다.');allowed.avatar_path=path}
+    if(patch.avatar_path!==undefined){const path=patch.avatar_path===null?null:String(patch.avatar_path);if(path!==null&&!path.startsWith(`${uid()}/public/profile/`))throw new Error('올바르지 않은 프로필 사진 경로예요.');allowed.avatar_path=path}
     if(patch.avatar_frame_tier!==undefined)allowed.avatar_frame_tier=window.HaruAvatarFrame.safeTier(patch.avatar_frame_tier);
     if(patch.avatar_frame_color!==undefined)allowed.avatar_frame_color=window.HaruAvatarFrame.safeColor(patch.avatar_frame_color,allowed.avatar_frame_tier);
     if(patch.avatar_crown_color!==undefined)allowed.avatar_crown_color=window.HaruAvatarFrame.safeCrownColor(patch.avatar_crown_color)||null;
-    if(patch.active_title!==undefined){const value=patch.active_title===null?null:String(patch.active_title);if(value!==null&&!window.HaruShelterUI.safeTitle(value))throw new Error('올바르지 않은 칭호입니다.');allowed.active_title=value}
+    if(patch.active_title!==undefined){const value=patch.active_title===null?null:String(patch.active_title);if(value!==null&&!window.HaruShelterUI.safeTitle(value))throw new Error('올바르지 않은 칭호예요.');allowed.active_title=value}
     if(patch.public_profile!==undefined)allowed.public_profile=!!patch.public_profile;
     if(patch.today_layout!==undefined)allowed.today_layout=window.HaruTodayLayout.normalize(patch.today_layout);
     const {data,error}=await client.from('profiles').update(allowed).eq('id',uid()).select().single();fail(error,'프로필 저장');return data;
@@ -128,9 +130,9 @@
   async function moveTodo(id,day){const {data,error}=await client.from('daily_todos').update({todo_date:day,completed:false,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',uid()).select().single();fail(error,'오늘 할 일 이동');return data}
   async function deleteTodo(id){const {error}=await client.from('daily_todos').delete().eq('id',id).eq('user_id',uid());fail(error,'오늘 할 일 삭제')}
 
-  async function listHabits(){const {data,error}=await client.from('habits').select('*').eq('user_id',uid()).eq('active',true).order('created_at');fail(error,'체크리스트 불러오기');return data||[]}
-  async function addHabit(name,schedule={type:'daily'}){const clean=String(name||'').trim().slice(0,120);if(!clean)throw new Error('체크리스트 이름을 입력해 주세요.');const {data,error}=await client.from('habits').insert({user_id:uid(),name:clean,schedule,active:true}).select().single();fail(error,'체크리스트 추가');return data}
-  async function updateHabit(id,name,schedule){const clean=String(name||'').trim().slice(0,120);if(!clean)throw new Error('체크리스트 이름을 입력해 주세요.');const {data,error}=await client.from('habits').update({name:clean,schedule}).eq('id',id).eq('user_id',uid()).select().single();fail(error,'체크리스트 수정');return data}
+  async function listHabits(){const {data,error}=await client.from('habits').select('*').eq('user_id',uid()).eq('active',true).order('created_at');fail(error,'습관 불러오기');return data||[]}
+  async function addHabit(name,schedule={type:'daily'}){const clean=String(name||'').trim().slice(0,120);if(!clean)throw new Error('습관 이름을 입력해 주세요.');const {data,error}=await client.from('habits').insert({user_id:uid(),name:clean,schedule,active:true}).select().single();fail(error,'체크리스트 추가');return data}
+  async function updateHabit(id,name,schedule){const clean=String(name||'').trim().slice(0,120);if(!clean)throw new Error('습관 이름을 입력해 주세요.');const {data,error}=await client.from('habits').update({name:clean,schedule}).eq('id',id).eq('user_id',uid()).select().single();fail(error,'체크리스트 수정');return data}
   async function deleteHabit(id){const {error}=await client.from('habits').delete().eq('id',id).eq('user_id',uid());fail(error,'체크리스트 삭제')}
   async function checksForRange(start,end){const {data,error}=await client.from('habit_checks').select('*').eq('user_id',uid()).gte('day',start).lte('day',end);fail(error,'체크 기록 불러오기');return data||[]}
   async function setHabitCheck(habitId,day,completed){const {data,error}=await client.from('habit_checks').upsert({user_id:uid(),habit_id:habitId,day,completed:!!completed},{onConflict:'habit_id,day'}).select().single();fail(error,'체크 저장');return data}
@@ -158,7 +160,7 @@
   async function addIdea(payload){const title=String(payload.title||'').trim().slice(0,120);if(!title)throw new Error('아이디어 제목을 입력해 주세요.');const body=String(payload.body||'').slice(0,5000),next=String(payload.next_step||'').slice(0,1000);const {data,error}=await client.from('ideas').insert({user_id:uid(),title,body,next_step:next,status:(body||next)?'developing':'idea'}).select().single();fail(error,'아이디어 저장');return data}
   async function addIdeaMedia(row){const {data,error}=await client.from('idea_media').insert({...row,user_id:uid()}).select().single();fail(error,'아이디어 사진 정보 저장');return data}
   async function removeIdeaMedia(id){const {error}=await client.from('idea_media').delete().eq('id',id).eq('user_id',uid());fail(error,'아이디어 사진 정보 삭제')}
-  async function updateIdea(id,payload){const title=String(payload.title||'').trim().slice(0,120);if(!title)throw new Error('아이디어 제목을 입력해 주세요.');const body=String(payload.body||'').slice(0,5000);const {data,error}=await client.from('ideas').update({title,body,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',uid()).select('*,idea_media(*)').maybeSingle();fail(error,'아이디어 수정');if(!data)throw new Error('수정할 아이디어를 찾지 못했습니다.');return data}
+  async function updateIdea(id,payload){const title=String(payload.title||'').trim().slice(0,120);if(!title)throw new Error('아이디어 제목을 입력해 주세요.');const body=String(payload.body||'').slice(0,5000);const {data,error}=await client.from('ideas').update({title,body,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',uid()).select('*,idea_media(*)').maybeSingle();fail(error,'아이디어 수정');if(!data)throw new Error('수정할 아이디어를 찾지 못했어요.');return data}
   async function deleteIdea(id){const {error}=await client.from('ideas').delete().eq('id',id).eq('user_id',uid());fail(error,'아이디어 삭제')}
   async function convertIdea(id){
     const {data:idea,error:e1}=await client.from('ideas').select('*').eq('id',id).eq('user_id',uid()).single();fail(e1,'아이디어 확인');
@@ -176,10 +178,10 @@
   async function previewRecurring(id,fields){const {data,error}=await client.rpc('preview_recurring_finance',{p_id:id,p_fields:fields});fail(error,'예정일 확인');return data}
   async function saveRecurring(id,fields,revision){const {data,error}=await client.rpc('save_recurring_finance',{p_id:id,p_fields:fields,p_revision:revision});fail(error,'정기 거래 저장');return data}
   async function setRecurringStatus(id,action,revision){const {data,error}=await client.rpc('set_recurring_finance_status',{p_id:id,p_action:action,p_revision:revision});fail(error,'정기 거래 상태 변경');return data}
-  async function getMonthBudget(month){const {data,error}=await client.rpc('get_month_budget',{p_month:month+'-01'});fail(error,'월 예산 불러오기');if(!data||!data.items)throw new Error('예산 응답을 확인할 수 없습니다.');return data}
-  async function saveMonthBudget(month,items,revision){const {data,error}=await client.rpc('save_month_budget',{p_month:month+'-01',p_items:items,p_revision:revision});fail(error,'월 예산 저장');if(!data||data.status!=='saved')throw new Error('예산 저장 결과를 확인할 수 없습니다.');return data}
+  async function getMonthBudget(month){const {data,error}=await client.rpc('get_month_budget',{p_month:month+'-01'});fail(error,'월 예산 불러오기');if(!data||!data.items)throw new Error('예산 응답을 확인할 수 없어요.');return data}
+  async function saveMonthBudget(month,items,revision){const {data,error}=await client.rpc('save_month_budget',{p_month:month+'-01',p_items:items,p_revision:revision});fail(error,'월 예산 저장');if(!data||data.status!=='saved')throw new Error('예산 저장 결과를 확인할 수 없어요.');return data}
   async function listFinance(){return allRows(()=>client.from('finance_transactions').select('*').eq('user_id',uid()).order('tx_date',{ascending:false}).order('created_at',{ascending:false}).order('id'),'가계부 불러오기')}
-  async function addFinance(payload){const category=String(payload.category||'기타').trim().slice(0,80)||'기타',title=(String(payload.title||'').trim()||category).slice(0,120),amount=Number(payload.amount);if(!['expense','income'].includes(payload.tx_type))throw new Error('가계부 종류가 올바르지 않습니다.');if(!Number.isFinite(amount)||amount<0)throw new Error('금액을 확인해 주세요.');const {data,error}=await client.from('finance_transactions').insert({user_id:uid(),tx_type:payload.tx_type,amount,title,category,tx_date:payload.tx_date||today()}).select().single();fail(error,'가계부 저장');return data}
+  async function addFinance(payload){const category=String(payload.category||'기타').trim().slice(0,80)||'기타',title=(String(payload.title||'').trim()||category).slice(0,120),amount=Number(payload.amount);if(!['expense','income'].includes(payload.tx_type))throw new Error('가계부 종류가 올바르지 않아요.');if(!Number.isFinite(amount)||amount<0)throw new Error('금액을 확인해 주세요.');const {data,error}=await client.from('finance_transactions').insert({user_id:uid(),tx_type:payload.tx_type,amount,title,category,tx_date:payload.tx_date||today()}).select().single();fail(error,'가계부 저장');return data}
   async function deleteFinance(id){const {error}=await client.from('finance_transactions').delete().eq('id',id).eq('user_id',uid());fail(error,'가계부 삭제')}
   async function updateFinance(id,payload){const title=String(payload.title||'').trim().slice(0,120),amount=Number(payload.amount);if(!title||!Number.isFinite(amount)||amount<0)throw new Error('가계부 내용을 확인해 주세요.');const {data,error}=await client.from('finance_transactions').update({tx_type:payload.tx_type,amount,title,category:String(payload.category||'기타').slice(0,80),tx_date:payload.tx_date||today()}).eq('id',id).eq('user_id',uid()).select().single();fail(error,'가계부 수정');return data}
 
@@ -201,7 +203,7 @@
   async function addProtein(day,label,grams){const amount=Number(grams),title=String(label||'').trim().slice(0,80);if(!Number.isFinite(amount)||amount<=0||amount>9999.9)throw new Error('단백질 함량을 확인해 주세요.');const {data,error}=await client.from('protein_logs').insert({user_id:uid(),log_date:day,label:title,grams:amount}).select().single();fail(error,'단백질 기록 저장');return data}
   async function deleteProtein(id){const {error}=await client.from('protein_logs').delete().eq('id',id).eq('user_id',uid());fail(error,'단백질 기록 삭제')}
 
-  async function getSource(type,id){if(!['record','diary','book'].includes(type))throw new Error('공유할 수 없는 항목입니다.');const {data,error}=await client.from('records').select('*,record_media(*)').eq('id',id).eq('user_id',uid()).single();fail(error,'공유 원본 불러오기');const expected=type==='diary'?'일상':type==='book'?'독서':null;if(expected&&data.category!==expected)throw new Error('공유 종류와 원본이 일치하지 않습니다.');if(type==='record'&&['일상','독서'].includes(data.category))throw new Error('이 항목은 해당 전용 화면에서 공유해 주세요.');return data}
+  async function getSource(type,id){if(!['record','diary','book'].includes(type))throw new Error('공유할 수 없는 항목이에요.');const {data,error}=await client.from('records').select('*,record_media(*)').eq('id',id).eq('user_id',uid()).single();fail(error,'공유 원본 불러오기');const expected=type==='diary'?'일상':type==='book'?'독서':null;if(expected&&data.category!==expected)throw new Error('공유 종류와 원본이 일치하지 않아요.');if(type==='record'&&['일상','독서'].includes(data.category))throw new Error('이 항목은 해당 전용 화면에서 공유해 주세요.');return data}
   async function upsertPublication(payload){
     const {data,error}=await client.rpc('share_record_to_square',{p_source:payload.source_id,p_kind:payload.source_type,p_title:payload.title,p_body:payload.body||'',p_meta:payload.meta||{},p_cover_path:payload.cover_path||null});fail(error,'광장 공유');return data;
   }
@@ -235,7 +237,7 @@
   async function comments(pubId){const {data,error}=await client.rpc('get_publication_comments_v2',{p_publication:pubId});fail(error,'댓글 불러오기');return attachAvatarFrames(data||[])}
   async function addComment(pubId,body,parentId=null){const text=String(body||'').trim().slice(0,2000);if(!text)throw new Error('댓글 내용을 입력해 주세요.');const {error}=await client.rpc('add_publication_comment',{p_publication:pubId,p_body:text,p_parent:parentId});fail(error,'댓글 등록')}
   async function deleteComment(id){const {error}=await client.from('publication_comments').delete().eq('id',id);fail(error,'피드백 삭제')}
-  async function blockUser(targetUserId){const target=String(targetUserId||'');if(!target||target===uid())throw new Error('차단할 수 없는 사용자입니다.');const {error}=await client.from('blocks').insert({blocker_id:uid(),blocked_id:target});if(error&&error.code!=='23505')fail(error,'사용자 차단');return true}
+  async function blockUser(targetUserId){const target=String(targetUserId||'');if(!target||target===uid())throw new Error('차단할 수 없는 사용자예요.');const {error}=await client.from('blocks').insert({blocker_id:uid(),blocked_id:target});if(error&&error.code!=='23505')fail(error,'사용자 차단');return true}
   async function unblockUser(targetUserId){const {error}=await client.from('blocks').delete().eq('blocker_id',uid()).eq('blocked_id',targetUserId);fail(error,'차단 해제');return true}
   async function blockedUsers(){const {data,error}=await client.rpc('get_blocked_users');fail(error,'차단 목록 불러오기');return data||[]}
   async function reportContent(payload){
@@ -248,7 +250,7 @@
   async function toggleFeatureVote(featureId,currently){if(currently){const {error}=await client.from('feature_votes').delete().eq('feature_id',featureId).eq('user_id',uid());fail(error,'공감 취소');return false}else{const {error}=await client.from('feature_votes').insert({feature_id:featureId,user_id:uid()});fail(error,'공감');return true}}
   async function submitContact(title,body){const {error}=await client.from('support_tickets').insert({user_id:uid(),title,body,category:'contact',screen:'운영자 문의',app_version:'20261009-operator-v3'});fail(error,'운영자 문의')}
   // kind: 'contact' (운영자 문의) or 'bug' (버그 제보). One extra row tells whether there is more.
-  async function myTickets(kind,offset=0){const {data,error}=await client.from('support_tickets').select('id,title,body,screen,created_at').eq('user_id',uid()).eq('category',kind).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+20);fail(error,kind==='bug'?'보낸 제보':'보낸 문의');return data||[]}
+  async function myTickets(kind,offset=0){const {data,error}=await client.from('support_tickets').select('id,title,body,screen,created_at').eq('user_id',uid()).eq('category',kind).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+20);fail(error,kind==='bug'?'제보 내역':'문의 내역');return data||[]}
   async function mySupportReplies(id,offset=0){const {data,error}=await client.rpc('my_support_replies',{p_id:id,p_offset:offset});fail(error,'문의 답변');return data||[]}
   async function submitBugReport(title,body,screen){const {error}=await client.from('support_tickets').insert({user_id:uid(),title,body,screen,app_version:'20261007-operator-v1'});fail(error,'버그 제보')}
   async function operatorMessages(){const {data,error}=await client.from('operator_messages').select('*').order('created_at',{ascending:false}).limit(100);fail(error,'운영자 알림');const {data:reads,error:re}=await client.from('operator_message_reads').select('message_id').eq('user_id',uid());fail(re,'알림 읽음 상태');const seen=new Set((reads||[]).map(x=>x.message_id));return (data||[]).map(x=>({...x,read:seen.has(x.id)}))}
@@ -264,13 +266,13 @@
       client.rpc('export_my_data'),client.rpc('export_my_error_logs')
     ]);
     fail(error,'내 데이터 내보내기');fail(errorLogsError,'오류 기록 내보내기');
-    if(!data||typeof data!=='object')throw new Error('내보낼 데이터를 만들지 못했습니다.');
+    if(!data||typeof data!=='object')throw new Error('내보낼 데이터를 만들지 못했어요.');
     return {...data,client_error_logs:Array.isArray(errorLogs)?errorLogs:[]};
   }
   async function restoreData(backup){
     const {data,error}=await client.rpc('restore_my_data',{p_backup:backup});
     fail(error,'내 데이터 복원');
-    if(!data||typeof data!=='object')throw new Error('복원 결과를 확인하지 못했습니다.');
+    if(!data||typeof data!=='object')throw new Error('복원 결과를 확인하지 못했어요.');
     return data;
   }
   async function deleteAccount(){const {data,error}=await client.functions.invoke('delete-account',{body:{confirm:true}});fail(error,'계정 삭제');return data}
@@ -279,8 +281,8 @@
   function toDateOnly(v){if(!v)return today();const t=Date.parse(v);if(Number.isFinite(t))return new Date(t).toISOString().slice(0,10);const m=String(v).match(/(20\d{2})[^0-9]+(\d{1,2})[^0-9]+(\d{1,2})/);return m?`${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`:today()}
   async function legacyAvailable(){const {data,error}=await client.from('site_state').select('data').eq('user_id',uid()).maybeSingle();if(error)return false;return !!(data?.data&&Object.keys(data.data).length)}
   async function migrateLegacy(){
-    const profile=await ensureProfile();if(profile.legacy_migrated_at)throw new Error('이미 기존 데이터 가져오기를 완료했습니다.');
-    const {data,error}=await client.from('site_state').select('data').eq('user_id',uid()).maybeSingle();fail(error,'기존 데이터 확인');if(!data?.data)throw new Error('현재 계정에서 기존 데이터를 찾지 못했습니다.');
+    const profile=await ensureProfile();if(profile.legacy_migrated_at)throw new Error('이미 기존 데이터 가져오기를 완료했어요.');
+    const {data,error}=await client.from('site_state').select('data').eq('user_id',uid()).maybeSingle();fail(error,'기존 데이터 확인');if(!data?.data)throw new Error('현재 계정에서 기존 데이터를 찾지 못했어요.');
     const s=data.data,summary={records:0,projects:0,ideas:0,works:0,events:0,finance:0,habits:0};
     const fresh=legacyValue(s,'records',true),diary=legacyValue(s,'diary',true),books=legacyValue(s,'books',true);
     const rr=[...fresh.map(x=>({...x,category:x.category||'생각'})),...diary.map(x=>({...x,category:'일상'})),...books.map(x=>({...x,category:'독서'}))].map((x,i)=>({user_id:uid(),legacy_id:String(x.id??`record-${i}`),category:['일상','생각','독서','회고'].includes(x.category)?x.category:'생각',entry_date:toDateOnly(x.date||x.createdAt),title:String(x.title||`${x.category||'기록'} 기록`).slice(0,120),body:String(x.body||'').slice(0,12000),tags:[]}));
@@ -296,7 +298,7 @@
     const ff=legacyValue(s,'finance_transactions',true).map((x,i)=>({user_id:uid(),legacy_id:String(x.id||`finance-${i}`),tx_type:['expense','income','balance'].includes(x.type)?x.type:'expense',amount:Math.max(0,Number(x.amount)||0),title:String(x.title||x.balanceName||'기존 거래').slice(0,120),category:String(x.category||'기타').slice(0,80),tx_date:toDateOnly(x.date)}));
     if(ff.length){const {error:e}=await client.from('finance_transactions').insert(ff);fail(e,'기존 가계부 가져오기');summary.finance=ff.length}
     const hh=legacyValue(s,'habit_templates',true).map((x,i)=>({user_id:uid(),legacy_id:String(x.id||`habit-${i}`),name:String(x.name||'체크리스트').slice(0,120),schedule:{type:'daily'}}));
-    if(hh.length){const {error:e}=await client.from('habits').insert(hh);fail(e,'기존 체크리스트 가져오기');summary.habits=hh.length}
+    if(hh.length){const {error:e}=await client.from('habits').insert(hh);fail(e,'기존 습관 가져오기');summary.habits=hh.length}
     const fg=legacyValue(s,'final_goal',false),fd=legacyValue(s,'final_goal_deadline',false);if(fg){await client.from('goals').upsert({user_id:uid(),kind:'final',period_key:'',title:String(fg).slice(0,500),deadline:fd||null},{onConflict:'user_id,kind,period_key'})}
     for(const [k,v] of Object.entries(s)){if(!k.startsWith('monthly_goal_')||k.startsWith('monthly_goal_note_'))continue;const m=k.match(/^monthly_goal_(\d{4})_(\d{1,2})$/);if(!m)continue;const mk=`${m[1]}-${String(Number(m[2])+1).padStart(2,'0')}`,title=legacyValue(s,k,false),note=legacyValue(s,`monthly_goal_note_${m[1]}_${m[2]}`,false);if(title)await client.from('goals').upsert({user_id:uid(),kind:'monthly',period_key:mk,title:String(title).slice(0,500),note:String(note||'').slice(0,2000)},{onConflict:'user_id,kind,period_key'})}
     const {error:pe}=await client.from('profiles').update({legacy_migrated_at:new Date().toISOString()}).eq('id',uid());fail(pe,'마이그레이션 완료 표시');return summary;

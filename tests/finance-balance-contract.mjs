@@ -21,7 +21,7 @@ const result=currentBalance([
   {tx_type:'income',amount:999999,tx_date:'2026-10-04'}
 ],'2026-10-03');
 assert.equal(result.starting,370000,'같은 이름의 시작 잔액은 최신 값만 사용해야 한다.');
-assert.equal(result.total,430000,'시작 잔액에 오늘까지의 전체 순흐름을 반영해야 한다.');
+assert.equal(result.total,430000,'시작 잔액에 오늘까지의 전체 합계을 반영해야 한다.');
 
 const searchRows=[
   {id:'1',tx_type:'expense',title:'점심 식사',category:'식비',tx_date:'2026-10-03',created_at:'2026-10-03T12:00:00Z'},
@@ -44,7 +44,7 @@ assert.match(html,/id="financeSearchType"/);
 assert.match(html,/id="financeSearchName"/);
 assert.match(html,/id="financeSearchCategory"/);
 assert.match(html,/id="financeBudgetRemaining"/);
-assert.match(html,/>순흐름<\/span>\s*<span id="financeNet"/);
+assert.match(html,/>합계<\/span>\s*<span id="financeNet"/);
 assert.doesNotMatch(app,/Finance\.currentBalance\(state\.finance/,'과거 잔액 계산을 새 예산 요약에 사용하지 않는다.');
 assert.match(app,/budgetUI\.render\(mk,state\.finance/,'검색으로 거른 목록 대신 해당 계정의 거래 원본으로 월 예산을 계산한다.');
 assert.match(app,/Finance\.filterRows\(month,filters\)/);

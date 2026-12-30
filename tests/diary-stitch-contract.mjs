@@ -64,11 +64,11 @@ assert.match(pub,/data-edit-diary="r1"/);assert.match(pub,/data-publish="diary:r
 assert.ok(pub.indexOf('a.jpg')<pub.indexOf('b.jpg'),'photos in sort order');assert.match(pub,/data-lightbox="https:\/\/x\/a\.jpg"/);assert.match(pub,/alt="창가"/);
 assert.match(pub,/<details data-diary-menu><summary [^>]*aria-label="일기 메뉴"/);assert.match(pub,/data-collapsible/);assert.match(pub,/data-toggle-copy aria-expanded="false">더보기/);
 const plain=D.card({id:'r2',entry_date:'2026-11-24',mood:'',title:'',body:'',record_media:[]});
-assert.match(plain,/text-\[#8E928F\][^>]*>오늘의 일기</,'untitled diary shows a muted 오늘의 일기');
+assert.match(plain,/text-\[#6B726D\][^>]*>오늘의 일기</,'untitled diary shows a muted 오늘의 일기');
 assert.match(plain,/data-publish="diary:r2">광장 공유/);assert.doesNotMatch(plain,/광장 공개|공유 취소|data-collapsible|data-lightbox/);
 assert.doesNotMatch(pub+plain,/\sstyle="|\son[a-z]+="/);
-assert.match(D.empty('none'),/아직 작성한 일기가 없습니다\./);assert.doesNotMatch(D.empty('none'),/검색 초기화/);
-assert.match(D.empty('search'),/조건에 맞는 일기가 없습니다\./);assert.match(D.empty('search'),/data-diary-search-reset>검색 초기화/);
+assert.match(D.empty('none'),/작성한 일기가 없어요\./);assert.doesNotMatch(D.empty('none'),/검색 초기화/);
+assert.match(D.empty('search'),/조건에 맞는 일기가 없어요\./);assert.match(D.empty('search'),/data-diary-search-reset>검색 초기화/);
 const th=D.thumbs([{id:'m1'}],[{url:'blob:x'}],id=>urls[id]);
 assert.match(th,/data-remove-diary-media="m1" aria-label="사진 삭제"/);assert.match(th,/data-remove-new-diary-photo="0" aria-label="사진 제외"/);assert.match(th,/src="blob:x"/);
 // Mood chips mirror the select; tapping the chosen mood clears it.

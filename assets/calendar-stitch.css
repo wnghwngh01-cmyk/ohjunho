@@ -21,3 +21,14 @@ body:has(#page-calendar.active) .topbar{display:none!important}
 #page-calendar [data-event-toggle]::before{content:'';position:absolute;inset:-14px}
 #page-calendar [data-select-day]:focus-visible,#page-calendar [data-habit-toggle]:focus-visible{outline:2px solid #1E3A2F;outline-offset:-2px}
 @media(max-width:359px){#page-calendar{padding-left:8px;padding-right:8px}}
+/* 44px touch targets (2026-12-30): month arrows and row buttons grow invisibly, form controls really are 44px tall. */
+#page-calendar :is(#calPrev,#calToday,#calNext,[data-edit-event],[data-delete-event]){position:relative}
+#page-calendar :is(#calPrev,#calToday,#calNext,[data-edit-event],[data-delete-event])::before{content:'';position:absolute;inset:-10px -2px}
+#page-calendar #calPrev::before{inset:-6px -3px -6px -9px}
+#page-calendar #calToday::before{inset:-10px -3px}
+#page-calendar #calNext::before{inset:-6px -9px -6px -3px}
+#page-calendar details>summary,#page-calendar label:has(#eventImportant){min-height:44px}
+#page-calendar details :is(input:not([type=checkbox]),select),#page-calendar :is(#eventCancel,#eventAdd,#habitCancel,#habitAdd){min-height:44px}
+#page-calendar :is(#eventAdd,#eventCancel,#habitAdd,#habitCancel){min-width:56px}
+#page-calendar :is([data-edit-habit],[data-delete-habit]){min-height:44px;min-width:36px;margin-left:0;padding:0 8px}
+#page-calendar .stitch-day-chip span{min-width:34px;height:44px}

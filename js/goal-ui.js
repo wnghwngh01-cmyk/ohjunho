@@ -25,23 +25,23 @@
   }
   const head=(label,strong,kind)=>`<div class="flex items-center justify-between gap-2">${chip(label,strong)}<button type="button" class="min-h-[44px] min-w-[44px] px-2 -mr-2 -my-2 inline-flex items-center justify-end text-[13px] font-medium text-[#1E3A2F] whitespace-nowrap" data-goal-edit="${kind}" aria-label="${label} 수정">수정</button></div>`;
   const title=text=>`<h2 class="mt-2.5 text-[18px] font-bold leading-snug text-[#1A1C1A] break-keep break-words">${esc(text)}</h2>`;
-  const note=(name,text)=>text?.trim()?`${LINE}<div data-collapsible><p class="text-xs text-[#8E928F]">${name}</p><p class="collapsible-text mt-1.5 text-[15px] leading-relaxed text-[#424844]">${esc(text)}</p><button type="button" class="text-expand hidden mt-1 min-h-[44px] px-1 -ml-1 -mb-2 inline-flex items-center text-[13px] font-medium text-[#1E3A2F]" data-toggle-copy aria-expanded="false">더보기</button></div>`:'';
+  const note=(name,text)=>text?.trim()?`${LINE}<div data-collapsible><p class="text-xs text-[#6B726D]">${name}</p><p class="collapsible-text mt-1.5 text-[15px] leading-relaxed text-[#424844]">${esc(text)}</p><button type="button" class="text-expand hidden mt-1 min-h-[44px] px-1 -ml-1 -mb-2 inline-flex items-center text-[13px] font-medium text-[#1E3A2F]" data-toggle-copy aria-expanded="false">더보기</button></div>`:'';
   const outline='w-full min-h-[44px] rounded-xl bg-white border border-[#E9E8E5] text-sm font-medium';
   function finalCard(goal,today){
-    if(!filled(goal))return `<section class="${CARD} p-4 space-y-3">${chip('최종 목표',true)}<p class="text-sm text-[#8E928F]">오래 바라볼 목표를 하나 정해 보세요.</p><button type="button" class="${outline} text-[#1E3A2F]" data-goal-edit="final">최종 목표 정하기</button></section>`;
+    if(!filled(goal))return `<section class="${CARD} p-4 space-y-3">${chip('최종 목표',true)}<p class="text-sm text-[#6B726D]">최종 목표가 없어요.</p><button type="button" class="${outline} text-[#1E3A2F]" data-goal-edit="final">최종 목표 추가</button></section>`;
     const d=dday(goal.deadline,today);
-    return `<section class="${CARD} p-4">${head('최종 목표',true,'final')}${title(goal.title)}${d?`<div class="mt-2.5 flex items-center gap-1.5 text-[13px] whitespace-nowrap" data-goal-dday>${CALENDAR}<span class="text-[#424844]">${d.date}</span><span class="${d.past?'font-normal text-[#8E928F]':'font-bold text-[#1E3A2F]'} ml-1">${d.label}</span></div>`:''}${note('이루고 싶은 이유',goal.note)}</section>`;
+    return `<section class="${CARD} p-4">${head('최종 목표',true,'final')}${title(goal.title)}${d?`<div class="mt-2.5 flex items-center gap-1.5 text-[13px] whitespace-nowrap" data-goal-dday>${CALENDAR}<span class="text-[#424844]">${d.date}</span><span class="${d.past?'font-normal text-[#6B726D]':'font-bold text-[#1E3A2F]'} ml-1">${d.label}</span></div>`:''}${note('이유',goal.note)}</section>`;
   }
   function monthlyCard(goal,period,last){
     const label=monthLabel(period);
-    if(filled(goal))return `<section class="${CARD} p-4">${head(label,false,'monthly')}${title(goal.title)}${note('구체적인 행동',goal.note)}</section>`;
-    const intro=`${chip(label,false)}<p class="text-sm text-[#8E928F]">이번 달에 실천할 일을 하나 정해 보세요.</p>`;
-    if(!last)return `<section class="${CARD} p-4 space-y-3">${intro}<button type="button" class="${outline} text-[#1E3A2F]" data-goal-edit="monthly">${label} 정하기</button></section>`;
-    return `<section class="${CARD} p-4 space-y-3">${intro}<div class="flex items-center gap-2"><span class="text-xs text-[#8E928F] shrink-0">지난달 목표</span><span class="text-[13px] text-[#424844] truncate min-w-0">${esc(last.title)}</span></div><div class="space-y-2"><button type="button" class="w-full min-h-[44px] rounded-xl bg-[#1E3A2F] text-sm font-medium text-white" data-goal-edit="monthly">${label} 정하기</button><button type="button" class="${outline} text-[#424844]" data-goal-carry>지난달 목표 이어 쓰기</button></div></section>`;
+    if(filled(goal))return `<section class="${CARD} p-4">${head(label,false,'monthly')}${title(goal.title)}${note('실천 방법',goal.note)}</section>`;
+    const intro=`${chip(label,false)}<p class="text-sm text-[#6B726D]">이번 달 목표가 없어요.</p>`;
+    if(!last)return `<section class="${CARD} p-4 space-y-3">${intro}<button type="button" class="${outline} text-[#1E3A2F]" data-goal-edit="monthly">${label} 추가</button></section>`;
+    return `<section class="${CARD} p-4 space-y-3">${intro}<div class="flex items-center gap-2"><span class="text-xs text-[#6B726D] shrink-0">지난달 목표</span><span class="text-[13px] text-[#424844] truncate min-w-0">${esc(last.title)}</span></div><div class="space-y-2"><button type="button" class="w-full min-h-[44px] rounded-xl bg-[#1E3A2F] text-sm font-medium text-white" data-goal-edit="monthly">${label} 추가</button><button type="button" class="${outline} text-[#424844]" data-goal-carry>지난달 목표 불러오기</button></div></section>`;
   }
   function pastCard(past,open=false){
     if(!past.length)return'';
-    const row=g=>`<div class="py-3 last:pb-0"><p class="text-xs text-[#8E928F]">${Number(g.period_key.slice(0,4))}년 ${Number(g.period_key.slice(5,7))}월</p><p class="mt-1 text-[15px] font-bold text-[#1A1C1A] break-words">${esc(g.title)}</p>${g.note?.trim()?`<p class="mt-1 text-[13px] text-[#424844] whitespace-pre-wrap break-words">${esc(g.note)}</p>`:''}</div>`;
+    const row=g=>`<div class="py-3 last:pb-0"><p class="text-xs text-[#6B726D]">${Number(g.period_key.slice(0,4))}년 ${Number(g.period_key.slice(5,7))}월</p><p class="mt-1 text-[15px] font-bold text-[#1A1C1A] break-words">${esc(g.title)}</p>${g.note?.trim()?`<p class="mt-1 text-[13px] text-[#424844] whitespace-pre-wrap break-words">${esc(g.note)}</p>`:''}</div>`;
     return `<details class="${CARD} group"${open?' open':''}><summary class="list-none cursor-pointer px-4 min-h-[52px] flex items-center justify-between"><span class="text-sm font-bold text-[#1A1C1A]">지난 목표 ${past.length}개</span><svg class="w-5 h-5 text-[#8E928F] transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="px-4 pb-4"><div class="divide-y divide-[#F0EFEA] border-t border-[#F0EFEA]">${past.map(row).join('')}</div></div></details>`;
   }
   global.HaruGoalUI={dday,monthLabel,previousMonth,filled,split,finalCard,monthlyCard,pastCard};

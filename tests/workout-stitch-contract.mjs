@@ -46,7 +46,7 @@ const db={today:()=>'2026-11-21',listWorkout:async()=>sectionsData,listProtein:a
 api.init({db,notify(){}});
 // Empty states.
 await api.load();
-assert.match(els.workoutSections.innerHTML,/아직 만든 부위가 없습니다\./);assert.match(els.proteinList.innerHTML,/이 날짜에는 아직 기록이 없습니다\./);
+assert.match(els.workoutSections.innerHTML,/만든 부위가 없어요\./);assert.match(els.proteinList.innerHTML,/이 날짜에는 기록이 없어요\./);
 assert.equal(els.proteinDateText.textContent,'11월 21일 (토)');assert.equal(els.proteinDateLabel.textContent,'오늘 섭취량');assert.equal(els.proteinTotal.textContent,'0');
 // Filled.
 sectionsData=[{id:'s1',name:'가슴',exercises:[{id:'e1',name:'벤치프레스',memo:'다음 <b>',sets:[{weight:60,reps:10},{weight:60,reps:8},{weight:55,reps:10}]},{id:'e2',name:'푸시업',memo:'',sets:[{weight:0,reps:20},{weight:0,reps:15}]},{id:'e3',name:'새 운동',memo:'',sets:[]}]},{id:'s2',name:'어깨',exercises:[]}];
@@ -54,7 +54,7 @@ proteinRows=[{id:'p1',label:'',grams:30},{id:'p2',label:'계란 2개',grams:12.5
 await api.load();
 const w=els.workoutSections.innerHTML,p=els.proteinList.innerHTML;
 assert.match(w,/3세트 · 60kg × 10회/);assert.match(w,/2세트 · 20회/,'bodyweight shows reps only');assert.match(w,/>1세트</,'no sets yet');
-assert.match(w,/운동 3개/);assert.match(w,/운동 0개/);assert.match(w,/아직 운동이 없습니다\. 아래에서 추가해 보세요\./);
+assert.match(w,/운동 3개/);assert.match(w,/운동 0개/);assert.match(w,/운동이 없어요\. 아래에서 추가해 주세요\./);
 assert.match(w,/다음 &lt;b&gt;/,'memo escaped');assert.doesNotMatch(w,/\sstyle="/);
 // Order inside an opened exercise: sets → add set → memo → name → save → history → delete.
 const body=w.slice(w.indexOf('data-exercise="e1"'));const order=['data-set-list','data-add-set','data-exercise-memo','data-exercise-name','data-save-exercise','data-show-history','data-delete-exercise'].map(k=>body.indexOf(k));

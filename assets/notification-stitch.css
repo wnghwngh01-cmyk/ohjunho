@@ -10,7 +10,7 @@ body:has(#page-notifications.active),.app-main:has(#page-notifications.active){b
 #page-notifications [data-notification-open]:focus-visible{outline:none}
 #page-notifications [data-notification-key]:has([data-notification-open]:focus-visible){outline:2px solid #1E3A2F;outline-offset:-2px;border-radius:16px}
 :is(#page-notifications,#notificationPublicationModal) .text-expand{margin-top:-12px;text-decoration:none}
-:is(#page-notifications,#notificationPublicationModal) .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+:is(#page-notifications,#notificationPublicationModal) .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 :is(#page-notifications,#notificationPublicationModal) .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 #page-notifications .collapsible-text.clamped{-webkit-line-clamp:2}
 #notificationPublicationModal .collapsible-text.clamped{-webkit-line-clamp:4}

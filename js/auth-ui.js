@@ -7,11 +7,11 @@
   const TEXT={
     offline:'인터넷 연결을 확인해 주세요.',
     limit:'요청이 너무 많아요. 잠시 후 다시 시도해 주세요.',
-    server:'잠시 문제가 생겼어요. 잠시 후 다시 시도해 주세요.',
+    server:'일시적인 오류가 발생했어요. 잠시 후 다시 시도해 주세요.',
     email:'이메일 주소를 다시 확인해 주세요.',
     short:'비밀번호는 8자 이상이어야 해요.',
-    weak:'너무 쉬운 비밀번호예요. 다른 비밀번호로 정해 주세요.',
-    differ:'비밀번호가 서로 달라요.'
+    weak:'안전하지 않은 비밀번호예요. 다른 비밀번호를 입력해 주세요.',
+    differ:'비밀번호가 일치하지 않아요.'
   };
 
   // Problems that have nothing to do with what was typed. They go above the card, never as the server's own wording.
@@ -144,10 +144,10 @@
       event.preventDefault();view.notice();fieldError(code);
       if(code.value.length!==6)return fieldError(code,'인증번호 6자리를 입력해 주세요.');
       const done=busy(root,byId('signupCodeSubmit'),'확인하는 중…');let failed=null;
-      try{const data=await DB.verifySignupOtp(signup.email,code.value);if(!data.session)throw new Error('인증 세션을 만들지 못했습니다.')}catch(error){failed=error}
+      try{const data=await DB.verifySignupOtp(signup.email,code.value);if(!data.session)throw new Error('인증 세션을 만들지 못했어요.')}catch(error){failed=error}
       done();signup.wait.draw();if(!failed)return askPassword();
       console.error('가입 이메일 인증',failed);const problem=serviceError(failed);
-      if(problem)view.notice(problem);else fieldError(code,'인증번호가 틀렸거나 시간이 지났어요.');
+      if(problem)view.notice(problem);else fieldError(code,'인증번호가 올바르지 않거나 만료됐어요.');
     }
     async function resendCode(){
       view.notice();fieldError(code);const done=busy(root,byId('signupOtpResend'),'보내는 중…');
@@ -164,7 +164,7 @@
         await enter();newPassword.value=confirmation.value='';signup.verified=false;
       }catch(error){
         console.error('회원가입 완료',error);const c=errorCode(error);
-        if(c==='weak_password')fieldError(newPassword,TEXT.weak);else view.notice(serviceError(error)||'가입을 마치지 못했어요. 잠시 후 다시 시도해 주세요.');
+        if(c==='weak_password')fieldError(newPassword,TEXT.weak);else view.notice(serviceError(error)||'가입하지 못했어요. 잠시 후 다시 시도해 주세요.');
       }finally{done()}
     }
     // The email was confirmed earlier but the app was closed before a password was chosen.

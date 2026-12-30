@@ -12,3 +12,14 @@ body:has(#page-today.active) .topbar{display:none!important}
 /* Small Stitch checkboxes keep their size but get a 44px invisible touch target. */
 #page-today [data-habit-toggle],#page-today [data-todo-toggle],#page-today [data-event-toggle],#page-today [aria-disabled="true"]{position:relative}
 #page-today [data-habit-toggle]::before,#page-today [data-todo-toggle]::before,#page-today [data-event-toggle]::before{content:'';position:absolute;inset:-12px}
+/* Text buttons and thin rows keep their look; an invisible area makes them 44px tall (2026-12-30). */
+#page-today :is(#todayGoalCard button,#todayNotifications,section button[data-go],#todayHabitSettings,#todayProteinOpen,[data-today-finance-type]){position:relative}
+#page-today :is(#todayGoalCard button,section button[data-go],#todayHabitSettings,#todayProteinOpen,[data-today-finance-type],#todayNotifications)::before{content:'';position:absolute;inset:-13px -8px}
+#page-today #todayGoalCard button::before{inset:-11px 0}
+#page-today #todayNotifications::before{inset:-3px}
+#page-today [data-today-finance-type]::before{inset:-8px 0}
+#page-today :is([data-todo-toggle],[data-event-toggle])::before{inset:-13px}
+#page-today [data-habit-toggle]::before{inset:-15px}
+#page-today :is(#todayTodoInput,#todayTodoAdd,#todayProteinLabel,#todayProteinGrams,#todayProteinAdd,#todayFinanceTitle,#todayFinanceAmount,#todayFinanceCategory,#todayFinanceAdd,#quickRecordSave){min-height:44px}
+#page-today :is([data-todo-move],[data-todo-delete]){position:relative}
+#page-today :is([data-todo-move],[data-todo-delete])::before{content:'';position:absolute;inset:-12px -2px}

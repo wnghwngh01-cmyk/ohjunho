@@ -17,11 +17,11 @@ assert.match(html,/id="notificationBadge"/);
 assert.match(html,/id="notificationReminders"/);
 for(const id of ['notificationDeviceEnabled','notificationMorningEnabled','notificationMorningTime','notificationEveningEnabled','notificationEveningTime','notificationCommunityEnabled'])assert.match(html,new RegExp(`id="${id}"`));
 assert.match(html,/id="notificationPublicationModal"/);
-assert.match(html,/notification-ui\.js\?v=20261228-settings-v1/);
+assert.match(html,/notification-ui\.js\?v=20261230-polish-v1/);
 assert.match(css,/\.notification-badge\{[^}]*width:7px;[^}]*height:7px;[^}]*#e74c3c/);
 assert.match(ui,/@capacitor|LocalNotifications/);
-assert.match(ui,/title:'☀️ 좋은 아침이에요!'/);
-assert.match(ui,/title:'🌙 오늘 하루는 어떠셨나요\?'/);
+assert.match(ui,/title:'아침 알림'/);
+assert.match(ui,/title:'저녁 알림'/);
 // Daily reminders are one-shot exact alarms over a rolling window (refreshed on launch/resume), not plugin repeats,
 // because the plugin re-arms repeats with a non-wakeup alarm that Doze can delay.
 assert.match(ui,/schedule:\{at:slot\.at,allowWhileIdle:true\}/);
@@ -45,7 +45,7 @@ assert.match(migration,/c\.created_at >= now\(\) - interval '7 days'/);
 assert.match(migration,/c\.user_id <> auth\.uid\(\)/);
 assert.match(migration,/admin_private\.case_replies/);
 assert.match(migration,/notification_states/);
-assert.match(sw,/daily-life-shell-v161/);
-assert.match(sw,/notification-ui\.js\?v=20261228-settings-v1/);
+assert.match(sw,/daily-life-shell-v162/);
+assert.match(sw,/notification-ui\.js\?v=20261230-polish-v1/);
 
 console.log('notifications contract PASS');

@@ -25,8 +25,8 @@ assert.match(importer,/Missing Stitch markup: header/,'the importer removes the 
 for(const id of ['profile-card','user-avatar-initial','user-name','user-streak'])assert.match(section,new RegExp(`id="${id}"`));
 assert.match(app,/MoreProfile\.view\(p,u\)/);
 // Sections and the 18 Stitch rows, in order, each routed.
-for(const label of ['생활 · DAILY LIFE','하루 쉼터 · PLAY','관리 · CONTROL (&amp;|&) SOCIAL','도움 · SUPPORT (&amp;|&) SYSTEM'])assert.match(section,new RegExp(label));
-for(const title of ['오늘의 하루','캘린더','일기','가계부','운동 기록','기록','독서록','아이디어','1 to 25','검 강화하기','오늘 화면 설정','목표 설정','광장','통합 검색','버그 제보','운영자 1:1 문의','창작자 후원하기','앱 환경 설정'])assert.match(section,new RegExp(`tracking-tight">${title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}<`));
+assert.doesNotMatch(section,/DAILY LIFE|CONTROL|SUPPORT/);for(const label of ['>생활<','>하루 쉼터<','>관리<','>도움<'])assert.match(section,new RegExp(label));
+for(const title of ['오늘','캘린더','일기','가계부','운동 기록','기록','독서록','아이디어','1 to 25','검 강화하기','오늘 화면 설정','목표 설정','광장','통합 검색','버그 제보','운영자 1:1 문의','후원하기','설정'])assert.match(section,new RegExp(`tracking-tight">${title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}<`));
 const routes=[...section.matchAll(/data-go="([^"]+)" role="button"/g)].map(match=>match[1]);
 assert.deepEqual(routes,['settings','today','calendar','diary','personal','workout','records','books','lab','shelter','forge','today-settings','goals','square','search','bug','contact','support','settings']);
 assert.equal((section.match(/p-3\.5 cursor-pointer tap-active transition-colors/g)||[]).length,18,'Stitch row markup (p-3.5) is used for every menu row');
@@ -66,9 +66,9 @@ assert.doesNotMatch(section,/<path d="M6 10h4"><\/path><path d="M14 10h4"><\/pat
 assert.match(importer,/bug icon \(previous More page\)/);
 assert.match(app,/\[data-go\]\[role="button"\]/);
 // Cache busting.
-assert.match(html,/more-stitch\.generated\.css\?v=20261120-more-v9/);
-assert.match(html,/more-stitch\.css\?v=20261120-more-v7/);
-assert.match(sw,/more-stitch\.generated\.css\?v=20261120-more-v9/);
-assert.match(sw,/more-stitch\.css\?v=20261120-more-v7/);
+assert.match(html,/more-stitch\.generated\.css\?v=20261230-polish-v1/);
+assert.match(html,/more-stitch\.css\?v=20261230-polish-v1/);
+assert.match(sw,/more-stitch\.generated\.css\?v=20261230-polish-v1/);
+assert.match(sw,/more-stitch\.css\?v=20261230-polish-v1/);
 
 console.log('More Stitch v7 contract PASS');

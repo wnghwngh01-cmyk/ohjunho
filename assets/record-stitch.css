@@ -15,7 +15,7 @@ body:has(#page-records.active),.app-main:has(#page-records.active){background:#F
 #page-records #recordDate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #page-records #recordSearch::-webkit-search-cancel-button{-webkit-appearance:none}
 /* Record body: keep the writer's line breaks; four lines until 더보기 (activateCollapsibleText in app.js). */
-#page-records .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-records .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 #page-records .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 /* Stitch draws the photo × at 24px, 더보기 at 32px and 전체/즐겨찾기 at 36px; keep the look, give them a 44px touch area. */
 #page-records [data-record-filter]::before{content:'';position:absolute;inset:-4px 0}

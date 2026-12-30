@@ -30,11 +30,11 @@ assert.equal(N.timeLabel(new Date(2026,11,27,23,50),new Date(2026,11,28,0,5)),'1
 assert.equal(N.clockLabel(new Date(2026,11,27,21,10)),'12월 27일 21:10');
 const items=[{key:'event:2026-12-28:e1',group:'today',icon:'event',title:'오늘 일정',body:'<b>치과</b>',read:false},{key:'operator:o1',icon:'notice',title:'안내',body:'긴 글',createdAt:ago(10),read:true},{key:'comment:c1',icon:'comment',title:'댓글',body:'내용',createdAt:ago(10),read:false}];
 const out=N.list(items,now);
-assert.ok(out.indexOf('오늘 챙길 일')<out.indexOf('새로운 소식'));assert.match(out,/&lt;b&gt;치과/);assert.equal(out.split('data-notification-dot').length-1,2);assert.equal(out.split('data-notification-delete').length-1,3);
+assert.ok(out.indexOf('오늘 일정·할 일')<out.indexOf('받은 알림'));assert.match(out,/&lt;b&gt;치과/);assert.equal(out.split('data-notification-dot').length-1,2);assert.equal(out.split('data-notification-delete').length-1,3);
 assert.equal(out.split('data-toggle-copy').length-1,1,'only operator notices expand');assert.doesNotMatch(out,/\sstyle="|\son[a-z]+="/);
 assert.equal(N.summary(items),'새 알림 2개');assert.equal(N.summary([]),'새 알림 없음');
-assert.doesNotMatch(N.list(items.slice(0,1),now),/새로운 소식/);assert.doesNotMatch(N.list(items.slice(1),now),/오늘 챙길 일/);assert.match(N.list([]),/새로운 알림이 없습니다\./);
+assert.doesNotMatch(N.list(items.slice(0,1),now),/받은 알림/);assert.doesNotMatch(N.list(items.slice(1),now),/오늘 일정·할 일/);assert.match(N.list([]),/새로운 알림이 없어요\./);
 assert.match(N.comment({display_name:'<i>',parent_display_name:'서준',body:'a\n<b>',created_at:ago(5)},{reply:true},now),/pl-10[\s\S]*&lt;i&gt;[\s\S]*5분 전[\s\S]*@서준[\s\S]*a\n&lt;b&gt;/);
-assert.match(N.post({title:'글',body:'본문'},{source:'독서록'}),/댓글이 없습니다\./);assert.match(N.post({title:'글',body:''},{count:3,comments:'X'}),/댓글 3개/);
+assert.match(N.post({title:'글',body:'본문'},{source:'독서록'}),/댓글이 없어요\./);assert.match(N.post({title:'글',body:''},{count:3,comments:'X'}),/댓글 3개/);
 
 console.log('notification stitch contract: PASS');

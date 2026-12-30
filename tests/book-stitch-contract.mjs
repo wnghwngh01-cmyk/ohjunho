@@ -40,6 +40,6 @@ assert.match(plain,/제목 없는 책/);assert.match(plain,/저자 미입력/);a
 assert.doesNotMatch(plain,/공유 취소|광장 공개|data-collapsible|별점/,'no empty rating or note row');assert.doesNotMatch(shared+plain,/\sstyle="|\son[a-z]+="/);
 assert.match(B.card({id:'b3',title:'x'},{audience:'followers'}),/팔로워 공개/);
 assert.equal(B.stars('2').split('fill="currentColor"').length-1,2);assert.equal(B.stars('2').split('fill="none"').length-1,3);assert.equal(B.stars(''),'');assert.equal(B.stars('abc'),'');
-assert.match(B.empty('none'),/아직 남긴 독서록이 없어요\./);assert.match(B.empty('search'),/검색 결과가 없어요\.[\s\S]*검색 초기화/);assert.match(B.empty('status'),/이 상태의 책이 없어요\.[\s\S]*모든 상태 보기/);
+assert.match(B.empty('none'),/작성한 독서록이 없어요\./);assert.match(B.empty('search'),/검색 결과가 없어요\.[\s\S]*검색 초기화/);assert.match(B.empty('status'),/해당하는 책이 없어요\.[\s\S]*모든 상태 보기/);
 
 console.log('book stitch contract: PASS');

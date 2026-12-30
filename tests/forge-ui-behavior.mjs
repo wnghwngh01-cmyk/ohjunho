@@ -20,7 +20,7 @@ const shop=forge.shop(sword);assert.match(shop,/10강 벚꽃 뿔 사슴/);assert
 
 // Lists: escaped names, new sword names by level (never the stored old name), own graves only.
 const row={rank:1,user_id:'u2',display_name:'<b>달빛',sword_level:24,sword_name:'심연의 종언검',custom_name:'<i>보름이'};
-const ranking=forge.ranking([row]);assert.match(ranking,/&lt;b&gt;달빛/);assert.match(ranking,/24강 떡 찧던 달토끼 “&lt;i&gt;보름이”/);assert.doesNotMatch(ranking,/종언검/);assert.match(forge.ranking([]),/아직 올라온 검이 없어요/);
+const ranking=forge.ranking([row]);assert.match(ranking,/&lt;b&gt;달빛/);assert.match(ranking,/24강 떡 찧던 달토끼 “&lt;i&gt;보름이”/);assert.doesNotMatch(ranking,/종언검/);assert.match(forge.ranking([]),/등록된 검이 없어요/);
 const graves=forge.graveyard([{id:1,user_id:'me',author_name:'나',sword_level:21,hammer_count:87},{id:2,user_id:'you',author_name:'너',sword_level:20,hammer_count:64},{id:3,user_id:'me',author_name:'나',sword_level:20,publication_id:'p'}],'me');
 assert.equal(count(graves,'data-forge-obituary='),1);assert.match(graves,/부고를 알렸어요/);assert.match(graves,/나, 87번 강화/);
 const now=new Date(2026,11,29,18),records=forge.records([{outcome:'success',level_before:6,level_after:7,success_rate:70,stay_rate:26,destroy_rate:4,created_at:new Date(2026,11,29,15,20)},{outcome:'destroy',level_before:12,level_after:0,success_rate:40,stay_rate:50,destroy_rate:10,created_at:new Date(2026,11,27,15,20)}],now);

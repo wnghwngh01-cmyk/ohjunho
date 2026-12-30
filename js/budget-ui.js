@@ -10,7 +10,7 @@
       const user=scope(),e=entry(month);if(e.phase==='loading'||(!force&&e.phase==='ready'))return;
       const request=++e.request;e.phase='loading';onChange();
       try{const data=await db.getMonthBudget(month);if(user!==scope()||request!==e.request)return;e.data=data;e.phase='ready';e.message='';}
-      catch(error){if(user!==scope()||request!==e.request)return;e.phase='error';e.message=error.message||'예산을 불러오지 못했습니다.';}
+      catch(error){if(user!==scope()||request!==e.request)return;e.phase='error';e.message=error.message||'예산을 불러오지 못했어요.';}
       onChange();
     }
     function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
@@ -37,24 +37,24 @@
       if(e.phase!=='ready'){
         setSummary(null);
         summary.textContent='월별 예산';q('#financeBudgetRemaining').textContent=e.phase==='error'?'조회 실패':'불러오는 중';
-        q('#budgetUnassigned').textContent='';q('#budgetHint').textContent=e.phase==='error'?'예산 설정·수정을 펼쳐 다시 불러오기를 눌러 주세요. 입력 중인 값은 유지됩니다.':'저장된 예산을 확인하고 있습니다.';
+        q('#budgetUnassigned').textContent='';q('#budgetHint').textContent=e.phase==='error'?'예산 설정에서 다시 불러오기를 눌러 주세요. 입력한 내용은 유지돼요.':'예산을 불러오는 중…';
         q('#budgetSelected').hidden=true;
         if(e.phase==='idle')void load(month);return;
       }
       const stats=finance.budgetSummary(rows,month,e.data.items);
       setSummary(stats);
       summary.textContent=`월별 예산 · ${stats.configured?stats.categories.length+'개 분류 설정':'미설정'}`;
-      q('#budgetHint').textContent=e.data.status==='inherited'?`${e.data.source_month.slice(0,7)} 예산을 이어받을 예정입니다. 미래 월은 저장 전까지 미리보기입니다.`:e.data.status==='none'?'아직 이 달의 예산이 없습니다.':`${month} 저장된 예산입니다.`;
-      if(e.draft&&Object.keys(e.draft).length)q('#budgetHint').textContent+=' 입력 중인 값은 저장하기 전까지 아래 사용 현황에 반영되지 않습니다.';
+      q('#budgetHint').textContent=e.data.status==='inherited'?`${e.data.source_month.slice(0,7)} 예산이 이어서 적용될 예정이에요.`:e.data.status==='none'?'이 달의 예산이 없어요.':`${month} 예산이에요.`;
+      if(e.draft&&Object.keys(e.draft).length)q('#budgetHint').textContent+=' 입력한 금액은 저장 후 반영돼요.';
       q('#budgetUnassigned').textContent=stats.unbudgeted?`예산 미설정 분류 지출 ${money(stats.unbudgeted)}`:'';
-      if(!stats.configured)host.append(node('p','설정된 예산이 없습니다. 아래에서 지출 분류를 골라 추가해 주세요.','text-xs text-[#8E928F] leading-relaxed'));
+      if(!stats.configured)host.append(node('p','설정한 예산이 없어요. 아래에서 분류를 선택해 추가해 주세요.','text-xs text-[#6B726D] leading-relaxed'));
       // Stitch rows: [name + remaining] / [usage + percent] / meter. Over-budget rows use the coral variant.
       stats.categories.forEach(item=>{
         const over=item.remaining<0;
         const row=node('div',undefined,over?'space-y-1 p-2 rounded-xl bg-[#FDF0EE] border border-[#FAD4D1]':'space-y-1');
         const head=node('div',undefined,'flex items-center justify-between text-xs');
         head.append(node('span',item.category,over?'font-bold text-[#B45650]':'font-bold text-[#1A1C1A]'),node('span',over?`${money(-item.remaining)} 초과`:`${money(item.remaining)} 남음`,over?'font-bold text-[#B45650]':'font-semibold text-[#1E3A2F]'));
-        const usage=node('div',undefined,over?'flex items-center justify-between text-[11px] text-[#B45650]':'flex items-center justify-between text-[11px] text-[#8E928F]');
+        const usage=node('div',undefined,over?'flex items-center justify-between text-[11px] text-[#B45650]':'flex items-center justify-between text-[11px] text-[#6B726D]');
         usage.append(node('span',`${money(item.budget)} 중 ${money(item.used)} 사용`),node('span',item.budget?`${Math.round(item.used/item.budget*100)}% 사용`:item.used?'예산 초과':'0% 사용'));
         const meter=node('div',undefined,over?'w-full bg-[#FAD4D1] h-1.5 rounded-full overflow-hidden':'w-full bg-[#F4F3F0] h-1.5 rounded-full overflow-hidden'),fill=node('div',undefined,over?'bg-[#B45650] h-1.5 rounded-full':'bg-[#1E3A2F] h-1.5 rounded-full');
         fill.style.width=`${item.percent}%`;
@@ -89,14 +89,14 @@
       try{
         const data=await db.saveMonthBudget(month,items,e.data.revision);if(user!==scope())return;
         e.data=data;if(e.draft){delete e.draft[category];if(!Object.keys(e.draft).length)e.draft=null}
-        e.message=`${month} ${category} 예산을 저장했습니다.`;
+        e.message=`${month} ${category} 예산을 저장했어요.`;
         // A save can seal other elapsed months; invalidate their server revision.
         for(const [key,value] of entries)if(key!==month){value.request++;value.phase='idle'}
-      }catch(error){e.message=error.message||'저장하지 못했습니다. 입력값은 유지됩니다.'}
+      }catch(error){e.message=error.message||'저장하지 못했어요. 입력한 내용은 유지돼요.'}
       finally{e.busy=false;if(user===scope())onChange()}
     }
     q('#budgetCategory').addEventListener('change',event=>{const e=entry(activeMonth);e.selected=event.currentTarget.value;render(activeMonth,activeRows,activeCategories)});
-    q('#budgetAmount').addEventListener('input',event=>{const e=entry(activeMonth);if(!e.selected)return;if(!e.draft)e.draft={};e.draft[e.selected]=event.currentTarget.value;e.message='저장하지 않은 변경사항이 있습니다.';q('#budgetStatus').textContent=e.message});
+    q('#budgetAmount').addEventListener('input',event=>{const e=entry(activeMonth);if(!e.selected)return;if(!e.draft)e.draft={};e.draft[e.selected]=event.currentTarget.value;e.message='저장하지 않은 변경사항이 있어요.';q('#budgetStatus').textContent=e.message});
     q('#budgetSave').addEventListener('click',save);
     q('#budgetReload').addEventListener('click',()=>void load(activeMonth,true));
     q('#budgetOpen').addEventListener('click',()=>{q('#financeBudgetPanel').open=true;q('#budgetSummary').focus({preventScroll:true});q('#financeBudgetPanel').scrollIntoView({behavior:'smooth',block:'start'})});

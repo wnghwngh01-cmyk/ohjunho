@@ -13,7 +13,7 @@ body:has(#page-books.active),.app-main:has(#page-books.active){background:#FAF9F
 #page-books [data-book-menu][open] summary{color:#1A1C1A;background:#F4F3F0}
 #page-books #bookSearch::-webkit-search-cancel-button{-webkit-appearance:none}
 /* Note: keep the writer's line breaks; four lines until 더보기 (activateCollapsibleText in app.js). */
-#page-books .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-books .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 #page-books .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 #page-books #bookTitle[aria-invalid="true"]{border-color:#B45650}
 /* The last card's menu must clear the bottom navigation: leave room while it is open; app.js scrolls it into view. */

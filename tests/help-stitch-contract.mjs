@@ -12,7 +12,7 @@ for(const [part,kind] of [[contact,'contact'],[bug,'bug']]){
   for(const id of ['Form','Title','TitleError','Body','BodyError','Count','Submit','Sent','List'])assert.equal(html.split(`id="${kind}${id}"`).length,2,kind+id);
   assert.match(part,/maxlength="120"/);assert.match(part,/maxlength="3000"/);assert.match(part,/data-help-guest class="hidden/);assert.match(part,/비밀번호/);
 }
-assert.match(contact,/나와 운영자만 볼 수 있어요/);assert.match(bug,/보안 문제도 여기로 알려 주세요/);
+assert.match(contact,/나와 운영자만 볼 수 있어요/);assert.match(bug,/보안 문제도 제보할 수 있어요/);
 for(const name of ['오늘','캘린더','일기','가계부','운동','기록','독서록','아이디어','목표','하루 쉼터','대장간','광장','설정','기타'])assert.ok(bug.includes(`<option>${name}</option>`),name);
 // Payment is not connected: nothing on the page can start one.
 assert.match(support,/<button type="button" disabled[^>]*>결제 준비 중</);assert.doesNotMatch(support,/data-support-amount/);
@@ -27,15 +27,15 @@ const row={id:'a',title:'<b>제목',body:'<i>내용',screen:'일기',created_at:
 const closed=UI.list(base);assert.match(closed,/aria-expanded="false"/);assert.match(closed,/&lt;b&gt;제목/);assert.doesNotMatch(closed,/내용|더 보기|일기 · /);
 assert.match(UI.list({...base,kind:'bug',more:true}),/일기 · [\s\S]*data-ticket-more/);
 const open=replies=>UI.list({...base,open:'a',replies:{a:replies}});
-assert.match(open(undefined),/&lt;i&gt;내용[\s\S]*답변을 불러오는 중이에요/);assert.match(open({status:'error'}),/data-reply-retry/);assert.match(open({status:'ready',rows:[],more:false}),/아직 답변이 없어요/);
+assert.match(open(undefined),/&lt;i&gt;내용[\s\S]*답변을 불러오는 중이에요/);assert.match(open({status:'error'}),/data-reply-retry/);assert.match(open({status:'ready',rows:[],more:false}),/답변이 없어요/);
 assert.match(open({status:'ready',rows:[{body:'<u>답',created_at:row.created_at}],more:true}),/운영자 답변[\s\S]*&lt;u&gt;답[\s\S]*data-reply-more/);
 // A failed load is never shown as an empty list.
-assert.match(UI.list({...base,rows:[]}),/아직 보낸 문의가 없어요/);assert.match(UI.list({...base,kind:'bug',status:'error',rows:[]}),/보낸 제보를 불러오지 못했어요[\s\S]*data-ticket-reload/);assert.match(UI.list({...base,status:'loading',rows:[]}),/불러오는 중이에요/);
+assert.match(UI.list({...base,rows:[]}),/문의 내역이 없어요/);assert.match(UI.list({...base,kind:'bug',status:'error',rows:[]}),/제보 내역을 불러오지 못했어요[\s\S]*data-ticket-reload/);assert.match(UI.list({...base,status:'loading',rows:[]}),/불러오는 중이에요/);
 assert.match(UI.total('ready',1000),/1,000원/);assert.match(UI.total('error',0),/data-support-retry/);assert.doesNotMatch(UI.total('error',0)+UI.total('loading',0),/0원/);
 assert.deepEqual([...UI.REWARDS].map(x=>x.amount),[1000,5000,10000,30000]);
 const rewards=(amount,certificate=null,status='ready')=>UI.rewards({status,amount,certificate,avatar:tier=>`<i data-tier="${tier}"></i>`}),count=(text,part)=>text.split(part).length-1;
-assert.equal(count(rewards(0),'아직 못 받음'),4);assert.equal(count(rewards(5000),'</svg>받음'),2);assert.match(rewards(30000,{certificate_no:1}),/data-pledge-open/);assert.doesNotMatch(rewards(30000),/data-pledge-open/);
-assert.equal(count(rewards(0,null,'error'),'아직 못 받음'),0,'unknown amount shows no lock');
+assert.equal(count(rewards(0),'미획득'),4);assert.equal(count(rewards(5000),'</svg>획득'),2);assert.match(rewards(30000,{certificate_no:1}),/data-pledge-open/);assert.doesNotMatch(rewards(30000),/data-pledge-open/);
+assert.equal(count(rewards(0,null,'error'),'미획득'),0,'unknown amount shows no lock');
 
 // A reply notification opens its own message even on a later page, and a failed later page keeps the rows already shown.
 const src=app.slice(app.indexOf('  function renderHelp('),app.indexOf('  function handleHelpClick('));

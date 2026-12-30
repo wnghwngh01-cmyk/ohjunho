@@ -7,18 +7,18 @@
   const head=title=>`<div class="flex items-center justify-between mb-2"><h2 id="sensitiveTitle" class="text-lg leading-[26px] font-bold text-[#1A1C1A]">${title}</h2>${CLOSE}</div>`;
   const row=(name,text,strong)=>`<li class="py-3 first:pt-0 last:pb-0"><p class="mb-1 text-xs text-[#6B6F6B]">${name}</p><p class="${strong?'text-base leading-6 font-bold':'text-sm leading-5'} text-[#1A1C1A]">${text}</p></li>`;
   // The kind of data and how long it is kept must stand out from the rest (개인정보 보호법 시행령 17조).
-  const TERMS=`<ul class="rounded-2xl bg-[#FAF9F6] border border-[#F0EFEA] p-4 divide-y divide-[#F0EFEA]">${row('저장하는 내용','내가 적은 건강, 종교·신념, 정치적 견해, 성생활에 관한 내용',true)}${row('쓰는 목적','내 기록을 저장하고 다시 보여 주는 데만 써요.')}${row('보관 기간','기록을 지우거나 계정을 삭제할 때까지',true)}</ul>`;
-  const OPTIONAL='<p class="mt-4 text-sm leading-5 text-[#424844]">동의하지 않아도 모든 기능을 쓸 수 있어요. 대신 이런 내용은 빼고 적어 주세요.</p>';
+  const TERMS=`<ul class="rounded-2xl bg-[#FAF9F6] border border-[#F0EFEA] p-4 divide-y divide-[#F0EFEA]">${row('저장하는 내용','내가 입력한 건강, 종교·신념, 정치적 견해, 성생활에 관한 내용',true)}${row('쓰는 목적','내 기록을 저장하고 보여 주는 데만 사용해요.')}${row('보관 기간','기록이나 계정을 삭제할 때까지',true)}</ul>`;
+  const OPTIONAL='<p class="mt-4 text-sm leading-5 text-[#424844]">동의하지 않아도 모든 기능을 이용할 수 있어요. 단, 민감정보는 입력하지 마세요.</p>';
   const ERROR='<p data-sensitive-error class="hidden mt-4 rounded-xl bg-[#FDF0EE] px-4 py-3 text-[13px] leading-5 text-[#B45650]" role="alert"></p>';
   const button=(action,label,primary,gap)=>`<button type="button" data-sensitive="${action}" class="${gap} w-full h-14 rounded-xl text-base font-bold disabled:opacity-40 ${primary?'bg-[#1E3A2F] text-white':'bg-white border border-[#E9E8E5] text-[#1A1C1A]'}">${label}</button>`;
   const dateText=value=>{const d=new Date(value);return value&&!Number.isNaN(d.getTime())?d.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Seoul'}):''};
   const views={
-    ask:()=>`${head('민감정보를 저장해도 될까요?')}<p class="mb-4 text-sm leading-5 text-[#424844]">건강이나 종교 같은 이야기는 법에서 따로 동의를 받게 한 민감정보예요. 처음 한 번만 물어봐요.</p>${TERMS}${OPTIONAL}${ERROR}${button('agree','동의하고 저장',true,'mt-4')}${button('decline','동의하지 않고 저장',false,'mt-2')}<p class="mt-3 text-center text-xs text-[#6B6F6B]">설정에서 언제든 바꿀 수 있어요.</p>`,
+    ask:()=>`${head('민감정보 저장 동의')}<p class="mb-4 text-sm leading-5 text-[#424844]">건강, 종교 등에 관한 내용은 법에 따라 별도 동의가 필요한 민감정보예요. 처음 한 번만 확인해요.</p>${TERMS}${OPTIONAL}${ERROR}${button('agree','동의하고 저장',true,'mt-4')}${button('decline','동의하지 않고 저장',false,'mt-2')}<p class="mt-3 text-center text-xs text-[#6B6F6B]">설정에서 언제든 바꿀 수 있어요.</p>`,
     settings:profile=>{
       const on=profile?.sensitive_consent===true;
-      return `${head('민감정보 동의')}<div class="mb-4 min-h-[24px] flex items-center justify-between gap-3"><span class="text-sm font-bold text-[#1A1C1A]">${on?'동의했어요':'동의하지 않았어요'}</span>${on?`<span class="text-xs text-[#6B6F6B]">${dateText(profile.sensitive_consent_at)}</span>`:''}</div>${TERMS}${on?'':OPTIONAL}${ERROR}${on?button('withdraw','동의 거두기',false,'mt-5'):button('agree','동의하기',true,'mt-4')}`;
+      return `${head('민감정보 동의')}<div class="mb-4 min-h-[24px] flex items-center justify-between gap-3"><span class="text-sm font-bold text-[#1A1C1A]">${on?'동의했어요':'동의하지 않았어요'}</span>${on?`<span class="text-xs text-[#6B6F6B]">${dateText(profile.sensitive_consent_at)}</span>`:''}</div>${TERMS}${on?'':OPTIONAL}${ERROR}${on?button('withdraw','동의 철회',false,'mt-5'):button('agree','동의하기',true,'mt-4')}`;
     },
-    withdraw:()=>`${head('동의를 거둘까요?')}<p class="text-sm leading-5 text-[#424844]">앞으로는 이런 내용을 빼고 적어 주세요. 이미 저장한 기록은 자동으로 지워지지 않으니, 민감한 내용이 있는 기록은 직접 지워 주세요.</p>${ERROR}${button('decline','동의 거두기',true,'mt-5')}${button('keep','그대로 두기',false,'mt-2')}`
+    withdraw:()=>`${head('동의를 철회할까요?')}<p class="text-sm leading-5 text-[#424844]">철회한 뒤에는 민감정보를 입력하지 마세요. 이미 저장한 기록은 자동으로 삭제되지 않으니 직접 삭제해 주세요.</p>${ERROR}${button('decline','동의 철회',true,'mt-5')}${button('keep','취소',false,'mt-2')}`
   };
   const label=profile=>profile?.sensitive_consent===true?'동의함':'동의 안 함';
 
@@ -40,12 +40,12 @@
       saving=true;box.classList.add('hidden');buttons.forEach(b=>{b.disabled=true});pressed.textContent='저장하는 중…';
       try{setProfile(await DB.setSensitiveConsent(agreed))}
       catch(error){
-        report('민감정보 동의',error);box.textContent=from==='ask'?'저장하지 못했어요. 적은 내용은 그대로 있어요.':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.';box.classList.remove('hidden');
+        report('민감정보 동의',error);box.textContent=from==='ask'?'저장하지 못했어요. 입력한 내용은 유지돼요.':'저장하지 못했어요. 잠시 후 다시 시도해 주세요.';box.classList.remove('hidden');
         buttons.forEach(b=>{b.disabled=false});pressed.textContent=text;return;
       }finally{saving=false}
       // Closed while saving: the choice stands, but the entry is not saved on its own.
       const next=isOpen()?resolve:null;resolve=null;if(isOpen())dismissModal('sensitiveModal');
-      if(from==='ask')next?.(true);else toast(agreed?'민감정보 저장에 동의했어요.':'동의를 거뒀어요.');
+      if(from==='ask')next?.(true);else toast(agreed?'민감정보 저장에 동의했어요.':'동의를 철회했어요.');
     }
     function bind(){
       $('#sensitiveBody').addEventListener('click',event=>{

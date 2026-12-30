@@ -32,3 +32,8 @@ body:has(#page-square.active),.app-main:has(#page-square.active){background:#FAF
 :is(#publishModal,#communityTermsModal,#sensitiveModal) [data-square-sheet]{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #reportModal [data-square-foot]{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 :is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) :is(button,a):focus-visible,:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) .peer:focus-visible~[data-square-mark]{outline:2px solid #1E3A2F;outline-offset:2px}
+/* Author name and "더보기" are plain text; padding pulled back by margins gives them a 44px touch area (2026-12-30). */
+#page-square article a.truncate{padding:14px 8px 14px 0;margin:-14px -8px -14px 0}
+#page-square [data-square-more]{position:relative}
+#page-square [data-square-more]::before{content:'';position:absolute;inset:-14px -10px}
+#page-square [data-like]{position:relative}#page-square [data-like]::before{content:"";position:absolute;inset:0 -8px}

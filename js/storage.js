@@ -14,8 +14,8 @@
   }
   const extForType=t=>t==='image/webp'?'webp':t==='image/png'?'png':'jpg';
   async function optimizeImage(file){
-    if(!file)return null;if(file.size>cfg.MAX_IMAGE_BYTES)throw new Error(`${file.name}: 사진은 장당 12MB 이하만 업로드할 수 있습니다.`);
-    if(!/^image\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error(`${file.name}: JPG, PNG, WebP 사진만 지원합니다.`);
+    if(!file)return null;if(file.size>cfg.MAX_IMAGE_BYTES)throw new Error(`${file.name}: 사진은 장당 12MB 이하만 업로드할 수 있어요.`);
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error(`${file.name}: JPG, PNG, WebP 사진만 지원해요.`);
     let bitmap;try{bitmap=await createImageBitmap(file)}catch{return file}
     const scale=Math.min(1,cfg.IMAGE_MAX_EDGE/Math.max(bitmap.width,bitmap.height));
     if(scale===1&&file.size<=2.2*1024*1024){bitmap.close?.();return file}
@@ -36,20 +36,20 @@
   }
   async function publicImage(blob){
     if(isPlainWebp(await blob.arrayBuffer()))return blob.type==='image/webp'?blob:new Blob([blob],{type:'image/webp'});
-    let bitmap;try{bitmap=await createImageBitmap(blob)}catch(cause){throw new Error('사진을 열지 못했습니다.',{cause})}
+    let bitmap;try{bitmap=await createImageBitmap(blob)}catch(cause){throw new Error('사진을 열지 못했어요.',{cause})}
     const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close?.();
-    const clean=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.9));if(!clean)throw new Error('공유할 사진을 만들지 못했습니다.');return clean;
+    const clean=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.9));if(!clean)throw new Error('공유할 사진을 만들지 못했어요.');return clean;
   }
   const withType=(name,type)=>`${String(name||'photo').replace(/\.[^.]+$/,'')}.${extForType(type)}`;
-  function uniquePath(kind,name){const u=db().user();if(!u)throw new Error('로그인이 필요합니다.');const rand=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;return `${u.id}/${kind}/${rand}_${safeName(name)}`}
+  function uniquePath(kind,name){const u=db().user();if(!u)throw new Error('로그인이 필요해요.');const rand=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;return `${u.id}/${kind}/${rand}_${safeName(name)}`}
   async function uploadPrivate(file,kind){
-    if(!file)return null;if(file.size>cfg.MAX_DOCUMENT_BYTES)throw new Error('파일은 20MB 이하만 업로드할 수 있습니다.');
+    if(!file)return null;if(file.size>cfg.MAX_DOCUMENT_BYTES)throw new Error('파일은 20MB 이하만 업로드할 수 있어요.');
     const path=uniquePath(kind,file.name),contentType=file.type||'application/octet-stream';
     const {error}=await client().storage.from(cfg.PRIVATE_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType});if(error)throw new Error(`파일 업로드: ${error.message}`);
     return {path,name:file.name,size:file.size,type:contentType};
   }
   async function uploadRecordImages(recordId,files,startOrder=0){return singleFlight(`record:${recordId}`,async()=>{
-    const arr=[...files];if(arr.length>cfg.RECORD_IMAGE_LIMIT)throw new Error(`사진은 최대 ${cfg.RECORD_IMAGE_LIMIT}장까지 첨부할 수 있습니다.`);
+    const arr=[...files];if(arr.length>cfg.RECORD_IMAGE_LIMIT)throw new Error(`사진은 최대 ${cfg.RECORD_IMAGE_LIMIT}장까지 첨부할 수 있어요.`);
     const saved=[],uploaded=[];
     try{
       for(let i=0;i<arr.length;i++){
@@ -67,7 +67,7 @@
     }
   })}
   async function uploadIdeaImages(ideaId,files,startOrder=0){return singleFlight(`idea:${ideaId}`,async()=>{
-    const arr=[...files];if(arr.length>cfg.RECORD_IMAGE_LIMIT)throw new Error(`사진은 최대 ${cfg.RECORD_IMAGE_LIMIT}장까지 첨부할 수 있습니다.`);
+    const arr=[...files];if(arr.length>cfg.RECORD_IMAGE_LIMIT)throw new Error(`사진은 최대 ${cfg.RECORD_IMAGE_LIMIT}장까지 첨부할 수 있어요.`);
     const saved=[],uploaded=[];
     try{
       for(let i=0;i<arr.length;i++){
@@ -84,7 +84,7 @@
       throw e;
     }
   })}
-  async function removeRecordMedia(media){if(!media)return;await db().removeRecordMedia(media.id);const {error}=await client().storage.from(cfg.PRIVATE_BUCKET).remove([media.storage_path]);if(error)throw new Error(`사진 정보는 삭제됐지만 파일 정리에 실패했습니다: ${error.message}`)}
+  async function removeRecordMedia(media){if(!media)return;await db().removeRecordMedia(media.id);const {error}=await client().storage.from(cfg.PRIVATE_BUCKET).remove([media.storage_path]);if(error)throw new Error(`사진 정보는 삭제됐지만 파일 정리에 실패했어요: ${error.message}`)}
   async function removePrivatePaths(paths){const clean=[...new Set((paths||[]).filter(Boolean))];if(!clean.length)return;const {error}=await client().storage.from(cfg.PRIVATE_BUCKET).remove(clean);if(error)throw new Error(`파일 정리: ${error.message}`)}
   async function signedPrivate(path,seconds=3600){if(!path)return '';const {data,error}=await client().storage.from(cfg.PRIVATE_BUCKET).createSignedUrl(path,seconds);if(error)throw new Error(`파일 열기: ${error.message}`);return data?.signedUrl||''}
   // Map of path → URL for many files at once; a file that cannot be signed is simply missing from the map.

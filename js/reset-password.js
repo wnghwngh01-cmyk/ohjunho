@@ -53,9 +53,9 @@
       form.reset();view.show('done');
     }catch(error){
       console.error('비밀번호 변경',error);const code=Auth.errorCode(error);
-      if(code==='same_password')Auth.fieldError(password,'지금 쓰는 비밀번호와 다르게 정해 주세요.');
+      if(code==='same_password')Auth.fieldError(password,'지금 사용하는 비밀번호와 다르게 입력해 주세요.');
       else if(code==='weak_password')Auth.fieldError(password,Auth.TEXT.weak);
-      else view.notice(Auth.serviceError(error)||'비밀번호를 바꾸지 못했어요. 링크가 만료됐다면 새 링크를 받아 주세요.');
+      else view.notice(Auth.serviceError(error)||'비밀번호를 변경하지 못했어요. 링크가 만료됐다면 새 링크를 받아 주세요.');
     }finally{done()}
   });
 })();

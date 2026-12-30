@@ -47,7 +47,7 @@ const list=V.financeTxList(rows,null,cats);
 assert.equal((list.match(/tracking-tight">11월 \d+일 [일월화수목금토]요일</g)||[]).length,3,'one header per day');
 assert.match(list,/11월 20일 금요일/);assert.match(list,/11월 1일 일요일/);
 assert.match(list,/-12,000원/);assert.match(list,/text-\[#1E3A2F\]">\+50,000원/);assert.match(list,/정기 · 식비/);
-assert.match(list,/text-\[#8E928F\]">1,150,000원/);assert.match(list,/이전 시작 잔액/);
+assert.match(list,/text-\[#6B726D\]">1,150,000원/);assert.match(list,/이전 시작 잔액/);
 assert.doesNotMatch(list,/style=|rounded-full bg-\[#1E3A2F\] flex-shrink-0/,'no style attributes and no row dots');
 const editing=V.financeTxList(rows,'a',cats);
 assert.match(editing,/data-finance-edit-row="a"[^>]*>[\s\S]*?거래 수정/);
@@ -60,6 +60,6 @@ assert.match(analysis,/총지출/);assert.match(analysis,/380,000원/);assert.do
 // Build and cache wiring.
 assert.match(shell,/#page-personal details\[open\]>summary \.chevron-arrow\{transform:rotate\(180deg\)\}/);
 assert.match(generated,/#page-personal \*,[^{]*\{[^}]*(border-style:solid|border:0 solid)/,'border defaults restored inside #page-personal');
-for(const asset of ['finance-stitch.css?v=20261120-finance-v1','finance-stitch.generated.css?v=20261228-finance-more-v1']){assert.ok(html.includes(asset),asset);assert.ok(sw.includes(asset),`sw ${asset}`)}
+for(const asset of ['finance-stitch.css?v=20261230-polish-v1','finance-stitch.generated.css?v=20261230-polish-v1']){assert.ok(html.includes(asset),asset);assert.ok(sw.includes(asset),`sw ${asset}`)}
 
 console.log('finance Stitch contract: PASS (no header/bell, collapsible list, Stitch markup, inline edit, grouping, analysis)');

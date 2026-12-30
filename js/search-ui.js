@@ -55,10 +55,10 @@
   function row(x,q,today){
     const hit=text=>pattern(q,'i').test(text),body=!hit(x.title)&&!hit(x.body)&&hit(x.extra)?x.extra:x.body;
     const start=dateText(x.date,today),end=x.end&&x.end!==x.date?` ~ ${dateText(x.end,today)}`:'';
-    return `<button type="button" data-search-open="${x.kind}:${esc(x.id)}" class="w-full min-h-[44px] p-4 flex items-start gap-3 text-left hover:bg-[#FAF9F6] transition-colors"><span class="w-9 h-9 rounded-full bg-[#F4F3F0] text-[#424844] flex items-center justify-center shrink-0">${svg('w-[18px] h-[18px]',KINDS[x.kind].icon)}</span><span class="block min-w-0 flex-1"><span class="block truncate text-[14px] font-bold leading-normal text-[#1A1C1A]">${mark(clip(x.title,q,5,120),q)}</span>${body?`<span class="mt-0.5 line-clamp-2 text-[13px] leading-normal text-[#424844] break-words">${mark(clip(body,q,14,160),q)}</span>`:''}<span class="block mt-1 text-xs text-[#8E928F]">${KINDS[x.kind].label}${start?` · ${start}${end}`:''}</span></span></button>`;
+    return `<button type="button" data-search-open="${x.kind}:${esc(x.id)}" class="w-full min-h-[44px] p-4 flex items-start gap-3 text-left hover:bg-[#FAF9F6] transition-colors"><span class="w-9 h-9 rounded-full bg-[#F4F3F0] text-[#424844] flex items-center justify-center shrink-0">${svg('w-[18px] h-[18px]',KINDS[x.kind].icon)}</span><span class="block min-w-0 flex-1"><span class="block truncate text-[14px] font-bold leading-normal text-[#1A1C1A]">${mark(clip(x.title,q,5,120),q)}</span>${body?`<span class="mt-0.5 line-clamp-2 text-[13px] leading-normal text-[#424844] break-words">${mark(clip(body,q,14,160),q)}</span>`:''}<span class="block mt-1 text-xs text-[#6B726D]">${KINDS[x.kind].label}${start?` · ${start}${end}`:''}</span></span></button>`;
   }
   const CARD='bg-white border border-[#F0EFEA] rounded-2xl';
-  const note=(text,action='')=>`<div class="${CARD} px-4 py-10 text-center"><p class="text-[14px] leading-relaxed text-[#8E928F] break-keep break-words">${text}</p>${action}</div>`;
+  const note=(text,action='')=>`<div class="${CARD} px-4 py-10 text-center"><p class="text-[14px] leading-relaxed text-[#6B726D] break-keep break-words">${text}</p>${action}</div>`;
   function kinds(rows,kind){
     const present=Object.keys(KINDS).filter(k=>rows.some(x=>x.kind===k));if(present.length<2)return'';
     const button=(key,label,count)=>{const on=key===kind;return `<button type="button" data-search-kind="${key}" aria-pressed="${on}" class="min-h-[44px] px-0.5 rounded-xl border ${on?'bg-[#E8F1EC] border-[#1E3A2F] text-[#1E3A2F] font-semibold':'bg-white border-[#E9E8E5] text-[#424844] font-medium'} ${count>99?'text-xs tracking-tighter':'text-[13px]'} text-center whitespace-nowrap">${label} ${count}</button>`};
@@ -68,7 +68,7 @@
   function view({status,items,query,kind='all',limit=PAGE,today}){
     const q=flat(query);
     if(status==='error')return{kind,say:'',html:note('검색할 내용을 불러오지 못했어요.','<button type="button" data-search-retry class="mt-1 min-h-[44px] px-4 text-[13px] font-medium text-[#1E3A2F]">다시 시도</button>')};
-    if(!q)return{kind:'all',say:'',html:note('일기, 기록, 독서록, 일정, 아이디어, 가계부에서 찾아드려요.')};
+    if(!q)return{kind:'all',say:'',html:note('일기, 기록, 독서록, 일정, 아이디어, 가계부에서 찾아 드려요.')};
     if(status!=='ready')return{kind,say:'',html:note('불러오는 중이에요.')};
     const all=find(items,q);if(!all.length)return{kind:'all',say:'검색 결과 없음',html:note(`'${esc(q)}' 검색 결과가 없어요.`)};
     const chosen=all.some(x=>x.kind===kind)?kind:'all',rows=chosen==='all'?all:all.filter(x=>x.kind===chosen),shown=rows.slice(0,limit);

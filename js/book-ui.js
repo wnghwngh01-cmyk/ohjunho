@@ -35,8 +35,8 @@ ${stars(rating)}${note}</article>`;
   function empty(kind){
     const box=(text,button='')=>`<div class="bg-white border border-cardBorder rounded-2xl shadow-subtle px-4 py-10 text-center space-y-2"><p class="text-sm text-inkMuted">${text}</p>${button?`<button type="button" class="min-h-[44px] px-3 text-xs font-semibold text-forest" data-book-search-reset>${button}</button>`:''}</div>`;
     if(kind==='search')return box('검색 결과가 없어요.','검색 초기화');
-    if(kind==='status')return box('이 상태의 책이 없어요.','모든 상태 보기');
-    return box('아직 남긴 독서록이 없어요.');
+    if(kind==='status')return box('해당하는 책이 없어요.','모든 상태 보기');
+    return box('작성한 독서록이 없어요.');
   }
   const swap=(el,on,onClasses,offClasses)=>{onClasses.forEach(c=>el.classList.toggle(c,on));offClasses.forEach(c=>el.classList.toggle(c,!on))};
   // The four status buttons mirror the hidden #bookStatus select.

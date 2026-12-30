@@ -38,7 +38,7 @@ assert.doesNotMatch(view('김호연').html,/data-search-kind/,'one kind needs no
 assert.match(view('부산').html,/일정 · 12월 30일 ~ 2027년 1월 2일/);assert.match(view('시작').html,/>이전 시작 잔액 1,000원|이전 <mark[^>]*>시작<\/mark> 잔액 1,000원/);
 const many=S.build({records:Array.from({length:86},(_,i)=>rec('n'+i,'생각','2026-12-01',{body:'메모'}))});
 assert.match(S.view({status:'ready',items:many,query:'메모',today,limit:30}).html,/결과 더 보기 \(30\/86\)/);assert.doesNotMatch(S.view({status:'ready',items:many,query:'메모',today,limit:90}).html,/data-search-more/);
-assert.match(view('').html,/에서 찾아드려요/);assert.match(view('카페',{status:'loading'}).html,/불러오는 중이에요/);assert.match(view('카페',{status:'error'}).html,/data-search-retry/);assert.match(view('<b>').html,/'&lt;b&gt;' 검색 결과가 없어요/);
+assert.match(view('').html,/에서 찾아 드려요/);assert.match(view('카페',{status:'loading'}).html,/불러오는 중이에요/);assert.match(view('카페',{status:'error'}).html,/data-search-retry/);assert.match(view('<b>').html,/'&lt;b&gt;' 검색 결과가 없어요/);
 const far=S.clip('가'.repeat(300)+'카페'+'나'.repeat(300),'카페',14,160);assert.ok(far.startsWith('…')&&far.indexOf('카페')===15&&far.length<=161);
 assert.ok(S.clip('오전 내내 방을 치우고 장을 보고 집에 오는 길에 새로 생긴 카페를 발견했다.','카페',14,160).startsWith('…오는 길에 새로 생긴 카페'),'cut at a word');
 assert.equal(S.mark('<i>Cafe cafe','cafe').replace(/ class="[^"]*"/g,''),'&lt;i&gt;<mark>Cafe</mark> <mark>cafe</mark>');

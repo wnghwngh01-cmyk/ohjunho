@@ -15,7 +15,7 @@
       const db=window.LabDB,user=db?.user?.();
       if(!user||!db?.client)return false;
       const code=clean(error?.code||error?.cause?.code||error?.name||'unknown').slice(0,80);
-      const message=clean(error?.message||error||'오류가 발생했습니다.');
+      const message=clean(error?.message||error||'오류가 발생했어요.');
       const safeContext=clean(context||'unknown').slice(0,80);
       const fingerprint=hash(`${safeContext}|${code}|${message}`);
       const now=Date.now();if(now-(recent.get(fingerprint)||0)<COOLDOWN)return false;

@@ -19,7 +19,7 @@
   // One diary card. `published` toggles the 광장 공개 badge and the 공유 업데이트/공유 취소 menu items.
   function card(r,{published=false,urlOf=()=>''}={}){
     const media=[...(r.record_media||[])].sort((a,b)=>a.sort_order-b.sort_order);
-    const title=r.title?`<h2 class="text-base font-bold text-[#1A1C1A] tracking-tight break-words">${esc(r.title)}</h2>`:'<h2 class="text-base font-bold text-[#8E928F] tracking-tight">오늘의 일기</h2>';
+    const title=r.title?`<h2 class="text-base font-bold text-[#1A1C1A] tracking-tight break-words">${esc(r.title)}</h2>`:'<h2 class="text-base font-bold text-[#6B726D] tracking-tight">오늘의 일기</h2>';
     const body=r.body?`<div class="space-y-1.5" data-collapsible><p class="collapsible-text text-[15px] leading-relaxed text-[#424844]">${esc(r.body)}</p><button type="button" class="text-expand hidden text-xs font-semibold text-[#1E3A2F] min-h-[32px] flex items-center" data-toggle-copy aria-expanded="false">더보기</button></div>`:'';
     const photos=media.length?`<div class="grid grid-cols-3 gap-2 pt-1">${media.map((m,i)=>`<button type="button" class="aspect-square rounded-xl overflow-hidden bg-[#F4F3F0] border border-[#E9E8E5]/50" data-lightbox="${esc(urlOf(m.id))}" aria-label="사진 ${i+1} 크게 보기"><img class="w-full h-full object-cover" src="${esc(urlOf(m.id))}" alt="${esc(m.original_name||'일기 사진')}" loading="lazy"></button>`).join('')}</div>`:'';
     const share=published
@@ -27,18 +27,18 @@
       :`<button type="button" class="${menuItem} text-[#1A1C1A]" data-publish="diary:${esc(r.id)}">광장 공유</button>`;
     return `<article class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-4 space-y-3 relative" data-diary-card="${esc(r.id)}">
 <div class="flex items-center justify-between min-h-[44px] gap-2"><div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1"><span class="text-xs font-bold text-[#1A1C1A] tabular-nums whitespace-nowrap">${esc(dateLabel(r.entry_date))}</span>${r.mood?`<span class="text-xs text-[#424844] whitespace-nowrap">${esc(r.mood)}</span>`:''}${published?'<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#C3ECD6] text-[#133E2B] whitespace-nowrap">광장 공개</span>':''}</div>
-<div class="relative shrink-0"><details data-diary-menu><summary class="w-11 h-11 flex items-center justify-center text-[#8E928F] hover:text-[#1A1C1A] hover:bg-[#FAF9F6] rounded-xl cursor-pointer list-none transition-colors" aria-label="일기 메뉴" aria-expanded="false">${icon.more}</summary><div class="absolute right-0 top-full mt-1 w-32 bg-white rounded-xl border border-[#F0EFEA] shadow-lg py-1 z-20"><button type="button" class="${menuItem} text-[#1A1C1A]" data-edit-diary="${esc(r.id)}">수정</button>${share}<div class="my-1 border-t border-[#F0EFEA]"></div><button type="button" class="${menuItem} text-[#B45650] hover:bg-[#FDF0EE]" data-delete-simple-record="${esc(r.id)}" data-return-page="diary">삭제</button></div></details></div></div>
+<div class="relative shrink-0"><details data-diary-menu><summary class="w-11 h-11 flex items-center justify-center text-[#6B726D] hover:text-[#1A1C1A] hover:bg-[#FAF9F6] rounded-xl cursor-pointer list-none transition-colors" aria-label="일기 메뉴" aria-expanded="false">${icon.more}</summary><div class="absolute right-0 top-full mt-1 w-32 bg-white rounded-xl border border-[#F0EFEA] shadow-lg py-1 z-20"><button type="button" class="${menuItem} text-[#1A1C1A]" data-edit-diary="${esc(r.id)}">수정</button>${share}<div class="my-1 border-t border-[#F0EFEA]"></div><button type="button" class="${menuItem} text-[#B45650] hover:bg-[#FDF0EE]" data-delete-simple-record="${esc(r.id)}" data-return-page="diary">삭제</button></div></details></div></div>
 ${title}${body}${photos}</article>`;
   }
   // Empty states: no diary at all, or nothing matches the search.
   function empty(kind){
     return kind==='search'
-      ?'<div class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-8 text-center"><p class="text-xs text-[#8E928F]">조건에 맞는 일기가 없습니다.</p><button type="button" class="mt-2 min-h-[44px] px-2 text-xs font-semibold text-[#1E3A2F]" data-diary-search-reset>검색 초기화</button></div>'
-      :'<div class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-8 text-center"><p class="text-xs text-[#8E928F]">아직 작성한 일기가 없습니다.</p></div>';
+      ?'<div class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-8 text-center"><p class="text-xs text-[#6B726D]">조건에 맞는 일기가 없어요.</p><button type="button" class="mt-2 min-h-[44px] px-2 text-xs font-semibold text-[#1E3A2F]" data-diary-search-reset>검색 초기화</button></div>'
+      :'<div class="bg-white rounded-2xl border border-[#F0EFEA] shadow-subtle p-8 text-center"><p class="text-xs text-[#6B726D]">작성한 일기가 없어요.</p></div>';
   }
   // Composer photo thumbnails: saved photos (× deletes from the diary) then newly picked ones (× drops them).
   function thumbs(existing,fresh,urlOf){
-    const del='absolute -top-1.5 -right-1.5 w-6 h-6 bg-white border border-[#E9E8E5] shadow-sm rounded-full flex items-center justify-center text-[#8E928F] hover:text-[#B45650] transition-colors';
+    const del='absolute -top-1.5 -right-1.5 w-6 h-6 bg-white border border-[#E9E8E5] shadow-sm rounded-full flex items-center justify-center text-[#6B726D] hover:text-[#B45650] transition-colors';
     const tile=(src,alt,btn)=>`<div class="relative aspect-square rounded-xl border border-[#E9E8E5]/60 bg-[#F4F3F0]"><img class="block w-full h-full object-cover rounded-xl" src="${esc(src)}" alt="${esc(alt)}">${btn}</div>`;
     return existing.map((m,i)=>tile(urlOf(m.id),`기존 사진 ${i+1}`,`<button type="button" class="${del}" data-remove-diary-media="${esc(m.id)}" aria-label="사진 삭제">${icon.x}</button>`))
       .concat(fresh.map((x,i)=>tile(x.url,`새 사진 ${i+1}`,`<button type="button" class="${del}" data-remove-new-diary-photo="${i}" aria-label="사진 제외">${icon.x}</button>`))).join('');

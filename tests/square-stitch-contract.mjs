@@ -34,12 +34,12 @@ assert.match(shell,/#page-square \.avatar\.square-avatar\{width:40px;height:40px
 assert.match(shell,/#page-square \.avatar\.square-comment-avatar\{width:20px;height:20px/);
 
 // App wiring.
-for(const token of ['syncSquareCategories()','function syncCounter(el)',"$$('#page-square [data-count-target]')",'function startReply(pubId,commentId,name)','function clearReply(pubId)','[data-reply-cancel]','[data-square-more]',"confirm('이 댓글을 삭제할까요?')",'Forge.publicationCard(p)','Views.squareEmpty(\'광장을 준비하고 있습니다.\',true)','Views.squareFeature(f,fmtShortDate(f.created_at))','Views.SQ_TAB_ON','setCommentToggle(pubId,opening)'])assert.ok(app.includes(token),token);
+for(const token of ['syncSquareCategories()','function syncCounter(el)',"$$('#page-square [data-count-target]')",'function startReply(pubId,commentId,name)','function clearReply(pubId)','[data-reply-cancel]','[data-square-more]',"confirm('이 댓글을 삭제할까요?')",'Forge.publicationCard(p)','Views.squareEmpty(\'광장을 준비하고 있어요.\',true)','Views.squareFeature(f,fmtShortDate(f.created_at))','Views.SQ_TAB_ON','setCommentToggle(pubId,opening)'])assert.ok(app.includes(token),token);
 // The ··· menu closes on outside click, after choosing an item and on Escape, and reports aria-expanded (2026-11-21 web QA).
 assert.ok(app.includes("document.querySelectorAll('.action-menu[open],[data-square-menu][open],[data-diary-menu][open],[data-record-menu][open],[data-idea-menu][open],[data-book-menu][open]')"),'outside click closes the square menu');
 assert.ok(app.includes("e.target.matches?.('.action-menu,[data-square-menu],[data-diary-menu],[data-record-menu],[data-idea-menu],[data-book-menu]')"),'square menu toggles aria-expanded');
 assert.ok(app.includes("document.querySelector('.action-menu[open],[data-square-menu][open],[data-diary-menu][open],[data-record-menu][open],[data-idea-menu][open],[data-book-menu][open]')"),'Escape closes the square menu');
-assert.match(app,/님에게 답글 남기는 중/);assert.match(app,/님에게 답글 남기기/);
+assert.match(app,/님에게 답글 작성 중/);assert.match(app,/님에게 답글 쓰기/);
 
 // Render the templates with sample rows.
 const ctx={window:{}};vm.runInNewContext(viewsSrc,ctx);const V=ctx.window.HaruStitchViews;
@@ -68,10 +68,10 @@ assert.match(forge,/data-forge-slot><div class="forge-certificate">cert<\/div>/)
 const comment=V.squareComment({id:'c1',user_id:'u3',display_name:'민서',body:'좋아요',parent_display_name:'지우'},{avatar:'',title:'',mine:false,time:'t'},'p1',true,false);
 assert.match(comment,/pl-6 space-y-1 border-l-2 border-\[#E9E8E5\]/);assert.match(comment,/<strong class="font-bold text-\[#1E3A2F\]">@지우<\/strong>/);assert.match(comment,/data-report-type="comment"/);
 assert.match(V.squareComment({id:'c2',user_id:'u1',display_name:'나',body:'x'},{avatar:'',title:'',mine:true,time:'t'},'p1',false,true),/data-delete-comment="c2"/);
-assert.match(V.squareCommentsEmpty(),/첫 댓글을 남겨보세요\./);
+assert.match(V.squareCommentsEmpty(),/댓글이 없어요\./);
 const voted=V.squareFeature({id:'f1',title:'제안',body:'',status:'done',vote_count:84,voted_by_me:true,display_name:'이지우'},'11. 08.');
 assert.match(voted,/data-on="true"[^>]*bg-\[#1E3A2F\] text-white/);assert.match(voted,/반영 완료/);assert.match(voted,/이지우 · 11\. 08\./);assert.doesNotMatch(voted,/<p /,'empty body is omitted');
 for(const [status,label] of [['proposed','제안됨'],['planned','검토 후 계획'],['working','개발 중'],['declined','보류']])assert.match(V.squareFeature({id:'f',title:'t',status,vote_count:0},'d'),new RegExp(label));
-assert.match(V.squareEmpty('광장을 준비하고 있습니다.',true),/py-10 text-center"><p class="text-sm font-semibold text-\[#424844\]">/);
+assert.match(V.squareEmpty('광장을 준비하고 있어요.',true),/py-10 text-center"><p class="text-sm font-semibold text-\[#424844\]">/);
 
 console.log('square stitch contract: PASS');

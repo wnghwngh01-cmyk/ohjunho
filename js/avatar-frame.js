@@ -71,7 +71,7 @@
         });
         resolve({pixels,regions});
       }catch(error){originals.delete(tier);reject(error)}
-      };image.onerror=()=>{originals.delete(tier);reject(new Error('프로필 테두리 이미지를 불러오지 못했습니다.'))};
+      };image.onerror=()=>{originals.delete(tier);reject(new Error('프로필 테두리 이미지를 불러오지 못했어요.'))};
       image.src=new URL(`./assets/profile-frames/${assets[tier]}`,document.baseURI).href;
     });originals.set(tier,promise);return promise;
   }

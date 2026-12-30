@@ -8,7 +8,7 @@ module.exports={
   future:{hoverOnlyWhenSupported:true},
   theme:{extend:{
     fontFamily:{sans:['Pretendard','-apple-system','BlinkMacSystemFont','system-ui','Roboto','Noto Sans KR','sans-serif']},
-    colors:{ivory:'#FAF9F6',cardBorder:'#F0EFEA',forest:'#1E3A2F',forestPressed:'#162C23',forestSoft:'#E8F1EC',mintBadge:'#C3ECD6',mintText:'#133E2B',ink:'#1A1C1A',inkSecondary:'#424844',inkMuted:'#8E928F',inputBorder:'#E9E8E5',softBg:'#F4F3F0',coral:'#B45650',coralSoft:'#FDF0EE'},
+    colors:{ivory:'#FAF9F6',cardBorder:'#F0EFEA',forest:'#1E3A2F',forestPressed:'#162C23',forestSoft:'#E8F1EC',mintBadge:'#C3ECD6',mintText:'#133E2B',ink:'#1A1C1A',inkSecondary:'#424844',inkMuted:'#6B726D',inputBorder:'#E9E8E5',softBg:'#F4F3F0',coral:'#B45650',coralSoft:'#FDF0EE'},
     boxShadow:{subtle:'0 2px 8px rgba(0, 0, 0, 0.025)'}
   }}
 };

@@ -19,7 +19,7 @@ body:has(#page-diary.active),.app-main:has(#page-diary.active){background:#FAF9F
 /* 양식 선택 chevron turns down while the template panel is open. */
 #page-diary #diaryTemplateToggle[aria-expanded="true"] svg{transform:rotate(90deg)}
 /* Diary body: keep the writer's line breaks; four lines until 더보기 (activateCollapsibleText in app.js). */
-#page-diary .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#page-diary .collapsible-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
 #page-diary .collapsible-text.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 #page-diary [data-lightbox] img{display:block}
 /* Stitch draws the photo × at 24px and 더보기 at 32px; keep the look, give them a 44px touch area. */

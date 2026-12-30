@@ -16,7 +16,7 @@ const L=ctx.window.HaruTodayLayout,UI=ctx.window.HaruTodaySettingsUI,defaults=L.
 const base=view(defaults);
 assert.equal(base.split('role="switch"').length,8);assert.equal(base.split('aria-checked="true"').length,6);assert.match(base,/7개 중 5개 표시/);assert.doesNotMatch(base,/todaySettingsReset/,'no reset while nothing differs');assert.equal(base.split('disabled aria-label').length,3,'only the first up and the last down');
 assert.match(view(L.move(defaults,2,1),{moved:'todos'}),/todaySettingsReset[\s\S]*data-layout-row="todos" class="[^"]*bg-\[#E8F1EC\]/);
-const none=view(defaults.map(x=>({...x,enabled:false})));assert.match(none,/표시하는 항목 없음/);assert.match(none,/오늘 화면에는 인사말과 목표만 보여요/);
+const none=view(defaults.map(x=>({...x,enabled:false})));assert.match(none,/표시하는 항목 없음/);assert.match(none,/오늘 화면에 인사말과 목표만 표시돼요/);
 assert.match(view(defaults,{status:'loading'}),/불러오는 중이에요/);assert.match(view(defaults,{status:'error'}),/data-layout-retry/);assert.doesNotMatch(base+none,/\sstyle="|\son[a-z]+="/);
 const today=html.slice(html.indexOf('<section id="page-today"'),start);for(const id of ['events','todos','protein','budget','records'])assert.ok(today.includes(`>${UI.label(id)}`),`${id} uses the Today title`);
 
