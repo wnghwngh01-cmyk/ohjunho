@@ -37,7 +37,9 @@
   async function verifySignupOtp(email,token){const {data,error}=await client.auth.verifyOtp({email,token,type:'email'});fail(error,'이메일 인증');currentUser=data.user||null;return data}
   async function resendSignupOtp(email){const {data,error}=await client.auth.resend({type:'signup',email});fail(error,'인증번호 재전송');return data}
   async function requestPasswordReset(email){
-    const redirectTo=new URL('./reset-password.html',location.href).href;
+    // The Android app runs on https://localhost, which an email link cannot open.
+    const base=window.Capacitor?.isNativePlatform?.()?cfg.APP_ORIGIN:location.href;
+    const redirectTo=new URL('./reset-password.html',base).href;
     const {data,error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
     fail(error,'비밀번호 재설정 메일 요청');return data;
   }

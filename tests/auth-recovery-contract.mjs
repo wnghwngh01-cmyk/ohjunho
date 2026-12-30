@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
-const [index,ui,db,resetPage,resetScript,worker]=await Promise.all([
-  read('index.html'),read('js/auth-ui.js'),read('js/db.js'),read('reset-password.html'),read('js/reset-password.js'),read('sw.js')
+const [index,ui,db,resetPage,resetScript,worker,config]=await Promise.all([
+  read('index.html'),read('js/auth-ui.js'),read('js/db.js'),read('reset-password.html'),read('js/reset-password.js'),read('sw.js'),read('js/config.js')
 ]);
 
 assert.match(index,/id="forgotPassword"[^>]*type="button"/,'로그인 화면에 비밀번호 재설정 진입점이 있어야 합니다.');
@@ -15,7 +16,21 @@ assert.match(ui,/status===429\|\|\/rate limit/,'서버 요청 제한 오류를 �
 assert.match(ui,/이메일 또는 비밀번호를 확인해 주세요/,'로그인 실패는 계정 존재 여부를 드러내지 않아야 합니다.');
 assert.doesNotMatch(ui,/(?:notice|fieldError|setupNotice|textContent=)\(?[^;]*error\.message/,'인증 서버의 원문 오류를 화면에 그대로 노출하면 안 됩니다.');
 assert.match(db,/resetPasswordForEmail\(email,\{redirectTo\}\)/,'Supabase 재설정 메일 API를 사용해야 합니다.');
-assert.match(db,/new URL\('\.\/reset-password\.html',location\.href\)/,'현재 배포 도메인의 재설정 화면으로 돌아와야 합니다.');
+// Run the real gateway: the website keeps its own domain, the Android app must not send a localhost link.
+async function resetLink(href,native){
+  let sent;
+  const window={
+    LAB_CONFIG:{},Capacitor:native===undefined?undefined:{isNativePlatform:()=>native},
+    supabase:{createClient:()=>({auth:{resetPasswordForEmail:async(_email,options)=>{sent=options.redirectTo;return {data:{},error:null}}}})}
+  };
+  const context=vm.createContext({window,location:new URL(href),URL,console,crypto:globalThis.crypto,navigator:{},document:{}});
+  vm.runInContext(config,context);vm.runInContext(db,context);
+  await window.LabDB.requestPasswordReset('a@example.com');
+  return sent;
+}
+assert.equal(await resetLink('https://localhost/',true),'https://ohjunho.com/reset-password.html','앱에서 요청한 링크는 웹 재설정 화면으로 열려야 합니다.');
+assert.equal(await resetLink('https://ohjunho.com/?x=1#y'),'https://ohjunho.com/reset-password.html');
+assert.equal(await resetLink('https://test1.ohjunho.com/',false),'https://test1.ohjunho.com/reset-password.html','웹에서는 현재 도메인의 재설정 화면으로 돌아와야 합니다.');
 
 assert.match(resetPage,/Content-Security-Policy/,'재설정 화면에도 CSP가 필요합니다.');
 assert.match(resetPage,/id="newPassword"[^>]*minlength="8"[^>]*disabled/,'유효한 복구 세션 전에는 새 비밀번호 입력을 막아야 합니다.');
