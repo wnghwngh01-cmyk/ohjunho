@@ -17,7 +17,7 @@ assert.match(html,/id="notificationBadge"/);
 assert.match(html,/id="notificationReminders"/);
 for(const id of ['notificationDeviceEnabled','notificationMorningEnabled','notificationMorningTime','notificationEveningEnabled','notificationEveningTime','notificationCommunityEnabled'])assert.match(html,new RegExp(`id="${id}"`));
 assert.match(html,/id="notificationPublicationModal"/);
-assert.match(html,/notification-ui\.js\?v=20261230-polish-v1/);
+assert.match(html,/notification-ui\.js\?v=20261230-operator-v1/);
 assert.match(css,/\.notification-badge\{[^}]*width:7px;[^}]*height:7px;[^}]*#e74c3c/);
 assert.match(ui,/@capacitor|LocalNotifications/);
 assert.match(ui,/title:'아침 알림'/);
@@ -45,7 +45,9 @@ assert.match(migration,/c\.created_at >= now\(\) - interval '7 days'/);
 assert.match(migration,/c\.user_id <> auth\.uid\(\)/);
 assert.match(migration,/admin_private\.case_replies/);
 assert.match(migration,/notification_states/);
-assert.match(sw,/daily-life-shell-v163/);
-assert.match(sw,/notification-ui\.js\?v=20261230-polish-v1/);
+assert.match(sw,/daily-life-shell-v164/);
+assert.match(sw,/notification-ui\.js\?v=20261230-operator-v1/);
 
+// Replies to 버그 제보·제안·신고·보안 제보 exist only as operator messages: skipping them hid the answer from the person who asked.
+{const code=(await import('node:fs')).readFileSync('js/app.js','utf8');for(const text of ["communityEnabled&&x.case_kind==='contacts')continue","x.case_kind==='bugs'?'bug':'notifications'","type==='contact'||type==='bug'","hint!=='account_blocked'",'if(!await leaveBlocked(e))failed()'])if(!code.includes(text))throw new Error('missing: '+text);if(code.includes("startsWith('제보 답변"))throw new Error('replies must not be filtered by title')}
 console.log('notifications contract PASS');

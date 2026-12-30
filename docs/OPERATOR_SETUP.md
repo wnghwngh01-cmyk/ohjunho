@@ -7,6 +7,25 @@
 - **개인 공간의 비공개 기록·일기·독서록·아이디어·가계부와 비공개 사진을 읽는 기능은 없다.** 사용자가 2026-10-07에 비공개 열람 제외를 최종 결정했다.
 - 운영자 계정은 사용자가 지정한 `wnghwngh01@gmail.com`. 실 DB에서 확인한 UID는 `d099abb9-8d20-4c52-a176-dada5fe77e01`이며 이메일 인증 완료 상태였다. 2026-10-08 사용자 명시 승인 후 이 계정 하나에 운영자 권한을 부여했다.
 
+## 2026-12-30 권한 보완 (step45·46과 서버 함수 버전 2 적용함)
+
+적용 순서는 **step45 → step46 → `operator-account` 함수 → 웹**이다. 웹을 먼저 올리면 운영실 목록과 삭제가 동작하지 않는다. 아래 예전 기록과 다르면 이 절이 현재 기준이다.
+
+| 대상 | 할 수 있는 일 | 서버 |
+|---|---|---|
+| 문의·버그·보안·제안·신고 | 답변, 처리 상태 변경, 신고 당시 내용 확인 | `operator_reply`, `operator_action('case')`, `operator_report_snapshot` |
+| 광장 글·댓글·제안 | 숨김·해제, 영구 삭제(공개 사진 파일 포함) | `operator_action('hide'/'restore')`, 서버 함수 `content_delete` |
+| 쉼터 순위 | 1 to 25 이번 주 기록, 검 강화하기 순위 기록 삭제 | `operator_action('rank_remove')` |
+| 사용자 | 개인 알림, 광장 제한·해제, 계정 정지·해제, 프로필 초기화, 프로필 사진 삭제, 계정 삭제 | `operator_action`, 서버 함수 |
+| 알림 | 전체 공지, 개인 알림, 직접 보낸 알림 회수 | `operator_action('message'/'message_delete')` |
+
+- 비공개 기록·일기·독서록·가계부·캘린더를 읽는 운영자 함수는 없다. 추가하지 않는다.
+- 정지되거나 삭제된 회원은 앱 알림함을 볼 수 없다. 운영실이 만든 이메일 문구를 운영자가 직접 보낸다.
+- 알림은 앱 알림함에만 들어간다. 휴대폰 푸시는 없다.
+- 보호자 동의 메뉴는 서버가 `guardians` 수를 줄 때만 보인다. 그 기능은 아직 배포하지 않았다.
+- 이의 제기 기한은 공개된 약관에 없어 적지 않는다. 새 약관을 게시할 때 `admin_private.appeal_text()`와 `accountMail` 문구를 함께 바꾼다.
+- 로컬 시험: `tests/operator-powers-db-behavior.mjs`, `tests/moderation-notices-behavior.mjs`(실제 SQL), `tests/operator-account-behavior.mjs`(서버 함수). 실제 Storage 파일 삭제와 Auth 정지는 배포한 뒤 테스트 계정으로 확인한다.
+
 ## 적용 순서 (서버·테스트 웹 배포 완료)
 
 1. Supabase `kplhezgrxuiuswsbhpdw`에 step13 → step14 → step15 SQL을 순서대로 한 번 적용한다. 먼저 백업/복구 지점을 확보하고 트랜잭션 실패 시 이후 단계를 진행하지 않는다.

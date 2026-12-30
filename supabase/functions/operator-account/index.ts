@@ -27,20 +27,31 @@ Deno.serve(async request => {
   const origin=request.headers.get('origin')||'';
   const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':origins.has(origin)?origin:'https://ohjunho.com','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'};
   const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
-  if(origin&&!origins.has(origin))return reply({error:'허용되지 않은 출처입니다.'},403);
+  if(origin&&!origins.has(origin))return reply({error:'허용되지 않은 주소예요.'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  if(request.method!=='POST')return reply({error:'POST 요청만 허용됩니다.'},405);
+  if(request.method!=='POST')return reply({error:'POST 요청만 받을 수 있어요.'},405);
   let operation: number|undefined;
+  let finish='operator_account_finish';
   let service: ReturnType<typeof createClient>|undefined;
   try {
     const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_ANON_KEY')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    if(!url||!key||!secret)throw new Error('서버 설정이 완료되지 않았습니다.');
+    if(!url||!key||!secret)throw new Error('서버 설정이 끝나지 않았어요.');
     const authorization=request.headers.get('Authorization')||'';
     const caller=createClient(url,key,{global:{headers:{Authorization:authorization}},auth:{persistSession:false}});
     const {data:{user},error:authError}=await caller.auth.getUser();
-    if(authError||!user)return reply({error:'로그인이 필요합니다.'},401);
+    if(authError||!user)return reply({error:'로그인이 필요해요.'},401);
     const body=await request.json();
-    if(!['ban','permanent_ban','unban','delete'].includes(body.action)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)||body.confirmation!==body.id)return reply({error:'대상과 확인 입력을 확인하세요.'},400);
+    // 글·댓글·제안·프로필 사진 영구 삭제: 공개 사본 파일을 먼저 지우고 행을 지운다. 권한 검사는 prepare가 한다.
+    if(body.action==='content_delete') {
+      const {data,error}=await caller.rpc('operator_content_delete_prepare',{p_kind:body.kind,p_id:body.id,p_reason:body.reason});
+      if(error)return reply({error:error.message},403);
+      operation=data.operation;finish='operator_content_delete_finish';
+      service=createClient(url,secret,{auth:{persistSession:false}});
+      if(data.paths.length){const {error}=await service.storage.from('lab-public').remove(data.paths);if(error)throw error;}
+      const finished=await service.rpc(finish,{p_operation:operation,p_ok:true});if(finished.error)throw finished.error;
+      return reply({ok:true});
+    }
+    if(!['ban','permanent_ban','unban','delete'].includes(body.action)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)||body.confirmation!==body.id)return reply({error:'대상을 다시 확인해 주세요.'},400);
     const {data,error}=await caller.rpc('operator_account_prepare',{p_target:body.id,p_action:body.action,p_reason:body.reason});
     if(error)return reply({error:error.message},403);
     operation=data;
@@ -55,7 +66,7 @@ Deno.serve(async request => {
     const finished=await service.rpc('operator_account_finish',{p_operation:operation,p_ok:true});if(finished.error)throw finished.error;
     return reply({ok:true});
   }catch{
-    if(service&&operation)await service.rpc('operator_account_finish',{p_operation:operation,p_ok:false});
-    return reply({error:'계정 조치가 끝나지 않았습니다. 운영 기록을 확인하고 다시 시도하세요. 일부 파일이 삭제되었을 수 있으므로 삭제 실패를 성공으로 처리하지 않습니다.'},500);
+    if(service&&operation)await service.rpc(finish,{p_operation:operation,p_ok:false});
+    return reply({error:'처리를 끝내지 못했어요. 운영 기록을 확인하고 다시 시도해 주세요. 일부 파일은 이미 삭제됐을 수 있어요.'},500);
   }
 });

@@ -6,7 +6,7 @@ const [index,app,db,telemetry,sql,worker,privacy]=await Promise.all([
   read('index.html'),read('js/app.js'),read('js/db.js'),read('js/telemetry.js'),read('supabase/step8_client_error_logs.sql'),read('sw.js'),read('privacy.html')
 ]);
 
-assert.match(index,/js\/telemetry\.js\?v=20261230-polish-v1/,'오류 기록 스크립트를 앱보다 먼저 불러와야 합니다.');
+assert.match(index,/js\/telemetry\.js\?v=20261230-operator-v1/,'오류 기록 스크립트를 앱보다 먼저 불러와야 합니다.');
 assert.ok(index.indexOf('js/telemetry.js')<index.indexOf('js/app.js'),'오류 기록기가 앱 코드보다 먼저 실행돼야 합니다.');
 assert.match(app,/LabTelemetry\?\.report\(context,e\)/,'공통 오류 처리 경로가 기록기에 연결되어야 합니다.');
 assert.match(telemetry,/if\(!user\|\|!db\?\.client\)return false/,'로그인하지 않은 사용자의 오류는 전송하지 않아야 합니다.');
@@ -23,7 +23,7 @@ assert.match(sql,/export_my_error_logs\(\)/,'사용자가 자기 오류 기록�
 assert.match(sql,/where user_id = auth\.uid\(\)/,'오류 기록 내보내기는 현재 사용자 데이터만 포함해야 합니다.');
 assert.match(db,/client_error_logs:Array\.isArray\(errorLogs\)/,'기존 데이터 내보내기에 오류 기록을 합쳐야 합니다.');
 assert.match(worker,/daily-life-shell-v(?:3[2-9]|[4-9]\d|\d{3,})/,'새 스크립트 배포 시 서비스워커 캐시를 갱신해야 합니다.');
-assert.match(worker,/js\/telemetry\.js\?v=20261230-polish-v1/,'오류 기록기를 앱 셸에 포함해야 합니다.');
+assert.match(worker,/js\/telemetry\.js\?v=20261230-operator-v1/,'오류 기록기를 앱 셸에 포함해야 합니다.');
 assert.ok(!index.includes('style='),'CSP가 차단하는 인라인 style 속성이 없어야 합니다.');
 assert.match(index,/assets\/favicon\.svg/,'배포 페이지에 favicon이 연결돼야 합니다.');
 assert.match(privacy,/이메일·작성 내용·인증 토큰은 오류 기록에서 제외하거나 가립니다/,'개인정보처리방침에 최소 오류 정보 처리를 알려야 합니다.');

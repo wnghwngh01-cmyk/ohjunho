@@ -11,12 +11,14 @@
     email:'이메일 주소를 다시 확인해 주세요.',
     short:'비밀번호는 8자 이상이어야 해요.',
     weak:'안전하지 않은 비밀번호예요. 다른 비밀번호를 입력해 주세요.',
-    differ:'비밀번호가 일치하지 않아요.'
+    differ:'비밀번호가 일치하지 않아요.',
+    blocked:'이용이 제한된 계정이에요. 이의가 있으면 이용약관에 있는 이메일로 문의해 주세요.'
   };
 
   // Problems that have nothing to do with what was typed. They go above the card, never as the server's own wording.
   function serviceError(error){
     const raw=String(error?.message||'').toLowerCase(),status=Number(error?.status||error?.cause?.status||0);
+    if(errorCode(error)==='user_banned'||error?.cause?.hint==='account_blocked')return TEXT.blocked;
     if(status===429||/rate limit|too many requests|security purposes/.test(raw))return TEXT.limit;
     if(navigator.onLine===false||/network|fetch|offline/.test(raw))return TEXT.offline;
     if(status>=500||/smtp/.test(raw))return TEXT.server;

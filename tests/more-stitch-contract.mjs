@@ -66,9 +66,9 @@ assert.doesNotMatch(section,/<path d="M6 10h4"><\/path><path d="M14 10h4"><\/pat
 assert.match(importer,/bug icon \(previous More page\)/);
 assert.match(app,/\[data-go\]\[role="button"\]/);
 // Cache busting.
-assert.match(html,/more-stitch\.generated\.css\?v=20261230-polish-v1/);
-assert.match(html,/more-stitch\.css\?v=20261230-polish-v1/);
-assert.match(sw,/more-stitch\.generated\.css\?v=20261230-polish-v1/);
-assert.match(sw,/more-stitch\.css\?v=20261230-polish-v1/);
+assert.match(html,/more-stitch\.generated\.css\?v=20261230-operator-v1/);
+assert.match(html,/more-stitch\.css\?v=20261230-operator-v1/);
+assert.match(sw,/more-stitch\.generated\.css\?v=20261230-operator-v1/);
+assert.match(sw,/more-stitch\.css\?v=20261230-operator-v1/);
 
 console.log('More Stitch v7 contract PASS');

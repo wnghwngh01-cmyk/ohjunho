@@ -60,6 +60,6 @@ assert.match(analysis,/총지출/);assert.match(analysis,/380,000원/);assert.do
 // Build and cache wiring.
 assert.match(shell,/#page-personal details\[open\]>summary \.chevron-arrow\{transform:rotate\(180deg\)\}/);
 assert.match(generated,/#page-personal \*,[^{]*\{[^}]*(border-style:solid|border:0 solid)/,'border defaults restored inside #page-personal');
-for(const asset of ['finance-stitch.css?v=20261230-polish-v1','finance-stitch.generated.css?v=20261230-polish-v1']){assert.ok(html.includes(asset),asset);assert.ok(sw.includes(asset),`sw ${asset}`)}
+for(const asset of ['finance-stitch.css?v=20261230-operator-v1','finance-stitch.generated.css?v=20261230-operator-v1']){assert.ok(html.includes(asset),asset);assert.ok(sw.includes(asset),`sw ${asset}`)}
 
 console.log('finance Stitch contract: PASS (no header/bell, collapsible list, Stitch markup, inline edit, grouping, analysis)');

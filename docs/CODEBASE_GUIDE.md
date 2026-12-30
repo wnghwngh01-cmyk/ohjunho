@@ -36,7 +36,7 @@
 | 광장 창(공유·이용 전 확인·신고) | `js/square-dialogs-ui.js`, `index.html`, `assets/square-stitch.css` | `js/db.js`, `js/storage.js`, `step41_square_private_meta.sql` | `tests/square-dialogs-behavior.mjs`, `tests/square-private-meta-db-behavior.mjs` |
 | 하루 쉼터·검 강화 | `js/forge-ui.js`, `js/forge-stages.js`(0~30강 이름·설명·그림), `assets/forge/*.webp`, `assets/forge-stitch.css`, `assets/forge.css`(광장 카드·칭호) | `js/db.js`, `step29`~`20261104223000_step32_forge_appraisal_cleanup.sql` | `tests/forge-contract.mjs`, `tests/forge-ui-behavior.mjs`, `tests/forge-db-behavior.mjs` |
 | 프로필 테두리 | `js/avatar-frame.js`, `assets/avatar-frame.css`, `assets/profile-frames/` | 프로필 색상 필드 | `tests/avatar-frame-*.mjs` |
-| 운영자 웹 | `admin.html`, `js/admin.js`, `js/admin-data.js` | 운영자 RPC/Edge Function | 운영자 전용 테스트 |
+| 운영자 웹 | `admin.html`, `js/admin.js`, `js/admin-data.js`(신고 사유·이메일 문구), `assets/admin.css` | 운영자 RPC(step46)/Edge Function `operator-account`. 권한표는 `docs/OPERATOR_SETUP.md` | 운영자 전용 테스트 |
 
 ## 데이터 흐름
 
