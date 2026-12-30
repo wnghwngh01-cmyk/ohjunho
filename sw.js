@@ -1,4 +1,4 @@
-const CACHE='daily-life-shell-v160';
+const CACHE='daily-life-shell-v161';
 // Keep this list aligned with index.html cache-busting URLs; fetch handling below remains network-first.
 const SHELL=[
   './js/recurring-ui.js?v=20261120-finance-v1','./assets/recurring.css?v=20261120-finance-v1','./js/writing-templates.js?v=20261014-h1','./assets/writing-templates.css?v=20261014-h1',

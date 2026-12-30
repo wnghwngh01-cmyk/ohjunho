@@ -75,3 +75,9 @@ del=removal({lib:false});del.fill('a@b.c','p','삭제합니다');await del.submi
 
 const reset=read('js/reset-password.js');assert.match(pages['delete-account.html'],/href="\.\/reset-password\.html\?find"/);assert.match(reset,/view\.show\(asked\?'find':'new'\)/);assert.match(reset,/isNativePlatform\?\.\(\)\?window\.LAB_CONFIG\.APP_ORIGIN/);
 console.log('public pages behavior: PASS');
+
+// What stays after deletion is said before (page and app dialog) and after; nothing claims that everything is gone.
+{const {readFileSync}=await import('node:fs'),html=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),page=html('delete-account.html'),done=page.slice(page.indexOf('id="deleteDone"'),page.indexOf('id="deleteFormWrap"')),form=page.slice(page.indexOf('id="deleteFormWrap"')),index=html('index.html'),dialog=index.slice(index.indexOf('id="deleteModal"')).split('id="deleteConfirmText"')[0];
+for(const part of [done,form,dialog])assert.match(part,/신고 기록[^<]*처리가 끝난 뒤 1년까지 보관하고 지워요/);
+assert.doesNotMatch(done,/모두 지웠/);
+assert.ok(form.indexOf('id="deleteKept"')<form.indexOf('id="deleteForm"'));}
