@@ -24,6 +24,23 @@
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.82));if(!blob)return file;
     return new File([blob],`${safeName(file.name).replace(/\.[^.]+$/,'')}.${extForType(blob.type)}`,{type:blob.type,lastModified:Date.now()});
   }
+  // Anything in the public bucket can be downloaded by anyone, and a phone photo may carry where it was taken. Redrawing keeps
+  // only the picture (already turned the right way up). A photo that cannot be redrawn is refused, never published as it is.
+  const PICTURE_CHUNKS=new Set(['VP8 ','VP8L','VP8X','ALPH','ICCP']);
+  // A WebP made only of picture parts, as our own resizing makes, is reused so that it is not compressed twice.
+  function isPlainWebp(buffer){
+    const bytes=new Uint8Array(buffer),view=new DataView(buffer),name=at=>String.fromCharCode(...bytes.subarray(at,at+4));
+    if(bytes.length<20||name(0)!=='RIFF'||name(8)!=='WEBP')return false;
+    let at=12;while(at+8<=bytes.length){if(!PICTURE_CHUNKS.has(name(at)))return false;const size=view.getUint32(at+4,true);at+=8+size+size%2}
+    return at===bytes.length;
+  }
+  async function publicImage(blob){
+    if(isPlainWebp(await blob.arrayBuffer()))return blob.type==='image/webp'?blob:new Blob([blob],{type:'image/webp'});
+    let bitmap;try{bitmap=await createImageBitmap(blob)}catch(cause){throw new Error('사진을 열지 못했습니다.',{cause})}
+    const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close?.();
+    const clean=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.9));if(!clean)throw new Error('공유할 사진을 만들지 못했습니다.');return clean;
+  }
+  const withType=(name,type)=>`${String(name||'photo').replace(/\.[^.]+$/,'')}.${extForType(type)}`;
   function uniquePath(kind,name){const u=db().user();if(!u)throw new Error('로그인이 필요합니다.');const rand=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;return `${u.id}/${kind}/${rand}_${safeName(name)}`}
   async function uploadPrivate(file,kind){
     if(!file)return null;if(file.size>cfg.MAX_DOCUMENT_BYTES)throw new Error('파일은 20MB 이하만 업로드할 수 있습니다.');
@@ -79,13 +96,13 @@
   async function signedRecordMedia(mediaList){return Promise.all((mediaList||[]).sort((a,b)=>a.sort_order-b.sort_order).map(async m=>({...m,url:await signedPrivate(m.storage_path,3600)})))}
   async function downloadPrivate(path,name='download'){const {data,error}=await client().storage.from(cfg.PRIVATE_BUCKET).download(path);if(error)throw new Error(`다운로드: ${error.message}`);const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
   async function copyPrivateToPublic(privatePath,originalName,kind='publication'){
-    if(!privatePath)return null;const {data:blob,error:downErr}=await client().storage.from(cfg.PRIVATE_BUCKET).download(privatePath);if(downErr)throw new Error(`공유 파일 읽기: ${downErr.message}`);
-    const path=uniquePath(`public/${kind}`,originalName||'shared-file'),contentType=blob.type||'application/octet-stream';
+    if(!privatePath)return null;const {data:original,error:downErr}=await client().storage.from(cfg.PRIVATE_BUCKET).download(privatePath);if(downErr)throw new Error(`공유 파일 읽기: ${downErr.message}`);
+    const blob=await publicImage(original),contentType=blob.type,path=uniquePath(`public/${kind}`,withType(originalName,contentType));
     const {error}=await client().storage.from(cfg.PUBLIC_BUCKET).upload(path,blob,{upsert:false,cacheControl:'3600',contentType});if(error)throw new Error(`공개 사본 업로드: ${error.message}`);return path;
   }
   async function uploadProfileImage(file){
-    const optimized=await optimizeImage(file);if(!optimized)return null;
-    const path=uniquePath('public/profile',optimized.name),contentType=optimized.type||'image/webp';
+    const resized=await optimizeImage(file);if(!resized)return null;const optimized=await publicImage(resized);
+    const contentType=optimized.type,path=uniquePath('public/profile',withType('profile',contentType));
     const {error}=await client().storage.from(cfg.PUBLIC_BUCKET).upload(path,optimized,{upsert:false,cacheControl:'3600',contentType});
     if(error)throw new Error(`프로필 사진 업로드: ${error.message}`);return path;
   }
