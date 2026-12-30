@@ -49,7 +49,7 @@
   const Auth=window.HaruAuthUI.create({DB,enterApp:()=>enterApp(),startGuest,finishOnboarding,toast});
   function isGuest(){return !!DB.user()?.is_anonymous}
   function guestLabel(user=DB.user()){return `게스트-${String(user?.id||'').replaceAll('-','').slice(-4).toUpperCase()}`}
-  // The sign-in screen states what starting means (this device only, terms and privacy policy) right under the button.
+  // The button itself says it agrees to the terms, so one tap is an explicit agreement; the links sit right under it.
   async function startGuest(enter){
     const data=await DB.signInGuest(),name=guestLabel(data.user);
     state.profile=await DB.ensureProfile();

@@ -157,7 +157,7 @@
     async function finishSignup(event){
       event.preventDefault();view.notice();fieldError(terms);
       if(!checkNewPassword(newPassword,confirmation))return;
-      if(!terms.checked)return fieldError(terms,'이용약관과 개인정보처리방침에 동의해 주세요.');
+      if(!terms.checked)return fieldError(terms,'이용약관에 동의해 주세요.');
       const done=busy(root,byId('signupSubmit'),'가입하는 중…');
       try{
         await DB.completeSignup(newPassword.value,DB.user()?.user_metadata?.display_name||NO_NAME);await DB.ensureProfile();await DB.acceptTerms(TERMS_VERSION);

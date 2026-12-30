@@ -19,5 +19,7 @@ assert.match(ui,/startGuest\(enter\)[\s\S]*게스트 체험을 시작하지 못�
 assert.match(app,/if\(isGuest\(\).*confirm/s,'게스트 종료 전 데이터 접근 상실을 확인해야 합니다.');
 assert.match(ui,/input\.checkValidity\(\)/,'잘못된 이메일 형식을 가입 요청 전에 거부해야 합니다.');
 assert.ok(Number(/daily-life-shell-v(\d+)/.exec(sw)?.[1])>=39,'수정된 인증 자산을 새 캐시로 배포해야 합니다.');
-assert.match(index,/id="guestLoginOpen"[\s\S]{0,900}이 기기에서만[\s\S]{0,400}terms\.html[\s\S]{0,400}privacy\.html[\s\S]{0,200}동의하는 것으로 봅니다/,'게스트 약관 동의를 저장하기 전에 버튼 아래에서 알려야 합니다.');
+assert.match(index,/id="guestLoginOpen"[^>]*>이용약관에 동의하고 게스트로 체험하기</,'게스트가 누르는 버튼이 약관 동의를 직접 밝혀야 합니다.');
+assert.match(index,/id="guestLoginOpen"[\s\S]{0,900}이 기기에서만[\s\S]{0,200}90일[\s\S]{0,500}terms\.html[\s\S]{0,500}privacy\.html/,'약관과 처리방침을 버튼 바로 아래에서 열 수 있어야 합니다.');
+assert.doesNotMatch(index,/동의하는 것으로 봅니다/,'동의한 것으로 간주하면 안 됩니다.');
 console.log('guest auth contract: PASS');

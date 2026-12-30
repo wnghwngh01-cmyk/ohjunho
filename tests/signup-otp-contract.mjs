@@ -47,4 +47,6 @@ assert.equal(newSignup.user.id,'new-user','새 이메일의 가입 인증 요청
 assert.match(ui,/signup_email_unavailable[\s\S]*이미 가입했다면 로그인해 주세요/,'기존 가입 이메일에는 안전한 다음 행동을 안내해야 합니다.');
 assert.match(ui,/beginSignup\(address,NO_NAME\)/,'이름은 공간 만들기에서 한 번만 물어야 합니다.');
 assert.doesNotMatch(index,/id="authTerms"[^>]* checked/,'약관 동의는 미리 체크해 두면 안 됩니다.');
+assert.match(index,/id="authTerms"[\s\S]{0,900}이용약관<\/a>에 동의해요\. \(필수\)<\/span><\/label>/,'체크 하나로 이용약관만 동의받아야 합니다.');
+assert.doesNotMatch(index+ui,/개인정보처리방침(<\/a>)?에 동의/,'처리방침은 동의가 아니라 안내 대상입니다.');
 console.log('signup otp contract: PASS');
