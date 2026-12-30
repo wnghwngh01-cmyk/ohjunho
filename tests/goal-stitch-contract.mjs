@@ -17,7 +17,7 @@ assert.match(pkg,/"build:stitch-css": "[^"]*pnpm run build:goal-css/);assert.mat
 const dbPart=db.slice(db.indexOf('async function loadGoals('),db.indexOf('async function deleteGoal(')+220);
 assert.match(dbPart,/if\(!clean\)throw new Error\('목표를 입력해 주세요\.'\)/);assert.match(dbPart,/upsert\(row,\{onConflict:'user_id,kind,period_key'\}\)/);assert.match(dbPart,/\.delete\(\)\.eq\('id',id\)\.eq\('user_id',uid\(\)\)/);assert.match(dbPart,/select\('\*'\)\.eq\('user_id',uid\(\)\)/);
 assert.doesNotMatch(app+db,/\bsaveGoals\b/);
-const del=app.slice(app.indexOf('async function deleteGoal('),app.indexOf('function handleGoalClick('));assert.ok(del.indexOf('confirm(')>0&&del.indexOf('confirm(')<del.indexOf('DB.deleteGoal('),'deleting asks first');
+const del=app.slice(app.indexOf('async function deleteGoal('),app.indexOf('function handleGoalClick('));assert.ok(del.indexOf('await askDelete(')>0&&del.indexOf('await askDelete(')<del.indexOf('DB.deleteGoal('),'deleting asks first');
 assert.ok(app.includes('DB.saveGoal({kind,period:edit.period,...values})'),'saves to the month the form was opened for');
 
 // Templates.

@@ -2,6 +2,7 @@
    Markup follows the Stitch screens "운동 (운동 관리)", "운동 (단백질 기록)", "운동 (상태 모음)" (2026-11-21). */
 window.HaruWorkoutUI=(()=>{
   const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const askDelete=(what,...lines)=>window.HaruConfirm.ask({title:`${what} 삭제할까요?`,lines,ok:'삭제'});
   let db,notify,allow=async()=>true,day='',sections=[];
   const openSections=new Set(),openExercises=new Set(),busy=new Set();
   const TAB_ON='py-2 text-xs font-bold rounded-lg bg-white text-[#1E3A2F] shadow-sm flex items-center justify-center min-h-[44px] whitespace-nowrap';
@@ -47,12 +48,12 @@ window.HaruWorkoutUI=(()=>{
   async function addExercise(button){const input=button.parentElement.querySelector('[data-new-exercise]'),sectionId=button.dataset.addExercise;if(input.value.trim()&&!await allow())return;await act(async()=>{const created=await db.addWorkoutExercise(sectionId,input.value);input.value='';openSections.add(sectionId);if(created?.id)openExercises.add(created.id);await loadWorkout()},'운동 추가',`add:${sectionId}`)}
   async function click(e){
     const tab=e.target.closest('[data-workout-tab]');if(tab){setTab(tab.dataset.workoutTab);return}
-    const delSection=e.target.closest('[data-delete-section]');if(delSection){if(confirm('이 부위와 안의 운동 기록을 모두 삭제할까요?'))await act(async()=>{await db.deleteWorkoutSection(delSection.dataset.deleteSection);openSections.delete(delSection.dataset.deleteSection);await loadWorkout();notify('부위를 삭제했어요.')},'부위 삭제');return}
+    const delSection=e.target.closest('[data-delete-section]');if(delSection){if(await askDelete('운동 부위를','부위에 있는 운동과 기록이 모두 삭제돼요.','삭제한 기록은 복구할 수 없어요.'))await act(async()=>{await db.deleteWorkoutSection(delSection.dataset.deleteSection);openSections.delete(delSection.dataset.deleteSection);await loadWorkout();notify('부위를 삭제했어요.')},'부위 삭제');return}
     const addSet=e.target.closest('[data-add-set]');if(addSet){const list=addSet.closest('[data-exercise-body]').querySelector('[data-set-list]'),last=list.lastElementChild,seed=last?{weight:last.querySelector('[data-set-weight]').value,reps:last.querySelector('[data-set-reps]').value}:{weight:0,reps:0};list.insertAdjacentHTML('beforeend',setRow(seed,list.children.length));return}
     const removeSet=e.target.closest('[data-remove-set]');if(removeSet){const list=removeSet.closest('[data-set-list]');if(list.children.length===1)return notify('세트는 한 개 이상 필요해요.');removeSet.closest('[data-set-row]').remove();renumber(list);return}
     const save=e.target.closest('[data-save-exercise]');if(save){const ex=save.closest('[data-exercise]'),id=save.dataset.saveExercise,name=ex.querySelector('[data-exercise-name]').value,memo=ex.querySelector('[data-exercise-memo]').value,sets=rowsFor(ex);if(!await allow())return;await act(async()=>{await db.saveWorkoutExercise(id,name,memo,sets);openExercises.add(id);await loadWorkout();notify('운동 기록을 저장했어요.')},'운동 기록 저장',`save:${id}`);return}
-    const delExercise=e.target.closest('[data-delete-exercise]');if(delExercise){if(confirm('이 운동과 이전 기록을 삭제할까요?'))await act(async()=>{await db.deleteWorkoutExercise(delExercise.dataset.deleteExercise);openExercises.delete(delExercise.dataset.deleteExercise);await loadWorkout();notify('운동을 삭제했어요.')},'운동 삭제');return}
-    const delProtein=e.target.closest('[data-delete-protein]');if(delProtein){if(confirm('이 단백질 기록을 삭제할까요?'))await act(async()=>{await db.deleteProtein(delProtein.dataset.deleteProtein);await loadProtein()},'단백질 기록 삭제');return}
+    const delExercise=e.target.closest('[data-delete-exercise]');if(delExercise){if(await askDelete('운동을','이 운동의 이전 기록도 모두 삭제돼요.','삭제한 기록은 복구할 수 없어요.'))await act(async()=>{await db.deleteWorkoutExercise(delExercise.dataset.deleteExercise);openExercises.delete(delExercise.dataset.deleteExercise);await loadWorkout();notify('운동을 삭제했어요.')},'운동 삭제');return}
+    const delProtein=e.target.closest('[data-delete-protein]');if(delProtein){if(await askDelete('단백질 기록을'))await act(async()=>{await db.deleteProtein(delProtein.dataset.deleteProtein);await loadProtein()},'단백질 기록 삭제');return}
   }
   // "이전 기록" loads when first opened; a save marks it stale so the next open shows the new record.
   function toggle(e){const d=e.target;if(d.matches?.('details[data-show-history]')&&d.open&&!d.dataset.loaded)loadHistory(d)}

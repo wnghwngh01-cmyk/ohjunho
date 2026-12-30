@@ -34,11 +34,12 @@ for(const ok of ['haru-room','abc','a-1'])assert.ok(UI.slugOk(ok),ok);for(const 
 assert.match(UI.message('error'),/data-settings-retry/);assert.equal(UI.message('ready'),'');
 
 // Leaving a form: unsaved changes are asked about once, and Back lands on the list.
-const src=app.slice(app.indexOf('  const mayLeaveSettings='),app.indexOf('  function updateSettingsCounts('));
-const make=(answer,dirty)=>{const log=[],state={settings:{view:'profile',before:'a'}},history={state:{haruPage:'settings',haruSettings:'profile'},pushState(s){this.state=s;log.push('push')},back(){this.state={haruPage:'settings'};log.push('back')}};
-  const api=new Function('state','history','location','confirm','settingsDraft','showSettings','SETTINGS_VIEWS',`${src}return{closeSettings,settingsHistory,openSettings}`)(state,history,{href:''},()=>{log.push('ask');return answer},()=>dirty?'b':'a',name=>{state.settings.view=name;state.settings.before='a'},{'':'m',profile:'p',cosmetics:'c'});return{log,state,history,api}};
-{const t=make(true,false);t.api.closeSettings();assert.deepEqual(t.log,['back']);t.api.settingsHistory('');assert.equal(t.state.settings.view,'')}
-{const t=make(false,true);t.api.closeSettings();assert.deepEqual(t.log,['ask']);assert.equal(t.state.settings.view,'profile')}
-{const t=make(false,true);t.history.state={haruPage:'settings'};t.api.settingsHistory('');assert.deepEqual(t.log,['ask','push'],'declining Back stays on the form');assert.equal(t.history.state.haruSettings,'profile')}
-{const t=make(true,true);t.api.closeSettings(true);assert.deepEqual(t.log,['back'],'no question after saving')}
+const src=app.slice(app.indexOf('  const settingsDirty='),app.indexOf('  function updateSettingsCounts('));
+const make=(answer,dirty)=>{const log=[],state={settings:{view:'profile',before:'a'}},history={state:{haruPage:'settings',haruSettings:'profile'},pushState(s){this.state=s;log.push('push')},replaceState(s){this.state=s;log.push('replace')},back(){this.state={haruPage:'settings'};log.push('back')}};
+  const api=new Function('state','history','location','Confirm','LEAVE','settingsDraft','showSettings','SETTINGS_VIEWS',`${src}return{closeSettings,settingsHistory,openSettings}`)(state,history,{href:''},{ask:async()=>{log.push('ask');return answer}},{},()=>dirty&&state.settings.view?'b':'a',name=>{state.settings.view=name;state.settings.before='a'},{'':'m',profile:'p',cosmetics:'c'});return{log,state,history,api}};
+{const t=make(true,false);await t.api.closeSettings();assert.deepEqual(t.log,['back']);await t.api.settingsHistory('');assert.equal(t.state.settings.view,'')}
+{const t=make(false,true);await t.api.closeSettings();assert.deepEqual(t.log,['ask']);assert.equal(t.state.settings.view,'profile')}
+{const t=make(false,true);t.history.state={haruPage:'settings'};await t.api.settingsHistory('');assert.deepEqual(t.log,['push','ask'],'declining Back stays on the form');assert.equal(t.history.state.haruSettings,'profile');assert.equal(t.state.settings.view,'profile')}
+{const t=make(true,true);t.history.state={haruPage:'settings'};await t.api.settingsHistory('');assert.deepEqual(t.log,['push','ask','back'],'accepting Back lands on the list');assert.equal(t.history.state.haruSettings,undefined);assert.equal(t.state.settings.view,'')}
+{const t=make(true,true);await t.api.closeSettings(true);assert.deepEqual(t.log,['back'],'no question after saving')}
 console.log('settings stitch contract: PASS');

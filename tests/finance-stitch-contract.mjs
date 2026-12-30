@@ -35,7 +35,7 @@ assert.match(page,/<details id="financeBudgetPanel"[^>]*>/);assert.doesNotMatch(
 assert.match(app,/function setFinanceType\(type\)/);assert.match(app,/function renderFinanceChips\(\)/);
 assert.match(app,/function startFinanceEdit\(id\)/);assert.match(app,/async function saveFinanceEdit\(button\)/);
 assert.doesNotMatch(app,/prompt\('금액'/,'no prompt() pop-ups for editing');
-assert.match(app,/if\(!confirm\('이 가계부 기록을 삭제할까요\?'\)\)return;/,'deleting asks first');
+assert.match(app,/if\(!await askDelete\('가계부 기록을'\)\)return;/,'deleting asks first');
 assert.match(app,/Views\.financeTxList\(shown,state\.financeEdit,financeCategoriesFor\)\+more/);assert.match(app,/shown=rows\.slice\(0,state\.financeLimit\)/);assert.match(app,/listKey!==state\.financeListKey/,'another month or filter starts over');assert.match(app,/내역 더 보기 \(\$\{shown\.length\}\/\$\{rows\.length\}\)/,'a long month says how many rows are left');
 
 // Templates: grouped by date, inline editor in place, legacy balance rows, no style attributes.

@@ -15,7 +15,7 @@ const views=fs.readFileSync('js/stitch-views.js','utf8');
 const renderTodos=app.match(/function renderTodos\(\)\{[^\n]*/)?.[0]||'';
 assert.match(renderTodos,/rows\.map\(Views\.todayTodoRow\)/,'todo rows use the Stitch template');
 assert.match(views,/data-todo-delete="\$\{esc\(t\.id\)\}"/,'each todo row renders a delete control');
-assert.match(app,/closest\('\[data-todo-delete\]'\);if\(todoDelete\)\{if\(!confirm\('이 할 일을 삭제할까요\?'\)\)return;/,'todo deletion asks first');
+assert.match(app,/closest\('\[data-todo-delete\]'\);if\(todoDelete\)\{if\(!await askDelete\('할 일을'\)\)return;/,'todo deletion asks first');
 
 // #5 "요일 선택" with no weekday must not silently save Monday.
 assert.doesNotMatch(app,/days\.length\?days:\[1\]/);
@@ -23,7 +23,7 @@ assert.match(app,/return days\.length\?\{type,days,start_date\}:null/);
 assert.match(app,/const schedule=habitScheduleValue\(\);if\(!schedule\)return toast\('요일을 하나 이상 선택해 주세요\.'\);/);
 
 // #6 Calendar event deletion asks first.
-assert.match(app,/closest\('\[data-delete-event\]'\);if\(delEvent\)\{if\(!confirm\('이 일정을 삭제할까요\?'\)\)return;/);
+assert.match(app,/closest\('\[data-delete-event\]'\);if\(delEvent\)\{if\(!await askDelete\('일정을'\)\)return;/);
 
 // V1 Today bell is centered like the approved Stitch file (flex items-center justify-center).
 const todayBell=html.match(/<button[^>]*id="todayNotifications"[^>]*>/)?.[0]||'';

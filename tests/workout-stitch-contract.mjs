@@ -35,7 +35,7 @@ for(const cls of ['shadow-subtle','group-open\\/part\\:rotate-180','group-open\\
 assert.match(shell,/#workoutPage\{width:100%;max-width:480px/);assert.match(shell,/-webkit-inner-spin-button/);
 
 // Behaviour hooks.
-for(const token of ["requestAnimationFrame(()=>{try{el.select()}catch{}})","page.addEventListener('focusin',focusin)","page.addEventListener('toggle',toggle,true)","page.addEventListener('submit',submit)","form.id==='workoutSectionForm'","form.dataset.exerciseForm","grams.focus();return","confirm('이 단백질 기록을 삭제할까요?')","confirm('이 부위와 안의 운동 기록을 모두 삭제할까요?')","confirm('이 운동과 이전 기록을 삭제할까요?')",'rememberOpen()','openExercises.add(id)','busy.has(key)','moveDay(-1)','moveDay(1)'])assert.ok(ui.includes(token),token);
+for(const token of ["requestAnimationFrame(()=>{try{el.select()}catch{}})","page.addEventListener('focusin',focusin)","page.addEventListener('toggle',toggle,true)","page.addEventListener('submit',submit)","form.id==='workoutSectionForm'","form.dataset.exerciseForm","grams.focus();return","await askDelete('단백질 기록을')","await askDelete('운동 부위를','부위에 있는 운동과 기록이 모두 삭제돼요.'","await askDelete('운동을','이 운동의 이전 기록도 모두 삭제돼요.'",'rememberOpen()','openExercises.add(id)','busy.has(key)','moveDay(-1)','moveDay(1)'])assert.ok(ui.includes(token),token);
 
 // Render the templates with sample data in a tiny DOM stand-in.
 const els={},make=id=>els[id]??={id,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},addEventListener(){},set onclick(f){},set onchange(f){}};

@@ -21,7 +21,7 @@ assert.match(view(defaults,{status:'loading'}),/불러오는 중이에요/);asse
 const today=html.slice(html.indexOf('<section id="page-today"'),start);for(const id of ['events','todos','protein','budget','records'])assert.ok(today.includes(`>${UI.label(id)}`),`${id} uses the Today title`);
 
 // Saving: right away, one request at a time, later changes go together, a failure restores the last saved layout.
-const src=app.slice(app.indexOf('  function changeTodayLayout('),app.indexOf('  function handleTodaySettingsClick('));
+const src=app.slice(app.indexOf('  function changeTodayLayout('),app.indexOf('  async function handleTodaySettingsClick('));
 const make=()=>{const sent=[],toasts=[],state={page:'today-settings',todayLayout:'A',profile:{display_name:'x',today_layout:'A'},todaySettings:{status:'ready',saving:null,next:null,saved:null,timer:0}};
   const change=new Function('state','DB','withError','renderTodaySettings','applyTodayLayout','toast','$',`${src}return changeTodayLayout`)(state,{updateProfile:p=>new Promise((ok,no)=>sent.push({value:p.today_layout,ok,no}))},f=>f(),()=>{},()=>{},m=>toasts.push(m),()=>({}));return{sent,toasts,state,change}},tick=()=>new Promise(r=>setTimeout(r));
 {const t=make();t.change('B');assert.equal(t.state.profile.today_layout,'B');t.change('C');t.change('D');assert.deepEqual(t.sent.map(x=>x.value),['B']);t.sent[0].ok();await tick();assert.deepEqual(t.sent.map(x=>x.value),['B','D']);t.sent[1].no(new Error('x'));await tick();assert.equal(t.state.todayLayout,'B','back to the last saved one');assert.equal(t.state.profile.display_name,'x');assert.equal(t.toasts.length,1);assert.equal(t.state.todaySettings.saving,null);t.change('E');assert.equal(t.sent.length,3,'saves again after a failure')}

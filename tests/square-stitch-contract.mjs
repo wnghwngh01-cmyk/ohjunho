@@ -34,7 +34,7 @@ assert.match(shell,/#page-square \.avatar\.square-avatar\{width:40px;height:40px
 assert.match(shell,/#page-square \.avatar\.square-comment-avatar\{width:20px;height:20px/);
 
 // App wiring.
-for(const token of ['syncSquareCategories()','function syncCounter(el)',"$$('#page-square [data-count-target]')",'function startReply(pubId,commentId,name)','function clearReply(pubId)','[data-reply-cancel]','[data-square-more]',"confirm('이 댓글을 삭제할까요?')",'Forge.publicationCard(p)','Views.squareEmpty(\'광장을 준비하고 있어요.\',true)','Views.squareFeature(f,fmtShortDate(f.created_at))','Views.SQ_TAB_ON','setCommentToggle(pubId,opening)'])assert.ok(app.includes(token),token);
+for(const token of ['syncSquareCategories()','function syncCounter(el)',"$$('#page-square [data-count-target]')",'function startReply(pubId,commentId,name)','function clearReply(pubId)','[data-reply-cancel]','[data-square-more]',"await askDelete('댓글을'",'Forge.publicationCard(p)','Views.squareEmpty(\'광장을 준비하고 있어요.\',true)','Views.squareFeature(f,fmtShortDate(f.created_at))','Views.SQ_TAB_ON','setCommentToggle(pubId,opening)'])assert.ok(app.includes(token),token);
 // The ··· menu closes on outside click, after choosing an item and on Escape, and reports aria-expanded (2026-11-21 web QA).
 assert.ok(app.includes("document.querySelectorAll('.action-menu[open],[data-square-menu][open],[data-diary-menu][open],[data-record-menu][open],[data-idea-menu][open],[data-book-menu][open]')"),'outside click closes the square menu');
 assert.ok(app.includes("e.target.matches?.('.action-menu,[data-square-menu],[data-diary-menu],[data-record-menu],[data-idea-menu],[data-book-menu]')"),'square menu toggles aria-expanded');

@@ -22,7 +22,7 @@ for(const [name,html] of Object.entries({signIn,setup,recovery})){
 for(const id of ['authPassword','signupPassword','signupPasswordConfirm'])assert.match(signIn,new RegExp(`data-reveal="${id}"`));
 assert.doesNotMatch(index,/findAccountModal|id="authMessage"|id="signupVerification"/);
 assert.doesNotMatch(app,/authMode|signupVerification|authErrorMessage/,'로그인 동작은 auth-ui.js 한 곳에만 있어야 합니다.');
-assert.match(app,/popstate',event=>\{if\(Auth\.pop\(\)\)return;/,'뒤로 가기는 로그인 단계부터 처리해야 합니다.');
+assert.match(app,/popstate',event=>\{if\(Confirm\.pop\(\)\|\|Auth\.pop\(\)\)return;/,'뒤로 가기는 로그인 단계부터 처리해야 합니다.');
 assert.match(app,/if\(Auth\.inner\(\)\)\{Auth\.back\(\);return'auth'\}/,'안드로이드 뒤로 가기도 로그인 단계를 따라야 합니다.');
 assert.match(ui,/const NO_NAME='사용자'[\s\S]*text===NO_NAME\?'':text/,'임시 이름을 사용자가 정한 이름처럼 채우면 안 됩니다.');
 assert.match(shell,/max-width:480px/);

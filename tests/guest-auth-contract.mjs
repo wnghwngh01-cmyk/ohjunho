@@ -16,7 +16,7 @@ assert.match(app,/게스트-.*slice\(-4\)/s,'익명 사용자별 표시 이름�
 assert.match(index,/data-auth-view="login"[\s\S]*id="guestLoginArea"[\s\S]*data-auth-view="signup"/,'회원가입 화면에서는 게스트 버튼을 숨겨야 합니다.');
 assert.match(ui,/guestLoginOpen'\)\.addEventListener\('click',guest\)/,'게스트 버튼은 한 번 눌러 바로 익명 로그인을 시작해야 합니다.');
 assert.match(ui,/startGuest\(enter\)[\s\S]*게스트 체험을 시작하지 못했어요/,'게스트 실패를 일반 로그인 오류로 표시하면 안 됩니다.');
-assert.match(app,/if\(isGuest\(\).*confirm/s,'게스트 종료 전 데이터 접근 상실을 확인해야 합니다.');
+assert.match(app,/if\(isGuest\(\)&&!await Confirm\.ask\(/,'게스트 종료 전 데이터 접근 상실을 확인해야 합니다.');
 assert.match(ui,/input\.checkValidity\(\)/,'잘못된 이메일 형식을 가입 요청 전에 거부해야 합니다.');
 assert.ok(Number(/daily-life-shell-v(\d+)/.exec(sw)?.[1])>=39,'수정된 인증 자산을 새 캐시로 배포해야 합니다.');
 assert.match(index,/id="guestLoginOpen"[^>]*>이용약관에 동의하고 게스트로 체험하기</,'게스트가 누르는 버튼이 약관 동의를 직접 밝혀야 합니다.');
