@@ -22,6 +22,7 @@
 
 | 기능 | UI/로직 | 저장·서버 | 주요 검사 |
 | --- | --- | --- | --- |
+| 민감정보 동의 | `js/sensitive-consent-ui.js`(창), `js/app.js`·`js/workout-ui.js`(저장 전 확인) | `js/db.js` `setSensitiveConsent`, `profiles.sensitive_consent` | `tests/sensitive-consent-behavior.mjs` |
 | 로그인·가입·공간 만들기·비밀번호 재설정 | `js/auth-ui.js`(화면 단계·오류 문구·다시 보내기), `js/app.js`(앱 진입·게스트 시작), `js/reset-password.js`, `assets/auth-stitch.css` | `js/db.js`, Supabase Auth | `tests/auth-stitch-contract.mjs`, `tests/signup-otp-contract.mjs`, `tests/auth-recovery-contract.mjs`, `tests/guest-auth-contract.mjs` |
 | 링크로 여는 공개 프로필·계정 삭제 | `public.html`, `js/public.js`, `delete-account.html`, `js/delete-account.js`, `assets/public-stitch.css` | 공개 프로필 RPC, `supabase/functions/delete-account` | `tests/public-pages-behavior.mjs` |
 | 오늘·캘린더·기록·일기·독서록·아이디어·광장·설정 | `index.html`, `js/app.js` | `js/db.js`, `js/storage.js` | `tests/navigation-smoke.mjs`, 기능별 contract 테스트 |

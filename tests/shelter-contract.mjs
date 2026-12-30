@@ -19,7 +19,7 @@ assert.match(sql27,/create table if not exists public\.shelter_weekly_settlement
 assert.match(sql27,/active_title is null or unlocked_titles \? active_title/);assert.match(sql27,/new_titles','\[\]'::jsonb/);assert.match(sql27,/expected_grade/);
 assert.match(sql27,/where p\.id=any\(coalesce\(p_ids,array\[\]::uuid\[\]\)\)/);assert.doesNotMatch(sql27,/p\.public_profile=true or p\.id=auth\.uid/);
 assert.match(sql27,/cron\.schedule\('settle-shelter-weekly-titles','0 15 \* \* 1'/);
-assert.match(sw,/daily-life-shell-v159/);
+assert.match(sw,/daily-life-shell-v160/);
 assert.match(pkg,/"build:stitch-css": "[^"]*pnpm run build:shelter-css/);
 for(const file of ['assets/shelter.css','js/shelter-ui.js','assets/shelter-stitch.css','assets/shelter-stitch.generated.css']){const url=html.match(new RegExp(`(?:href|src)="(\\./${file.replace(/[.]/g,'\\.')}\\?v=[^"]+)"`))?.[1];assert.ok(url,file);assert.ok(sw.includes(`'${url}'`),`${file} is in the SW shell`);if(!file.includes('stitch'))assert.ok(publicHtml.includes(url),`${file} on public.html`)}
 

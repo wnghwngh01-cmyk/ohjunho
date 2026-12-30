@@ -26,8 +26,8 @@ for(const file of ['assets/square-stitch.css','assets/square-stitch.generated.cs
 }
 assert.match(pkg,/"build:square-css": "tailwindcss -c scripts\/tailwind\.square-stitch\.config\.cjs -i assets\/square-stitch-input\.css -o assets\/square-stitch\.generated\.css --minify"/);
 assert.match(pkg,/"build:stitch-css": "[^"]*pnpm run build:square-css[^"]*"/);
-assert.match(config,/important:':is\(#page-square,#publishModal,#communityTermsModal,#reportModal\)'/);assert.match(config,/preflight:false/);assert.match(config,/subtle:'0 2px 8px rgba\(0, 0, 0, 0\.025\)'/);
-assert.match(input,/:where\(#page-square, #publishModal, #communityTermsModal, #reportModal\) \*/,'resets stay at zero specificity so forge/avatar/title styles survive');
+assert.match(config,/important:':is\(#page-square,#publishModal,#communityTermsModal,#sensitiveModal,#reportModal\)'/);assert.match(config,/preflight:false/);assert.match(config,/subtle:'0 2px 8px rgba\(0, 0, 0, 0\.025\)'/);
+assert.match(input,/:where\(#page-square, #publishModal, #communityTermsModal, #sensitiveModal, #reportModal\) \*/,'resets stay at zero specificity so forge/avatar/title styles survive');
 assert.doesNotMatch(input,/(^|[^(])#page-square[ ,{]/m,'no id-specific base resets');
 for(const cls of ['shadow-subtle','line-clamp-4','bg-black\\/40','group-open\\:rotate-180','rotate-180','border-l-2'])assert.ok(generated.includes(cls),`generated CSS has ${cls}`);
 assert.match(shell,/#page-square \.avatar\.square-avatar\{width:40px;height:40px/);

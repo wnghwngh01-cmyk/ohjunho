@@ -23,12 +23,12 @@ body:has(#page-square.active),.app-main:has(#page-square.active){background:#FAF
 #page-square [data-square-menu][open] summary{color:#1A1C1A}
 #page-square [data-lightbox] img{display:block}
 /* Share, terms and report: sheets from the bottom edge at every width (confirmed 2026-12-30). */
-:is(#publishModal,#communityTermsModal,#reportModal){align-items:flex-end;padding:0;background:rgba(26,28,26,.4);backdrop-filter:none;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-:is(#publishModal,#communityTermsModal,#reportModal) *{box-sizing:border-box}
-:is(#publishModal,#communityTermsModal,#reportModal) svg{display:block;flex-shrink:0}
-:is(#publishModal,#communityTermsModal,#reportModal) ul{list-style:none;padding:0}
-:is(#publishModal,#communityTermsModal,#reportModal) label{position:relative}
-:is(#publishModal,#communityTermsModal,#reportModal) [data-square-sheet]{max-height:90dvh}
-:is(#publishModal,#communityTermsModal) [data-square-sheet]{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal){align-items:flex-end;padding:0;background:rgba(26,28,26,.4);backdrop-filter:none;color:#1A1C1A;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Noto Sans KR',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) *{box-sizing:border-box}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) svg{display:block;flex-shrink:0}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) ul{list-style:none;padding:0}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) label{position:relative}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) [data-square-sheet]{max-height:90dvh}
+:is(#publishModal,#communityTermsModal,#sensitiveModal) [data-square-sheet]{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #reportModal [data-square-foot]{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-:is(#publishModal,#communityTermsModal,#reportModal) :is(button,a):focus-visible,:is(#publishModal,#communityTermsModal,#reportModal) .peer:focus-visible~[data-square-mark]{outline:2px solid #1E3A2F;outline-offset:2px}
+:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) :is(button,a):focus-visible,:is(#publishModal,#communityTermsModal,#sensitiveModal,#reportModal) .peer:focus-visible~[data-square-mark]{outline:2px solid #1E3A2F;outline-offset:2px}
